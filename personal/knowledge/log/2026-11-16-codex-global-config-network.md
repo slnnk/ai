@@ -28,3 +28,11 @@ Completed local configuration change on 2026-11-16. Restart Codex to load the co
 
 ## Portable lesson
 None.
+
+## Approval prompts for knowledge-base writes, 2026-11-26
+
+Local Codex CLI 0.172.0 session records for November 25 show `on-request` approvals with the home directory as the writable workspace. The November 26 sessions that prompted for local knowledge-base bookkeeping started in individual checkouts. Their effective writable roots covered the checkout and temporary directories. The command in the reported prompt requested `require_escalated` for writes under `~/ai`. A November 26 session started from the home directory also had write access to the home directory. The relevant global configuration keys were identical in the prior and current revisions and in the working copy.
+
+The CLI help confirms that `codex --add-dir "$HOME/ai"` adds a writable directory for a project session. [CLI options](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+On user request, added `writable_roots = ["/home/slnnk/ai"]` to `[sandbox_workspace_write]` in the global configuration. Codex CLI 0.172.0 accepted the configuration in strict startup validation from a project checkout. Agent instruction lint passed. A live project session write was unverified because the nested app server could not start within the current sandbox. Reopen the project session to load the global configuration.

@@ -25,11 +25,11 @@ Independent source review checked Houston Host isolation, the router registratio
 none
 ## Summary
 
-The original assessment covered 19 applications. The current rollout targets 17 in permanent namespace `dev-single`, with sixteen Ready releases as of 2026-11-24 and only moderation-bert remaining. The user excluded `youdo-business-doc-generator` on 2026-11-23 because it already deploys with B2B ephemeral environments. The user confirmed on 2026-11-19 that `ai-qa` stays in `dev-ai-qa`; moving its image publication to Nexus remains separate. The user waived the S3 upload/download acceptance test for chat-content.
+The original assessment covered 19 applications. The rollout counted 17 applications in permanent namespace `dev-single` on 2026-11-23, with sixteen Ready as of 2026-11-24. On 2026-11-26 the user requested a plan to move `youdo-business-doc-generator` from ephemeral B2B to one shared replica, bringing the planned scope to 18. [Cutover plan](#doc-generator-shared-cutover-plan-2026-11-26). The user confirmed on 2026-11-19 that `ai-qa` stays in `dev-ai-qa`; moving its image publication to Nexus remains separate. The user waived the S3 upload/download acceptance test for chat-content.
 
 ## Resumption checkpoint
 
-Scope updated on 2026-11-23 Moscow time. The rollout for [DevOps-884](https://youtrack.youdo.com/youtrack/issue/DevOps-884) covers 17 shared services in the permanent `dev-single` namespace. Deployment evidence below is from 2026-11-19. Read this checkpoint and the existing central TODO entry first. Refresh mutable GitLab refs, deployed state and any current approval before acting.
+Historical checkpoint from 2026-11-23 Moscow time. The rollout for [DevOps-884](https://youtrack.youdo.com/youtrack/issue/DevOps-884) covers 17 shared services in the permanent `dev-single` namespace. Deployment evidence below is from 2026-11-19. Read this checkpoint and the existing central TODO entry first. Refresh mutable GitLab refs, deployed state and any current approval before acting.
 
 ### Completed and verified
 
@@ -75,6 +75,8 @@ YouTrack readback confirms fourteen struck service names and sixteen approved co
 - Keep previous approval evidence scoped to the action already taken. The user's additional explain-before-edit rule was session-only; resume with the current AGENTS.md repo edit, publication and external-write gates. No queued local commands, automation or deployment started by the agent remains active.
 
 ## Doc generator excluded from dev-single (2026-11-23)
+
+Superseded by the [2026-11-26 cutover plan](#doc-generator-shared-cutover-plan-2026-11-26).
 
 The user removed `youdo-business-doc-generator` from the shared rollout after confirming that the Jenkins B2B catalog already includes project 527. Both repository master refs matched GitLab. Jenkins build 145 deployed the generator as a catalog dependency. Its current B2B rollout continues through Jenkins. The earlier shared-release proposal below is historical. The updated scope is 17 services, with seven previously verified and ten remaining. The next service is `taskqualitycontrol`, followed by `HoustonV2Mock`. The YouTrack description still listed the generator at the last read. This decision was recorded in the knowledge base and TODO. No repository work or deployment was started.
 
@@ -1119,3 +1121,267 @@ User explicitly approved the single VK test Vault write with `Да`. Read the st
 ### Subcategory predictor tag 1.0.9 failed Nomad staging tests (2026-11-24)
 
 User asked to inspect the failed jobs in GitLab pipeline 143978. Both legacy staging test jobs target the VK Nomad ingress v1.subcategory-predictor.vk-test.youdo.local. test:load 3317190 on gitlab-runner-docker-1 pulled the wrk2 image successfully, then exited with Name does not resolve in the load container. test:contract 3317189 on gitlab-runner-docker-2 had a connection error on the expected-200 request and one passing expected-400 case. The initial job ran 02:31:11–02:31:48 MSK, while Nomad app logs show model initialization 02:31:09–02:32:10 and Eventum start at 02:32:10; Levant marked staging successful at 02:31:09 on allocation running. The contract retry 3317194 at 02:39:32 failed both scenarios with a generic connection error after model load; the trace does not establish DNS versus another connectivity problem. From the workstation the exact hostname resolves to three IPs and GET /health returned HTTP 200, which does not establish runner-container reachability. Kubernetes deploy:dev 3317192 succeeded independently; production deploy:service 3317191 skipped. Legacy production can run automatically after the tests pass. No retry, mutation or local background task.
+
+### YouTrack Data and Helm follow-up proposal (2026-11-27)
+
+Fresh YouTrack GET confirmed issue DevOps-884, the description has zero MR links, and the existing Merge Request field 222-47 has 21 links ending in helm-charts !6. GitLab confirms the three missing MRs are merged. Proposed appending the lines below to the dedicated field, appending the !7 bullet to existing comment 74-125761, and creating two separate service comments. Exact drafts shown for approval. No external changes. The existing DevOps-884 TODO remains open.
+
+```markdown
+- https://gitlab.youdo.sg/sysadmins/helm-charts/-/merge_requests/7
+- https://gitlab.youdo.sg/data/daily-compilations/-/merge_requests/10
+- https://gitlab.youdo.sg/data/subcategory-predictor/-/merge_requests/23
+```
+
+```markdown
+- [!7](https://gitlab.youdo.sg/sysadmins/helm-charts/-/merge_requests/7) - В чарт `microservice` добавлены настройки команды запуска и аргументов контейнера, а также монтирование файлов из ConfigMap и существующих Secret на уровне компонента.
+```
+
+```markdown
+**data/daily-compilations**
+
+- [!10](https://gitlab.youdo.sg/data/daily-compilations/-/merge_requests/10) - Добавлен автоматический `deploy:dev` на тегах после публикации образа. В `dev-single` сервис запускается через Gunicorn с отдельным PostgreSQL, конфигурацией из ConfigMap и параметрами подключения к PostgreSQL и Sentry из Vault.
+```
+
+```markdown
+**data/subcategory-predictor**
+
+- [!23](https://gitlab.youdo.sg/data/subcategory-predictor/-/merge_requests/23) - Добавлен `deploy:dev` в `dev-single` на тегах после публикации образа. Скрипт из ConfigMap скачивает модели из Selectel, проверяет SHA-256 и распаковывает их в `emptyDir` перед запуском API.
+```
+
+### YouTrack Data and Helm follow-up published (2026-11-27)
+
+User confirmed the exact drafts and destination with `Да`. Appended the three approved links to Merge Request field 222-47, appended the approved !7 bullet to comment 74-125761, and created comments 74-125798 (daily-compilations) and 74-125799 (subcategory-predictor), all with the wording above. Independent GETs confirmed exact saved text, unchanged issue summary and description and unchanged other comments. The 18 comments and the field now cover the same 24 unique MR URLs across 18 repositories. The existing rollout TODO remains open. No background operations.
+
+
+## Doc generator shared cutover plan (2026-11-26)
+
+The user requested one shared dev-single instance and removal from ephemeral B2B deployment. This supersedes the 2026-11-23 exclusion. The YouTrack issue still lists the generator as pending. Eighteen applications are now in planned scope. This turn covers investigation and planning.
+
+- The only direct application consumer found among the active Jenkins B2B catalog projects is `youdo.business`. Its `devops/dev.yml` already sets global `env.DocGenerator__Endpoint` to `http://doc-generator.dev.youdo.corp`. Jenkins overrides it through `routing.env.DocGenerator__Endpoint` with `http://doc-generator-{buildId}.dev.youdo.corp` when the generator is selected. Remove the routing entry and retain the global value for the workloads. Old Business refs use the routing rule's default, which is the same stable address, when Jenkins excludes the generator.
+- Switch the generator from the Jenkins include to `v3/.deploy-helm.yml` and set `global.namespace: dev-single`, `global.projectName: youdo-business-doc-generator` and one API replica. Use `Recreate` for strict singleton updates. Reuse the LibreOffice build, API port 8080, `/_/healthcheck`, private ingress, Vault paths `dev/projects/youdo-business-doc-generator` and `dev/s3`, and the test bucket `youdo-business-test`. Initial sizing is 512Mi request and 1Gi limit. Confirm the effective project KUBECONFIG_DEV targets VK and the image is pullable by dev-single. The shared Helm job is manual in MR and master pipelines with the existing auto mode. CI Lint must confirm existing test and production behavior, including the automatic production trigger on master.
+- The stable hostname and the working Gotenberg comparator both resolved from the workstation to VK Traefik at `10.18.26.60`. The generator health endpoint returned 404 before rollout and Gotenberg returned 200. Route the stable hostname to the shared release and prove reachability from a B2B pod, using the live Jenkins cluster. The previous Yandex information was superseded on 2026-11-26 by the VK stand check below. Check runner reachability only if a test suite is configured to call the shared generator directly. Confirm ingress host ownership before deployment.
+- Once the shared release is Ready and a document generates successfully, cut over Business and remove project 527 from the active Jenkins Groovy catalog, the mirrored YAML catalog and the Groovy catalog test. Existing namespaces can retain the old release and endpoint until refreshed or expired. Redeploy active stands, check effective ConfigMaps and remove remaining old generator releases after verifying those stands use the shared route.
+- For direct generator tests, `youdo-business-tests` builds `BUSINESS_DOC_API_URL` from `TARGET_PROXY`; the current plugin master default is the VK Nomad suffix. If this suite targets ephemeral Kubernetes, verify its actual test image and point only its generator endpoint at the stable dev host. The ai-qa files reference per-stand generator labels only for log selection; update both selectors if shared generator logs are needed.
+- Smoke DOCX/PDF with a template fetched from S3, then run parallel requests from two B2B stands and check latency, errors, memory and restarts. The generator caches templates under a filename derived from TemplateId and serializes LibreOffice conversions within the process. Include concurrent cold reads and verify the output matches each input. The generator reads S3 and returns document streams. No database or persistent volume appears in the current chart values.
+
+Live GitLab master refs checked for Jenkins `9e60d3e`, Business `01725144a`, generator `85f91d6`, CI templates `a7f0b44`, chart `f5a24ad`, tests `0da0936`, tests plugin `1715604` and ai-qa `d559872`. DNS and HTTP observations are from the workstation. Pod and runner reachability, Vault sync, Helm rollout and document generation are acceptance checks for implementation. No application repository edits or infrastructure changes were made.
+
+## ai-qa Nexus migration plan (2026-11-26)
+
+Scope is one CI-only MR in `youdo/ai/ai-qa`. The GitLab default branch was checked at `master` `d559872`; the proposed `DevOps-884-ai-qa-nexus` branch was absent locally and on GitLab. Shared CI template master `a7f0b44` already passes `APP_IMAGE_PUBLIC_NAME` and `APP_IMAGE_TAG@APP_IMAGE_DIGEST` to Helm. The source at `d559872` uses the same Helm image reference for the controller and `QA_AGENT_IMAGE`. The scheduler copies `youdo-registry-secret` from `dev-ai-qa` to a worker namespace as `ai-qa-registry`. The namespace chart includes `nexus.youdo.com` in its registry configuration.
+
+1. Remove the two `CI_REGISTRY_IMAGE` overrides in `.gitlab-ci.yml` and use `!reference [.docker-login-nexus, script]` in the existing build. Shared defaults generate the Nexus push and public pull names. Preserve the runner, amd64 build, image smoke check, CI rules, tags and `image.env` digest export. Keep the release, values and state in `dev-ai-qa`.
+2. Before publication, check the effective variables and runner access, real-include CI Lint for MR/master, and Helm renders against the previous image. Review the diff and CI effects. Published MR CI should run the existing build and tests. Check that the exact pipeline tag resolves through `nexus.youdo.com/youdo/ai/ai-qa` to the digest in the dotenv artifact. Validate that the live pull secret covers that host without exposing credentials.
+3. With rollout approval, use the manual `deploy dev` job for the verified pipeline during a pause in active runs. Capture the previous Helm app revision and GitLab Registry image first. Verify Ready controller, HTTPS health, and a new worker with the same Nexus reference and a successful callback. If acceptance fails, restore the previous app revision and confirm health and worker launch with the previous image. Keep the previous GitLab image available until acceptance.
+
+YouTrack DevOps-884 identity and live GitLab refs were verified. Branch creation, CI edits, publication and rollout remain pending and are covered by the existing central backlog item. Planning complete. No background operations.
+
+## Task metrics: DevOps-884-ai-qa-nexus-plan
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "DevOps-884-ai-qa-nexus-plan",
+  "created": "2026-11-26T19:21:53.208851+03:00",
+  "first_result": "unknown",
+  "final_result": "unknown",
+  "state": "closed",
+  "kind": "planning",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Source-checked ai-qa Nexus migration plan; execution remains in the DevOps-884 backlog.",
+  "updated": "2026-11-26T19:21:53.208902+03:00"
+}
+```
+
+## Task metrics: DevOps-884-ai-qa-nexus
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "DevOps-884-ai-qa-nexus",
+  "created": "2026-11-26T19:23:25.374805+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "code",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Approved first exact proposal; staged and committed patch, branch SHA, MR text and settings verified. Pipeline observed running.",
+  "updated": "2026-11-26T19:25:07.583026+03:00"
+}
+```
+
+### ai-qa Nexus MR prepared locally (2026-11-26)
+
+The user replied `Подготовь МР` to the repo, branch and base proposal. Created `DevOps-884-ai-qa-nexus` from GitLab master `d559872` in the existing clean checkout. The branch had no remote collision or open MR. The only diff, in `.gitlab-ci.yml`, removes the two GitLab image overrides and uses `!reference [.docker-login-nexus, script]`. Existing rules, image smoke, digest export and Helm settings are unchanged.
+
+GitLab CI Lint with real includes and master simulation produced identical baseline and new job lists with no errors or warnings. Source rules also confirm MR build/test and manual dev deploy. The MR pipeline will push its image tag to Nexus. Real registry push and pull remain pending. Whitespace check and full empty-index review passed. The exact patch, proposal and verified snapshot are at `/home/slnnk/ai-data/gitlab-workflow/DevOps-884/ai-qa-nexus/`.
+
+First proposal: commit `publish ai-qa image to nexus`; Ready MR `DevOps-884 publish ai-qa image to Nexus`, source `DevOps-884-ai-qa-nexus` to `master`, assignee `a.solonenko`, squash off and delete branch after merge per project defaults. The Russian body is saved in `body.txt` in the proposal directory. Waiting for the user's publication approval. No staging, commit, push, MR creation or background operations.
+
+## Doc generator service MR branch proposal (2026-11-26)
+
+The user requested preparing the MR in the generator repository. Proposed a new `DevOps-884-doc-generator-dev-single` branch in `youdo/microservices/youdo-business-doc-generator`, based on `origin/master` at `85f91d610597690076e8b9e4739d79926cc54894`, targeting `master`. The existing checkout of `DevOps-832-increase-mem` is clean. The proposed branch is absent locally and on GitLab, and project 527 has no matching open MR. Scope is `.gitlab-ci.yml` and `devops/dev.yml`. Retain the current auto mode and test/production rules, use the shared manual Helm job, and configure one API replica in dev-single. Pending the first approval for branch creation and repository edits. No service repository changes or background operations.
+
+### ai-qa Nexus MR published (2026-11-26)
+
+The user approved the exact publication proposal with `Да`. The saved snapshot matched, GitLab master still pointed to `d559872`, and no source branch or open matching MR existed. The full staged diff passed whitespace checks and matched the prepared patch byte-for-byte. The committed diff independently matched the same patch. Pushed only `DevOps-884-ai-qa-nexus` at `9bf80ca17013b075e02d3540b8a09317219f5791` and opened [MR !4](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/merge_requests/4).
+
+GitLab readback matched the approved title, body, source, target and SHA. The MR is Ready with assignee `a.solonenko`, squash off and source deletion after merge on. [Pipeline 144290](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/pipelines/144290) was running at verification. The requested publication is complete. Nexus build/digest and the separately controlled rollout remain under the existing DevOps-884 backlog item. No merge or deploy occurred. No agent-owned background operations remain.
+
+### Service MR publication proposal
+
+The user confirmed the exact proposed branch and base with `Да`. After rechecking the clean checkout, matching remote master, and the absent source branch, created the approved branch and edited only `.gitlab-ci.yml` and `devops/dev.yml`. The Jenkins include is replaced by the shared Helm include. The values designate `dev-single` and specify one API replica with Recreate. With the current Jenkins CLI overrides the chart still renders the expected ephemeral namespace and host suffix during the transition. The API build, health checks, sizing and S3 and Vault settings carry forward.
+
+Helm lint and template passed using chart `f5a24ad`. CI Lint with current includes `a7f0b44` found no warnings in either baseline or changed configuration. The merged MR rules replace Jenkins jobs with the manual Helm job. Master simulation matches all nine baseline jobs and modes and adds only the manual Helm job. Checked project and parent group variable metadata. The unprotected top-level YouDo group kubeconfig points at VK and the required Nexus variables are present. Runtime deployment remains unverified.
+
+Exact branch, Ready title, commit, body, CI effects and check results are in `~/ai-data/gitlab-workflow/DevOps-884/youdo-business-doc-generator/proposal.json` and `body.txt`. The reviewed patch and bound snapshot are `actual.patch` and `snapshot.json` in the same directory. Project 527 assigns a.solonenko, disables squash by default and removes the source branch after merge. The branch push has no build; creating the MR builds and pushes the MR-tagged API image to Nexus. The Helm job is manual. A later merge into master triggers the existing automatic production release path. Awaiting approval for publication including the MR image push. Index empty, with no commit, push, MR, deployment or background operations.
+
+### Doc generator MR published
+
+The user approved the exact publication proposal and MR image publication with `Да`. Snapshot check matched. The staged and committed patch matched the approved patch byte for byte. Pushed commit `468845be44a6dbd753341af0e74e29165f6a5679` and opened [MR !36](https://gitlab.youdo.sg/youdo/microservices/youdo-business-doc-generator/-/merge_requests/36) from `DevOps-884-doc-generator-dev-single` to `master`. GitLab readback verified the title, body, commit, Ready status, a.solonenko assignment, squash off and source deletion on merge. [Pipeline 144292](https://gitlab.youdo.sg/youdo/microservices/youdo-business-doc-generator/-/pipelines/144292) was running at readback. Publication is complete. MR build success, dev deployment and B2B cutover remain unverified. No local background operations.
+
+## Task metrics: DevOps-884-doc-generator-dev-single
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "DevOps-884-doc-generator-dev-single",
+  "created": "2026-11-26T19:28:23.114609+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "code",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Service MR publication proposal and Doc generator MR published sections. The verified MR patch and metadata match the first proposal.",
+  "updated": "2026-11-26T19:28:23.114659+03:00"
+}
+```
+
+### Doc generator dev-single rollout verified (2026-11-26)
+
+User supplied [deploy dev job 3330751](https://gitlab.youdo.sg/youdo/microservices/youdo-business-doc-generator/-/jobs/3330751). GitLab reports success at 19:31:16 Moscow time after 32.76 seconds. The Helm trace shows the first installation of youdo-business-doc-generator, deployed revision 1. Pipeline 144292 and build-api are successful at 468845be. MR !36 is open and mergeable.
+
+Independent VK Kubernetes readback shows one desired and one Ready API replica in dev-single, a Ready EndpointSlice, zero pod restarts and both VaultStaticSecrets synced and healthy. The pod uses the Nexus image tagged devops-884-doc-generator-dev-single-144292. An HTTP GET of /_/healthcheck from the workstation returned 200 via Traefik 10.18.26.60. B2B pod connectivity and actual DOCX/PDF generation with S3 remain acceptance checks before the cutover. Runner connectivity applies only to suites that call this specific dev endpoint directly. No external mutations or background operations from this verification.
+
+
+### Doc generator reachability from B2B (2026-11-26)
+
+The user clarified that the historical 10.16 subnet is obsolete. From the existing business-api container in Jenkins-created VK namespace `dev-site-26070`, DNS resolved `doc-generator.dev.youdo.corp` to `10.18.26.60` and an unproxied GET to `/_/healthcheck` returned HTTP 200 in 51 ms. The live Business container still has `DocGenerator__Endpoint=http://doc-generator-site-26070.dev.youdo.corp`. The check therefore verifies network reachability to the shared instance before cutover. Actual generation and the config/catalog cutover remain pending in DevOps-884. No configuration or workloads changed. No background operations remain.
+
+### Doc generator master deployment observed (2026-11-26)
+
+The user merged MR !36. GitLab confirmed master `3259ed9538a099c5f5fb2aa494d5be8dd07053f7`. The master pipeline 144295 build and dev deploy 3330895 succeeded. VK dev-single readback shows API 1/1 on Nexus master-145. The health endpoint returned HTTP 200 again from the existing Business API pod in dev-site-26070. The existing production child pipeline 144296 was running at readback. Before removing project 527 from the Jenkins B2B catalog, smoke DOCX/PDF with a test S3 template and verify Business against the shared endpoint. Cutover stays open in the existing DevOps-884 backlog item. No operations started by the agent remain.
+
+### B2B cutover MR branch proposals
+
+The user requested preparing the Jenkins catalog removal and Business routing cleanup MRs. The user waived the DOCX/PDF smoke and fresh B2B stand verification for this cutover. The current dependency rule already selects the stable address when project 527 is omitted, so merge the Jenkins change first and remove the redundant routing entry second.
+
+Proposed new branches `DevOps-884-remove-doc-generator-from-b2b` in `sysadmins/devops-tools/jenkins-pipelines` from `origin/master` at `9e60d3e`, and `DevOps-884-use-shared-doc-generator` in `youdo/microservices/youdo.business` from `origin/master` at `3cc4c53b`, both targeting master. Both checkouts are clean, with the proposed branches absent locally and on GitLab and no matching MRs. Jenkins scope is active Groovy catalog, mirrored YAML and catalog test. Business scope is the dynamic routing entry in devops/dev.yml. Pending the first approval for branch creation and repository edits. No background operations remain.
+
+### B2B cutover MR publication proposals
+
+The user approved both branch/base proposals with `Да`. Created both branches from the verified bases. The Jenkins diff removes project 527 from the active Groovy catalog, YAML copy and existing test expectation. The Business diff removes only the `routing.env.DocGenerator__Endpoint` mapping. Structured YAML comparison verified that the retained endpoint equals the previous absent-dependency fallback.
+
+The existing Groovy deployment-set test passed using cached Groovy core and JSON jars. Both staged indexes are empty and both diff checks passed. For Business, actual-include GitLab CI Lint on master was valid without warnings. GitLab project 590 has builds disabled and no CI config path. Business uses its existing MR builds/tests and pushes nine component images with pipeline and ref tags. Master retains automatic production including migrations and the release pipeline. The functional smoke and fresh stand checks were waived.
+
+Both Ready proposals, exact bodies, actual patches and bound snapshots are saved under `~/ai-data/gitlab-workflow/DevOps-884/` in the respective repo directories. Assign a.solonenko. Project 590 defaults to squash off and project 423 to squash on. Both default to delete source on merge. Pending publication approval for both MRs including the Business image pushes. No commits, pushes, MRs, deployments or background work have been started in this preparation stage.
+
+### B2B cutover MRs published
+
+The user approved both publication proposals and Business MR image publication with `Да`. Both snapshot checks matched. Both full staged and committed patches matched the reviewed patches byte for byte. Pushed only the approved source branches. GitLab verified the agreed bodies, titles, source and target, exact commits, Ready status, a.solonenko assignment and source deletion on merge.
+
+- [Jenkins MR !4](https://gitlab.youdo.sg/sysadmins/devops-tools/jenkins-pipelines/-/merge_requests/4) commit `3a6b4e57c7c716c6ab2b856cc1693d4f33f127d1`, squash off. GitLab CI is disabled for this project and pipeline listing returns HTTP 403. The local catalog test passed.
+- [Business MR !3965](https://gitlab.youdo.sg/youdo/microservices/youdo.business/-/merge_requests/3965) commit `1037121cd5ce3695888a1178524d1bfe60030949`, squash on. The [MR pipeline 144297](https://gitlab.youdo.sg/youdo/microservices/youdo.business/-/pipelines/144297) was created for that SHA.
+
+Both checkouts are clean. Merge Jenkins first and then Business. The existing DevOps-884 backlog entry remains open. The user waived functional smoke and fresh stand verification. Publication is complete with no local background operations.
+
+## Task metrics: DevOps-884-doc-generator-b2b-cutover
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "DevOps-884-doc-generator-b2b-cutover",
+  "created": "2026-11-26T19:55:46.957883+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "code",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Both Ready MRs match the prepared diff, title, body, branches and CI effects in B2B cutover MR publication proposals and B2B cutover MRs published.",
+  "updated": "2026-11-26T19:55:46.957931+03:00"
+}
+```
+
+### ai-qa Nexus rollout verified (2026-11-26)
+
+User supplied [deploy dev job 3330746](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/jobs/3330746). GitLab reported success for all five jobs in [pipeline 144290](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/pipelines/144290) at `9bf80ca`. Deploy trace shows both namespace and app Helm releases deployed at revision 2. [Build job 3330743](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/jobs/3330743) pushed the `devops-884-ai-qa-nexus-144290` tag. Authenticated HEAD on the public Nexus manifest returned HTTP 200 and digest `sha256:1710a2381ab284c3df54cf84bfe5422f4963396589d277a753a00556fb08cdc0`, matching the build and the running VK controller imageID.
+
+Live `dev-ai-qa` controller and PostgreSQL were each Ready 1/1. Canonical HTTPS health returned HTTP 200 and `ready: true`. Controller ConfigMap `QA_AGENT_IMAGE` uses the same Nexus tag and digest, with `youdo-registry-secret` as its pull secret source. No matching worker job was observed in the checked cluster, so fresh worker pull and callback remain unverified. Runtime evidence covers the MR pipeline. The existing DevOps-884 backlog entry covers remaining work. No changes or background operations by the agent.
+
+### Business MR dev deployment observed
+
+The user supplied [Business dev job 3330916](https://gitlab.youdo.sg/youdo/microservices/youdo.business/-/jobs/3330916). GitLab job and [Jenkins build 214](https://build.youdo.sg/job/test/214/) succeeded. Project 590 MR !4 is merged at `1c9c9f31`. Business MR !3965 is open and mergeable, with pipeline 144297 successful. Read-only VK inspection confirmed that Jenkins owns namespace `dev-devops-884`, Business API is 1/1 Ready, the effective ConfigMap sets `DocGenerator__Endpoint=http://doc-generator.dev.youdo.corp`, and the namespace contains no doc-generator Deployment, Pod or Service. Document generation remains waived. No external mutations or local background work.
+
+### ai-qa Nexus migration complete on master (2026-11-26)
+
+User reported merging MR !4 and explicitly waived the representative QA run for this migration. GitLab confirmed MR !4 merged to master at `34f8fd4`. All five jobs in [master pipeline 144299](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/pipelines/144299) succeeded, including build 3331042 and [deploy dev 3331045](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/jobs/3331045). Public Nexus manifest HEAD for `master-41` returned HTTP 200 and the same digest as the build and running controller. VK `dev-ai-qa` runs `nexus.youdo.com/youdo/ai/ai-qa:master-41`; the controller and PostgreSQL pods are Ready and canonical HTTPS health returned 200 with `ready: true`. The application and namespace Helm releases are at revision 3. Worker pull and callback were waived as acceptance requirements and remain unverified. The ai-qa migration is complete; the shared-service work remains in the existing DevOps-884 backlog. No agent-initiated deployment or background work.
+
+### ai-qa YouTrack comment and MR field proposal (2026-11-26)
+
+Fresh GET confirmed DevOps-884, issue ID 71-138332. The dedicated Merge Request field 222-47 contains 24 links and lacks ai-qa !4. The issue description has zero MR links and still contains the separate service item `19. ai-qa`. None of the 18 comments covers the ai-qa MR. The two latest Data service comments confirm the repository heading and linked-MR bullet format. Proposed adding one comment and appending one URL to the established Merge Request field. The description's service checklist is outside the requested MR list update.
+
+```markdown
+**youdo/ai/ai-qa**
+
+- [!4](https://gitlab.youdo.sg/youdo/ai/ai-qa/-/merge_requests/4) - Публикация образа ai-qa переведена на Nexus через общие CI-шаблоны. Образ `master-41` развёрнут в `dev-ai-qa`, контроллер готов, `/healthz` возвращает HTTP 200.
+```
+
+```markdown
+- https://gitlab.youdo.sg/youdo/ai/ai-qa/-/merge_requests/4
+```
+
+The exact proposal and pre-write field/description fingerprints are recorded in `~/ai-data/devops-884/ai-qa-youtrack-proposal.json`. Waiting for approval of both YouTrack changes. No external writes or background operations.
+
+### YouTrack doc generator cutover proposal
+
+GitLab readback confirmed all three cutover MRs merged, including Business !3965 at `217705e0b`. Fresh YouTrack readback found 24 links in the dedicated Merge Request field, no links in the description, and no existing comment for the three cutover MRs. Prepared one comment with three repository headings, linked MR numbers and concise change summaries, following the existing format and the user's singular request. Propose appending the three links to the existing dedicated field and striking only the completed generator entry in the description. The exact comment and guarded update proposal are in `~/ai-data/devops-884/doc-generator-youtrack/`. Awaiting explicit approval for the comment and issue edit. No external mutations or background operations.
+
+### YouTrack doc generator cutover published
+
+The user confirmed the exact comment and card changes with `Да`. Posted [comment 74-125800](https://youtrack.youdo.com/youtrack/issue/DevOps-884#focus=Comments-74-125800.0-0) and updated the description and dedicated Merge Request field. Independent GET verified the exact approved comment, only the generator line struck in the description, 27 ordered links in the field, unchanged summary, and unchanged other custom fields. The three appended links are generator !36, Jenkins !4 and Business !3965. The generator cutover is complete. The parent rollout remains open. Receipt retained in `~/ai-data/devops-884/doc-generator-youtrack/receipt.json`. No background operations.
+
+### YouTrack doc generator separate comments correction
+
+The user corrected the grouping after publication. Each repository must have its own comment, following the existing DevOps-884 format. Confirmed comment 74-125800 still contains the exact three published blocks. Proposed retaining the generator block in that comment and creating two separate comments for Jenkins and Business using the identical wording. The exact guarded split proposal is in `~/ai-data/devops-884/doc-generator-youtrack/split-proposal.json`. The Merge Request field and description were already verified. Awaiting approval for the exact comment edit and two creations. No external writes or background operations.
+
+### YouTrack doc generator separate comments verified
+
+The initial combined comment did not match the user's expected one-comment-per-repository format. After the user approved the exact split with `Да`, created Jenkins comment 74-125801 and Business comment 74-125802, then reduced comment 74-125800 to the generator block. Independent GET verified the exact text of all three distinct comments, no duplicate blocks, and unchanged issue description and custom fields. The correction applies to DevOps-884. The first-delivery mismatch is retained as evidence; the split is verified. Receipt at `~/ai-data/devops-884/doc-generator-youtrack/split-receipt.json`. No background operations.
+
+### ai-qa YouTrack comment and MR field published (2026-11-26)
+
+The user approved both exact changes with `Да`. The first pre-write check found a concurrent description update and stopped before either write. Fresh inspection found three doc-generator-related comments and three appended MR URLs, with the original 24-link prefix intact. Applied the approved ai-qa comment and single-link append to the current issue, preserving those concurrent updates. Independent GETs confirmed exact comment `74-125803`, field `222-47` with 28 unique links, ai-qa !4 as its final link and byte-identical description compared with the refreshed baseline. Receipt is `~/ai-data/devops-884/ai-qa-youtrack-receipt.json`. Both approved edits are complete. No background operations.

@@ -8,11 +8,13 @@ tags: [b2b, ephemeral-dev, jenkins, gitlab-ci, helm, kubernetes, yandex-dev, roa
 
 ## Summary
 
-DevOps-884 targets 17 shared applications in permanent namespace `dev-single` after the user excluded `youdo-business-doc-generator` on 2026-11-23. The generator deploys with ephemeral B2B environments. Fifteen shared releases were Ready on 2026-11-24 after daily-compilations became the first Data rollout. The user confirmed `ai-qa` stays in `dev-ai-qa`, with separate work to move its image publication to Nexus. [Current assessment](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md).
+[DevOps-885 C2C catalog proposal](../../log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md) uses the live VK Nomad inventory for test through test7. The proposal includes fifteen C2C applications and reuses four entries in the upstream B2B Jenkins catalog.
+
+DevOps-884 now plans 18 shared applications in permanent namespace `dev-single`. On 2026-11-26 the user requested planning the move of `youdo-business-doc-generator` from ephemeral B2B to one shared replica. The generator currently deploys with ephemeral B2B environments. [Cutover plan](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md#doc-generator-shared-cutover-plan-2026-11-26). Fifteen shared releases were Ready on 2026-11-24 after daily-compilations became the first Data rollout. `ai-qa` remains in `dev-ai-qa`; MR !4 moved image publication to Nexus, and master deployment of `master-41` was verified on 2026-11-26. [Current assessment](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md).
 
 DevOps-884 shared Helm deployments currently target VK through group `KUBECONFIG_DEV`. The first TaskQualityControl install failed when the Nexus pull host was absent. The `sysadmins` group now supplies it, and the fresh pipeline 143937 deployed successfully. [Verified failure and access](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md#taskqualitycontrol-dev-image-failure-confirmed-in-vk-2026-11-23).
 
-- What: B2B ephemeral dev deployment. A service MR pipeline deploys the service plus its catalog dependencies into a task-named namespace (`dev-devops-689` style) in the Yandex dev cluster, then can run post-deploy autotests. YouTrack article DevOps-A-50. This is the authoritative note; component notes (`gitlab-ci-deploy-dev.md`, `jenkins-deploy-dev-b2b.md`, `helm-charts.md`) are history.
+- What: B2B ephemeral dev deployment. A service MR pipeline deploys the service plus its catalog dependencies into a task-named namespace (`dev-devops-689` style) in the VK dev cluster, then can run post-deploy autotests. VK placement was verified for Jenkins-created B2B stand `dev-site-26070` on 2026-11-26. YouTrack article DevOps-A-50. This is the authoritative note; component notes (`gitlab-ci-deploy-dev.md`, `jenkins-deploy-dev-b2b.md`, `helm-charts.md`) are history.
 - Flow: service pipeline builds images (Nexus) -> manual `1 deploy dev` -> `gitlab-ci-templates` `v3/.deploy-dev.yml` -> Jenkins job `test` (`jenkins-pipelines`, `deploy-dev-b2b.Jenkinsfile`, pinned to `node('AutoTest')`) -> `helm-charts` (`ephemeral-namespace`, `microservice`) with each service's `devops/dev.yml` and a generated routing overlay -> `generated/deploy-dev.env` back to GitLab -> `2 extend dev` / `3 delete dev`.
 - Catalog: 13 Jenkins services, all active (Jenkins `master` `10ef2517` removed the pilot `allowed_services`); fresh full-catalog deploy proven by Jenkins build `145` (GitLab job `3100718`); nine service repos have `devops/dev.yml` plus the CI include in `master`. Repeat, lifecycle, `fns`-primary and negative cases are operator-verified without job IDs.
 - Post-deploy autotests: Tochka (pipeline `137961`), Billing (`137991`/`137992`) and TKB (`138093`) runtime-proven; Tochka/TKB/Billing autotest support merged to `master` 2026-09-29, youdo.business pending; old-ReplicaSet fix verified by build `158`, 512Mi/1Gi consumed (build `155`); test failures are masked by `ignoreFailures=true`/`allow_failure`. Details in `post-deploy-autotests.md`.
@@ -34,7 +36,7 @@ This is the authoritative local knowledge source for the B2B ephemeral developme
 
 ## Purpose
 
-Deploy a B2B service under development, together with its catalog dependencies, into an ephemeral task-specific Kubernetes namespace in the Yandex dev cluster, driven from a GitLab merge-request pipeline through a Jenkins job and shared Helm charts, and run the service's existing autotests against that environment.
+Deploy a B2B service under development, together with its catalog dependencies, into an ephemeral task-specific Kubernetes namespace in the VK dev cluster, driven from a GitLab merge-request pipeline through a Jenkins job and shared Helm charts, and run the service's existing autotests against that environment.
 
 ## Current status
 
@@ -144,7 +146,7 @@ and [geocoder](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.
 
 ## Kubernetes and shared infrastructure
 
-Last live check: 2026-08-27, kubeconfig `/home/slnnk/.kube/config-yandex-dev`.
+Historical Yandex observation from 2026-08-27, kubeconfig `/home/slnnk/.kube/config-yandex-dev`.
 
 - The Yandex dev cluster has two Ready worker nodes, each with 8 CPU and roughly 48 GiB memory.
 - Kubernetes API server version was `1.34.1`.
@@ -338,13 +340,12 @@ Build `145` completed the initial runtime onboarding of auth-service, doc-genera
 
 ## Basic diagnostics
 
-Use the dedicated kubeconfig; do not copy its contents into notes:
+The active Jenkins B2B stand `dev-site-26070` was found in VK Kubernetes on 2026-11-26 at API `10.18.26.57:6443`. The user confirmed that the earlier `10.16.*` subnet is obsolete for this workflow. Use the existing VK operational kubeconfig and its Keystone helper for read-only diagnostics. [Live stand check](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md#doc-generator-reachability-from-b2b-2026-11-26).
 
 ```bash
-kubectl --kubeconfig /home/slnnk/.kube/config-yandex-dev get namespaces
-kubectl --kubeconfig /home/slnnk/.kube/config-yandex-dev -n <namespace> get pods,deploy,sts,job,svc,ingress,pvc
-kubectl --kubeconfig /home/slnnk/.kube/config-yandex-dev -n <namespace> get events --sort-by=.lastTimestamp
-helm --kubeconfig /home/slnnk/.kube/config-yandex-dev list -A
+export PATH="$HOME/ai-data/buildapi-vk/bin:$PATH"
+kubectl --kubeconfig "$HOME/ai-data/buildapi-vk/kubeconfig-ci.yaml" get ns -l createdBy=jenkins
+kubectl --kubeconfig "$HOME/ai-data/buildapi-vk/kubeconfig-ci.yaml" -n <namespace> get pods,deploy,sts,job,svc,ingress,pvc
 ```
 
 Investigation order for a failed deployment:

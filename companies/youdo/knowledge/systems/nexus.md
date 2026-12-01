@@ -36,6 +36,8 @@ Storage recovered after the administrator ran Docker asset blob cleanup at 18:16
 
 The 18:22 cleaner child still restarted on duplicate manifest DELETEs after recovery, then was stopped. The periodic parent remains enabled at 04:00 MSK. [Cleaner follow-up](../log/2026-11-25-nexus-data-disk-capacity.md#cleaner-errors-after-storage-recovery).
 
+DevOps-929 rollout on 2026-11-26: nexus-cleaner release `0.0.11` deduplicates DELETEs by digest per image and protects digests referenced by retained tags. GitLab deployment succeeded and the user confirmed a successful Nomad Force Launch. [Rollout](../log/2026-11-25-nexus-data-disk-capacity.md#devops-929-production-rollout).
+
 ## Active storage outage (2026-11-05)
 
 [Android publish job3273026](../log/2026-11-05-nexus-android-publish-job3273026-disk-full.md) got two upstream HTTP500s at18:55:07 Moscow but appeared successful because curl lacks HTTP-error checks. At19:05 the Nexus `/data` disk is100%used/0available and Docker output confirms ENOSPC plus non-writable blob stores. File request logging stopped18:52:58; later request totals may be incomplete. No cleanup/resize/retry performed. This supersedes earlier availability statements for current write health; restoration remains an open proposal.
@@ -63,6 +65,20 @@ DevOps-910 closure accepted on user report2026-11-05. Incident remediation and12
 Product Android MR2922 uses image19 with preinstalled SDK36 and shared dependency key `gradle-cache`. Same-SHA/same-runner cold feature3279317 and warm retry3279322 both succeed; cache restore verified in7s. Nexus Gradle8.13 requests in exact script windows fall2,596to0 (all cold maven-public,319JAR downloads); warm has no Gradle requests of any version. Logs cover both intervals with records every minute/parser failures0; bounded product/autotest job overlap check supports attribution. Job durations16m40s versus15m49s, full compilation remains. Cross-runner reuse, sustained load and rolling-limit effect unverified. Pipeline notify failure is the existing AND-only task-ID handling on the DevOps branch. [Detailed verification and limits](../log/2026-11-05-nexus-devops-904-android-product-cache-proposal.md).
 
 User merge confirmation: AndroidMR2922 merged into develop asc1ea7823 on2026-11-05; BusinessMR3918 merged into master as7efa6508 (squash e2d91aae). Both independently GET-verified; post-merge pipeline status unavailable after API timeout. Cross-runner and sustained rolling-limit verification remain open; no new execution permission inferred. [Android evidence](../log/2026-11-05-nexus-devops-904-android-product-cache-proposal.md), [Business evidence](../log/2026-11-05-nexus-business-gates-recent-cache-check.md). This supersedes open/unmerged statements in the historical follow-ups below.
+
+## DevOps-904 monitoring requirement (2026-11-26)
+
+The user specified that monitoring must match `Usage Center` → `Requests Per Day` → `Last 24 hours` (75,488 in the supplied screenshot). For this Nexus deployment, use `nexus.analytics.content_request_count.value.last_24h` from `GET /service/rest/metrics/data`. The October 20 comparison matched this field with the UI and logs for the same window. During setup, verify the collected value against the UI in the same hourly refresh interval. The 90% trigger is a proposal in the issue. [DevOps-904](https://youtrack.youdo.com/issue/DevOps-904), [API/UI/log comparison](../log/2026-10-20-nexus-ce-request-limit-analysis.md#actions).
+
+The user authorized creation of the local Zabbix account from `VK_PROD_NEXUS_ZABBIX_USER` and `VK_PROD_NEXUS_ZABBIX_PASSWORD`. Nexus returned HTTP 200 on creation and read-back showed an active local account with the sole existing role `nx-zabbix` (`nx-metrics-all`, no inherited roles). An authenticated metrics GET returned HTTP 200 and `last_24h` of 77,138.
+
+The user authorized setup in Zabbix and asked about using a template. Created `Nexus Usage Center` (10597, `Templates/Applications`) and linked it to `nexus-prod-01` (10557), retaining its Linux template. The inherited HTTP agent item `nexus.requests.last_24h` (4116335) polls every 5 minutes. Zabbix Server sends the request to `http://msk3-nexus.youdo.corp/service/rest/metrics/data` over the corporate Selectel–VK route. The endpoint and credentials are host macros, with the password stored as a secret macro. The inherited Warning trigger (595190) evaluates `last(/nexus-prod-01/nexus.requests.last_24h)>=90000`. Read-back verified the link and enabled item/trigger. The first stored value was 77,138, matching a contemporaneous authenticated Nexus API request from the collector container. Trigger status was OK with no evaluation error. Recovery and notification delivery were not exercised because the source value was below threshold.
+
+The user approved two severities on the same item. The template and host now have non-overlapping conditions: Warning when the value is at least 80,000 and below 90,000 (host trigger 595192), and Average when it is at least 90,000 (existing host trigger 595190). API read-back confirmed both conditions, severities and inheritance. Both triggers were OK with the latest stored value of 77,138.
+
+Notification routing check: Zabbix action `Report problems to Infrastructure` (8) matches both trigger configurations on `nexus-prod-01`. It sends through the enabled `Grafana OnCall` media of service user `youdo`; its severity mask 56 permits Average, High and Disaster. Warning appears in Zabbix Problems. The documented destination for Average is the Mattermost/Loop channel `#alert-infra`. Existing sends for this host via the same action were recorded as sent in Zabbix. No test notification was sent for the Nexus request triggers.
+
+The user declined the multi-channel notification proposal after discussing OnCall routing and direct Zabbix-to-Mattermost delivery. Closed without configuration changes.
 
 ## Request-limit check (2026-11-25)
 

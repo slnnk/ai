@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-25
+checked: 2026-11-26
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -190,6 +190,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-11-25-youdo-graphify-code-pilot.md",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-11-26T15:20:09.007192+00:00",
+      "cause": "Forced-route probes omitted ordinary client behavior. The user reported local access failure and disabled the restored list.",
+      "event_id": "2026-11-26-cudy-podkop-restore-verification",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "fail",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-11-26-home-network-cudy-podkop-restore.md",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-11-26T16:13:40.308271+00:00",
+      "cause": "",
+      "event_id": "2026-11-26-rp-sprint-203",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "RP sprint 203: checked four dated daily reports, weekly rollup, source links, YouTrack closure and target counts, and redaction in retained exports.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -214,7 +236,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-11-24T22:35:55.462539+00:00",
+  "updated": "2026-11-26T16:13:40.308271+00:00",
   "version": 1
 }
 ```

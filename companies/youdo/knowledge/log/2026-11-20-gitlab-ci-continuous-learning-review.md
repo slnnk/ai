@@ -84,6 +84,10 @@ the temporary collection instruction in company context complete.
 Cases collected at setup: 0 of 5. Existing approval rules apply.
 
 - `nexus-cleaner-20261125-shared-digest-diff` — [first diff and checks](2026-11-25-nexus-data-disk-capacity.md#first-delivery-of-the-cleaner-diff).
+- `DevOps-884-ai-qa-nexus` — [first ai-qa Nexus MR proposal](2026-11-19-dev-deployment-devops-884-all-services-plan.md#ai-qa-nexus-mr-prepared-locally-2026-11-26).
+- `DevOps-884-doc-generator-dev-single` — [first doc generator MR proposal](2026-11-19-dev-deployment-devops-884-all-services-plan.md#service-mr-publication-proposal).
+- `DevOps-884-doc-generator-b2b-cutover` — [first Jenkins and Business MR proposals](2026-11-19-dev-deployment-devops-884-all-services-plan.md#b2b-cutover-mr-publication-proposals).
+- `DevOps-904-nexus-monitoring` — [first notification comment draft and publication](2026-11-25-nexus-nov16-25-devops-904-requests.md#first-notification-comment-draft). The user removed the delivery caveat and approved the remaining Markdown; exact GET read-back matched the published comment.
 
 ## Portable lesson
 

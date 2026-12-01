@@ -49,6 +49,21 @@ The observed rolling-limit measurement in DevOps-904 step 6 is complete for Nove
 
 Local evidence under `~/ai-data/nexus-usage/nov16-25/` uses 584 KiB. Retained aggregate counts, bounded trace evidence and compact job metadata support later audit of the observed peak and cache behavior. No full request logs or full job traces were retained.
 
+## First notification comment draft
+
+First draft for the follow-up Zabbix monitoring work in DevOps-904. The issue has a 90% trigger proposal in comment `74-125787`. Configuration and delivery limits are in the [Nexus map](../systems/nexus.md#devops-904-monitoring-requirement-2026-11-26).
+
+```markdown
+В Zabbix настроен мониторинг **Nexus Requests Per Day** по показателю **Last 24 hours** из Usage Center.
+
+- **80 000–89 999** — Warning в Zabbix.
+- **От 90 000** — Average. Уведомление настроено в `#alert-infra` через Grafana OnCall.
+
+Фактическая доставка при срабатывании ещё не проверена.
+```
+
+The user removed the final sentence and explicitly requested publication. Published [comment 74-125804](https://youtrack.youdo.com/youtrack/issue/DevOps-904#focus=Comments-74-125804.0-0) with the three preceding Markdown paragraphs and no trailing caveat. POST returned HTTP 200 and a separate GET matched the exact approved text. The edit applies to this comment; delivery verification remains documented in the Nexus map.
+
 ## Portable lesson
 
 None.

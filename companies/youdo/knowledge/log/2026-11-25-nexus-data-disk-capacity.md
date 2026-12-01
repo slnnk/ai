@@ -91,6 +91,30 @@ Publication proposal communicated as commit `fix duplicate manifest deletions`, 
 
 [Job 3324368](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/jobs/3324368) for commit `c28ed15` and pipeline 144179 failed at 18:39 MSK. Runner 105 pulled `golang:1.21.6-alpine` successfully. Docker build step 4 ran Go and failed downloading existing dependency `github.com/rs/zerolog@v1.31.0` from `proxy.golang.org:443` with `i/o timeout`. It did not reach compilation or the Nexus push. The reviewed patch does not change the module requirements or Dockerfile. Local tests and vet had passed earlier. The trace establishes a dependency download timeout inside Docker build, with the underlying network cause and recurrence unverified. No retry was requested or launched.
 
+## DevOps-929 build retry succeeded
+
+The user manually retried the MR build on 2026-11-26. GitLab confirmed [job 3330601](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/jobs/3330601) and pipeline 144179 succeeded for commit `c28ed15` at 18:47 MSK. MR !3 remained open and mergeable. Merge, release and runtime validation remain pending.
+
+## DevOps-929 production rollout
+
+On 2026-11-26, GitLab confirmed [MR !3](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/merge_requests/3) merged at 19:00 MSK as `b9881f1`. Release tag `0.0.11` points to the merge commit. [Pipeline 144288](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/pipelines/144288) and [deploy job 3330732](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/jobs/3330732) succeeded. The user reported that the post-deploy Nomad Force Launch finished successfully. Runtime evidence is user-reported. The implementation backlog entry is complete. YouTrack still showed `In Progress` when checked.
+
+### DevOps-929 YouTrack comment draft
+
+The user requested a brief draft in the format `МР - выполненные работы`. YouTrack returned zero existing comments. Draft prepared for review.
+
+```markdown
+[МР !3](https://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner/-/merge_requests/3) - убраны повторные удаления Docker-манифестов по одному digest, защищены манифесты с тегами, которые нужно сохранить. Версия `0.0.11` развёрнута, ручной `Force Launch` прошёл успешно.
+```
+
+### DevOps-929 YouTrack comment publication
+
+The user explicitly approved posting the exact draft above. Published comment `74-125797` on [DevOps-929](https://youtrack.youdo.com/issue/DevOps-929) and verified the complete text and MR link by reading back the created comment. No wording changes or issue-state mutation.
+
+### DevOps-929 YouTrack closure
+
+The user reported closing DevOps-929. YouTrack GET confirmed state `Fixed` and resolution at 2026-11-26 19:07 MSK. The implementation backlog entry was already complete.
+
 ## Portable lesson
 
 None.

@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-10-19
+checked: 2026-11-26
 tags: [agents, learning]
 ---
 # Agent learning: superpowers-explicit-request-only
@@ -14,7 +14,19 @@ Correction evidence and scoped application history. Canonical instructions remai
 {
   "created": "2026-10-19T18:02:37.849515+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-11-26T15:01:01.332310+00:00",
+      "cause": "Explicit opt-in rule was present in the supplied AGENTS.md and was overlooked.",
+      "event_id": "2026-11-26-it-garage-de-02-superpowers-first-attempt",
+      "expected": "Do not automatically invoke any superpowers skill, including using-superpowers; use them only when explicitly requested for the current task.",
+      "outcome": "fail",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Codex discussion about VPN port 443 on it-garage-de-02. User corrected automatic systematic-debugging activation. The agent stopped applying the skill.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    }
+  ],
   "expected": "Do not automatically invoke any superpowers skill, including using-superpowers; use them only when explicitly requested for the current task.",
   "key": "superpowers-explicit-request-only",
   "kind": "explicit",
@@ -37,7 +49,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-10-19T18:02:37.849515+00:00",
+  "updated": "2026-11-26T15:01:01.332310+00:00",
   "version": 1
 }
 ```

@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-25
+checked: 2026-11-26
 tags: [agents, learning]
 ---
 # Agent learning: brief-concrete-responses
@@ -23,7 +23,19 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-11-26T15:43:42.125825+00:00",
+      "cause": "The first answer explained listener ownership and runtime failure but omitted the concrete inventory dependency and what would have enabled a reserve-only startup.",
+      "event_id": "2026-11-26-it-garage-de-02-brief-concrete-first-attempt",
+      "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
+      "outcome": "fail",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "In the 2026-11-26 Codex VPN discussion, the user asked again for a concrete explanation of why the Ansible role could not bring up the reserve host. The follow-up used the supplied playbook logs to distinguish the Vault error, an endpoint-only false success, and the Certbot HTTP-01 failure.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    }
+  ],
   "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
   "key": "brief-concrete-responses",
   "kind": "explicit",
@@ -46,7 +58,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-24T22:57:34.303574+00:00",
+  "updated": "2026-11-26T15:43:42.125825+00:00",
   "version": 1
 }
 ```

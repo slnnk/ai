@@ -16,8 +16,7 @@ and diagnostics.
 - Source and CI: GitLab (pipelines, dynamic Kubernetes runners, CI templates repo). Jenkins
   is active only for test and dev stands: deploys to Nomad test stands, web autotest runs,
   and the ephemeral dev deploy to Kubernetes (job `test`, DevOps-832).
-- Runtime: Nomad + Consul for test stands and prod; Kubernetes (Yandex Managed K8s) for
-  ephemeral dev environments, with the Helm charts repo. Direction: dev environments replace
+- Runtime: Nomad + Consul for test stands and prod; VK Kubernetes for ephemeral dev environments verified on 2026-11-26, with the Helm charts repo. Direction: dev environments replace
   the Nomad test stands, then services migrate from Nomad to Kubernetes.
 - Cloud and hosting: Yandex Cloud (Terraform), Selectel (Terraform, DBaaS), on-prem hosts
   in the corporate network.

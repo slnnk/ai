@@ -143,7 +143,9 @@ Published work and superseded proposals are recorded in the source note. The fol
 - [x] Verify stand pause/stop and temporary environment cleanup never scale down/delete the permanent ai-qa controller/namespace. (2026-11-12) — [src](current/knowledge/log/2026-11-12-ai-qa-devops-918-vk-helm-deployment-plan.md) Closed by user on2026-11-13: developer-owned lifecycle verification, duplicating the previously closed developer QA follow-up; not verified by DevOps.
 ### dev-deployment (B2B ephemeral dev, DevOps-832, DevOps-A-50)
 
-- [ ] DevOps-884: continue staged rollout of 17 shared services in dev-single, including legacy CI and model dependencies, and migrate ai-qa image publication to Nexus in dev-ai-qa (scope updated 2026-11-23) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
+- [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
+
+- [ ] DevOps-884: continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
 
 - [x] DevOps-923: KYC production deployed and monitoring template removed. MR !6 merged; master 143552 and child 143553 succeeded, master-49 released, public and internal health HTTP 200. User closed DevOps-923 and YouTrack GET confirmed Fixed. Production comment addendum drafted at user request. Independent nginx -t and business canary were not run. (2026-11-18) — [src](current/knowledge/log/2026-11-17-dev-deployment-devops-923-kyc-plan.md#final-production-rollout-and-youtrack-addendum-draft-2026-11-18)
 
@@ -431,6 +433,8 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
   5. Reassess remaining Docker and unidentified clients after the above measurements: distinguish build-cache metadata requests from artifact pulls/pushes before proposing targeted changes. Baseline37,393requests to Business image paths;3,352Gradle8.7requests remain unattributed. Further monolith NuGet/residual npm investigation stays deferred per the October20user decision; resume only on a separate request, using20,087legacy NuGet requests as the new baseline. Preserve existing Tickets/Giveaway findings and approval requirements; no release/publication-guard changes.
   6. Verify the combined result over at least seven complete days including busy CI days, with exact rolling24-hour maxima, per-source counts and cold/warm cache evidence. Provisional goal: remain below100,000requests at every rolling peak, preferably below80,000for headroom; correlate changes with actual patched job SHAs rather than calendar totals alone. Recheck frontend-tools for regressions (current119requests/24preparer cache hits), without reimplementing its completed cache work. Record the measured outcome and close only verified portions of DevOps-904. November 16–24 rolling-limit measurement completed (nine complete days, peak 65,109 at 12:41:56 Moscow on November 20, 34,891 below the limit; all days below 80,000). Peak-window caches and monolith traffic verified; broader per-project cold/warm and cross-runner attribution remains open — [evidence](current/knowledge/log/2026-11-25-nexus-nov16-25-devops-904-requests.md).
 
+- [x] DevOps-904: linked the Nexus Usage Center template to nexus-prod-01 with an HTTP agent item and 90% Warning trigger. First stored sample 77,138 matched the authenticated Nexus API (2026-11-26) — [src](current/knowledge/systems/nexus.md#devops-904-monitoring-requirement-2026-11-26)
+
 - [x] Apply user-corrected recovery task scope and publish exact-GET-verified comments: Python/PyPI DevOps-890 comment74-124640 updated, cron images DevOps-895 comment74-124666 created, data/dockers base DevOps-891 comment74-124638 updated; unrelated content/Git names preserved (2026-10-14) — [src](companies/youdo/knowledge/log/2026-10-14-nexus-recovery-task-comment-reconciliation.md)
 
 - [x] Configure Nexus LDAP under DevOps-890: FreeIPA LDAPS/CA, nexus-users wildcard read/publication, nexus-admins → nx-admin; connection/mapping and11GETchecks passed, user confirmed admin LDAP login (2026-10-13) — [src](companies/youdo/knowledge/log/2026-10-13-nexus-ldap-enabled.md)
@@ -522,7 +526,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [x] Verify public Nexus Docker access through nexus.youdo.com: CI credentials /v2/ and SORM migrations0.0.22 manifest HEAD200, anonymous401 due forceBasicAuth (2026-10-12) — [src](companies/youdo/knowledge/log/2026-10-12-nexus-public-lb-route-verification.md)
 - [x] Review cleaner client stale credentials/rate-limit429 separately from working gitlab CI user (2026-10-11); cleaner account restored, crash-loop child stopped, cooldown cleared; user-triggered allocation ab7c7a54 completed exit0/zero restarts and Nexus accepted108DELETE requests with202 on2026-10-20 — [src](companies/youdo/knowledge/log/2026-10-20-nexus-cleaner-recovery-assessment.md)
 
-- [ ] DevOps-929: fix nexus-cleaner duplicate manifest DELETEs and protect digests referenced by retained tags. MR !3 published as c28ed15 and verified, pipeline 144179 build job 3324368 failed downloading an existing Go dependency from proxy.golang.org due to a TCP timeout. Merge, release and runtime validation remain open (2026-11-25) — [src](current/knowledge/log/2026-11-25-nexus-data-disk-capacity.md#devops-929-mr-preparation)
+- [x] DevOps-929: fix duplicate nexus-cleaner manifest DELETEs and protect retained digests. MR !3 merged, release 0.0.11 deployed and user confirmed successful Force Launch (2026-11-26) — [src](current/knowledge/log/2026-11-25-nexus-data-disk-capacity.md#devops-929-production-rollout)
 
 ### GitLab recovery
 
@@ -668,6 +672,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 
 ## Knowledge base
 
+- [ ] Monthly staleness review 2026-12: 40 notes due; list with `general/scripts/build_index.py --stale 30`; per note confirm, fix or set `status: outdated`, bump `checked`; offer to the user, do not run unasked (2026-12-01)
 - [ ] Review first deliveries from the next five qualifying company tasks and summarize substantive corrections and evidence coverage (2026-11-25) — [src](current/knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-follow-up-november-25)
 - [ ] Verify the source reopen check on the next applicable natural follow-up in a fresh session (2026-11-25) — [src](personal/knowledge/log/2026-11-13-agents-agent-learning-record-scoped-startup-resumption-9c040213e95f80a242c6.md#decision-example)
 

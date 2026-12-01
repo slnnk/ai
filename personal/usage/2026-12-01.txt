@@ -1,0 +1,28 @@
+Token usage, last 7 days (since 2026-11-24)
+agent   project                            model                sess   fresh  c.read c.write     out
+codex   ~                                  gpt-6.2-sol            18    1.9M  101.7M       0    320k
+codex   ~/mygit/ansible                    gpt-6.2-sol             2    152k    3.5M       0     15k
+codex   ~/git/nexus-cleaner                gpt-6.2-sol             1     87k    1.9M       0     10k
+total                                                             21    2.1M  107.1M       0    345k
+
+Top 5 sessions by input (fresh + cache read + cache write):
+  2026-11-24 21:30  codex    27.5M in    73k out  ~  01a20f77
+  2026-11-26 16:16  codex    19.8M in    47k out  ~  01a218a5
+  2026-11-25 14:43  codex    12.3M in    38k out  ~  01a21329
+  2026-11-26 17:47  codex    11.9M in    28k out  ~  01a218f7
+  2026-11-26 15:14  codex     6.9M in    26k out  ~  01a2186c
+
+Knowledge-base access (heuristic, see --help):
+agent   sess  kb_find   search    index     full  partial full KiB
+claude     0        0        0        0        0        0        0
+codex     21       38      337        0        5      209       27
+Codex parser coverage: 949 wrappers, 1135 shell sites, 1123 static calls, 0 direct calls; 12 dynamic sites, 0 JS parse failures, 0 wrappers unavailable, 0 invalid calls, 0 shell parse failures.
+Codex coverage is incomplete; excluded calls are not treated as zero KB access.
+KB counts describe static requested reads; full KiB is a current-file-size estimate, not token usage.
+Shell parsing is heuristic: dynamic paths, custom readers and runtime control flow may be missed.
+Most read in full:
+    1x log/2026-11-20-agents-daily-metrics-review.md
+    1x log/2026-11-24-agents-daily-metrics-review.md
+    1x log/2026-11-25-youdo-graphify-code-pilot.md
+    1x log/2026-11-{18-agents-p15-adoption-decision,20-agents-daily-metrics-review}.md
+    1x log/2026-11-25-nexus-data-disk-capacity.md

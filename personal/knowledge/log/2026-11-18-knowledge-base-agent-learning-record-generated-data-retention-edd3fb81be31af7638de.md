@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-11-18
+checked: 2026-11-26
 tags: [agents, learning]
 ---
 # Agent learning: generated-data-retention
@@ -14,7 +14,19 @@ Correction evidence and scoped application history. Canonical instructions remai
 {
   "created": "2026-11-18T20:56:48.276337+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-11-26T16:13:40.427430+00:00",
+      "cause": "",
+      "event_id": "2026-11-26-rp-sprint-203",
+      "expected": "Use temporary work for disposable outputs. At closeout review generated ai-data paths and sizes, keep only material with a concrete future use, and remove disposable task-generated files within scope.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "RP sprint 203: retained only standard report files and source snapshots for later clarification and weekly updates, totaling 192 KiB.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#generated-data-retention"
+    }
+  ],
   "expected": "Use temporary work for disposable outputs. At closeout review generated ai-data paths and sizes, keep only material with a concrete future use, and remove disposable task-generated files within scope.",
   "key": "generated-data-retention",
   "kind": "explicit",
@@ -37,7 +49,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "knowledge-base",
   "target": "/home/slnnk/ai/general/knowledge/README.md#generated-data-retention",
   "task_id": "",
-  "updated": "2026-11-18T20:56:48.381537+00:00",
+  "updated": "2026-11-26T16:13:40.427430+00:00",
   "version": 1
 }
 ```
