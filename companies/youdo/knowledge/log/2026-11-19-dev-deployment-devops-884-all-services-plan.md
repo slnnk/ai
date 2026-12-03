@@ -1385,3 +1385,41 @@ The initial combined comment did not match the user's expected one-comment-per-r
 ### ai-qa YouTrack comment and MR field published (2026-11-26)
 
 The user approved both exact changes with `Да`. The first pre-write check found a concurrent description update and stopped before either write. Fresh inspection found three doc-generator-related comments and three appended MR URLs, with the original 24-link prefix intact. Applied the approved ai-qa comment and single-link append to the current issue, preserving those concurrent updates. Independent GETs confirmed exact comment `74-125803`, field `222-47` with 28 unique links, ai-qa !4 as its final link and byte-identical description compared with the refreshed baseline. Receipt is `~/ai-data/devops-884/ai-qa-youtrack-receipt.json`. Both approved edits are complete. No background operations.
+
+### Moderation BERT MR target (2026-12-03)
+
+The user selected `UV2-6841-offline-training-parity` as the current branch and MR target. Verified remote tip `9bc8a3b7` and the existing Data CI include and Nomad staging/production jobs there. Proposed creating `DevOps-884-deploy-dev-single` from that target in `data/moderation-bert`; first-stage approval pending.
+
+### Moderation BERT dev-single MR prepared (2026-12-03)
+
+The user approved the proposed source, base and target with `Да`. Created local `DevOps-884-deploy-dev-single` at verified remote target `9bc8a3b7`. Two-file change adds a tag-only Helm job after release and one API replica using the service fetch CLI, staging default model with no shadow, ClickHouse refresh cache, and /ready. Project Vault path dev/projects/moderation-bert must supply AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and CONF_REFRESH_CLICKHOUSE for rollout. Live secret presence, S3/ClickHouse connectivity and scoring were not tested.
+
+Helm lint and manifest checks passed with the current chart. Fixture startup covered fetch failure and successful handoff without AWS keys in the API environment; three existing CI checks passed. GitLab CI Lint before/after for the base and tag 0.1.6 had no warnings; only the tag gained deploy:dev. Push builds a branch image and updates latest; tag also runs Nomad staging and exposes manual production. Commit, Ready MR draft, actual patch and snapshot retained at ~/ai-data/gitlab-workflow/DevOps-884/moderation-bert/ for supervised publication. User publication approval pending. No commit, push or live rollout.
+
+### Moderation BERT MR published (2026-12-03)
+
+User approved publication including the branch build updating latest with `Да`. Verified the saved snapshot and remote target, compared the entire staged and committed diff byte-for-byte with the approved patch, and pushed commit b984765f2518c072fd55c6539700bb64eed0ac7e. Created and verified [Ready MR !1](https://gitlab.youdo.sg/data/moderation-bert/-/merge_requests/1) into UV2-6841-offline-training-parity; [branch pipeline 144770](https://gitlab.youdo.sg/data/moderation-bert/-/pipelines/144770) was running at readback. The central rollout TODO remains open.
+
+### Moderation BERT CI staging correction (2026-12-03)
+
+User narrowed the MR follow-up to `Только deploy:staging`. On the existing MR branch, disabled the inherited staging job with an unconditional never rule. GitLab CI Lint compared branch and tag before/after: identical branch jobs, tag drops only deploy:staging; automatic dev and manual production remain. Proposed commit `disable Nomad staging deployment`; patch and snapshot in the existing publication directory under disable-staging. Publication approval pending.
+
+User approved publication with `да`. Confirmed snapshot and source/target refs, compared the staged and committed patch to the approved diff, and pushed fead48c7fd1cc1a50d86e7d9f8b029f063f5e5b5. Verified MR !1 has this SHA and targets UV2-6841-offline-training-parity. Branch pipeline 144772 was running at readback. The central rollout TODO remains open.
+
+### Moderation BERT dev install blocked on Vault (2026-12-03)
+
+Read-only inspection of tag 0.1.7-dev, commit fead48c, job 3348281: Helm reached the first install. Pod reported CreateContainerConfigError because moderation-bert-secrets-0 was missing. VaultStaticSecret reported SecretSynced=False with an empty Vault response for secret/dev/projects/moderation-bert. S3 fetch and API startup had not begun. The deployment values require AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and CONF_REFRESH_CLICKHOUSE. No Vault or cluster writes. Existing rollout backlog remains open.
+
+Read-only follow-up: VK Nomad job version 13 (image 0.1.6) has a healthy running allocation. Its fetch and ClickHouse templates use secret/ds/s3 and secret/ds/moderation-bert. Both returned HTTP 200 with all four required source fields populated. The destination secret/dev/projects/moderation-bert returned HTTP 404. The ClickHouse connection uses msk3-vertica01.youdo.corp:8123, database realtime. No credential values recorded or external writes made.
+
+User explicitly requested adding the three fields at secret/dev/projects/moderation-bert. Rechecked destination 404, wrote to VK test Vault (204), and verified all three values against the source values in memory. VSO reported SecretSynced=True and created moderation-bert-secrets-0. The previously blocked Pod reached Running with zero restarts; its log showed Uvicorn started. At first startup check readiness was 0/1.
+
+Final readback: GitLab deploy:dev job 3348281 succeeded at 19:39:48 MSK on 2026-12-03, about 30 minutes after the container started. At 20:04 MSK the Pod was Ready 1/1 with zero restarts; the service ingress returned HTTP 200 on /ready with model 2026-09-30-e5814e75, 46872 index rows and refresh enabled. This check covered readiness; scoring acceptance is separate.
+
+Tag 0.1.7.1-dev on merged commit 51b8bfc4: deploy:dev job 3348349 succeeded at 20:41:45 MSK, 24m49s after container start. Only the new Ready Pod remained, with zero restarts. Ingress /ready returned HTTP 200 and reported 46880 index rows.
+
+User approved the exact moderation-bert YouTrack comment, MR field append and checklist edit. Published comment 74-125883, appended data/moderation-bert !1 as the 29th link in field 222-47 and struck service item 16. Independent reads verified the exact description, field and comment. Issue state was outside this update.
+
+### Task closure (2026-12-03)
+
+The user closed DevOps-884. YouTrack readback confirmed Fixed (resolved). Closed the corresponding staged-rollout item in the central TODO; the earlier open rollout status is superseded.

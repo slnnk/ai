@@ -1,0 +1,65 @@
+---
+system: zabbix
+status: verified
+checked: 2026-12-03
+tags: []
+---
+# Test infrastructure channel notification volume
+
+## Task
+
+Assess ten days of [test infrastructure notifications](https://youdo.loop.ru/youdo/channels/alert-infra-test) and identify changes for discussion.
+
+## Evidence
+
+Read channel history backwards with the Mattermost API before cursor until the start boundary. Counted 459 distinct post IDs between November 23 and December 3 at 23:29 MSK. Grouped Sentry notifications by issue ID and Zabbix notifications by source event link, using the embedded event times for duration.
+
+- Sentry ssr-node generated 202 posts for five issues. Issues 34146, 27280 and 17996 accounted for 69, 68 and 62 posts respectively.
+- Zabbix generated 257 posts for 133 distinct events. Both transitions were visible for 123 events, only PROBLEM for six and only OK for four. One repeated PROBLEM shared the same event link.
+- Disk accounted for 113 posts, including 64 on ipsec-vm and 28 on nomad-agent-test-01. The latter had a low-space episode lasting seven days and fourteen hours. The last critical report showed 90.64% used.
+- Load on rabbitmq-test01 generated 34 pairs, median ten minutes, longest 91 minutes. Memory on nomad-agent-test-01 generated 22 pairs, median seven minutes, longest 35 hours 21 minutes.
+- The blog web check generated 24 posts. Eleven paired events lasted 43 to 102 seconds. One further event had no matching recovery in the window. Remaining notifications comprised four certificate recoveries and four Sentry endpoint web-check messages.
+
+## Status
+
+Channel evidence only. No changes applied. Routing ssr-node to its owner would have removed 44% of this channel volume. Disk capacity investigation takes priority over notification tuning. See [proposal in the backlog](../../../../TODO.md#zabbix).
+
+## Agent 01 disk check at 23:34 MSK
+
+Read-only SSH confirmed the alert host at 10.18.26.34. Root used 82,562 MiB with 8,601 MiB available (91%). Containerd used 70,102 MiB, including 56,453 MiB of overlay snapshots and 13,633 MiB of content. Docker reported 105 active images, 143 running containers and zero reclaimable bytes. The largest writable layer belonged to mssql-test14 (9.74 GB). Its YouDoLogsExceptions.mdf occupied 7,689 MiB under /var/opt/mssql/data in the container filesystem. The file size does not establish database utilization or growth rate. Nomad used 8,501 MiB, including 3,398 MiB of subcategory-predictor models. Host /var/log used 292 MiB. No cleanup performed. The ipsec-vm check in the linked proposal remains open.
+
+## Approved test14 exception history cleanup
+
+The user approved truncating dbo.Exceptions and requested a 256 MiB data file. Confirmed the live mssql-test14 container port mapping before connecting. TRUNCATE completed and the immediate count was zero. DBCC SHRINKFILE returned 32,768 pages. File stat confirmed 268,435,456 bytes. Root available space rose from 9,009,553,408 to 16,749,555,712 bytes (91% to 83% used). This resolves the requested one-time cleanup.
+
+## Production-domain checks on the test Zabbix instance
+
+Read-only API inventory on December 3 found five enabled hosts in Sites attached to Template Website. Six enabled web scenarios resolve HOST.HOST to production-domain targets: blog.youdo.com HTTPS root every minute, cash/freelance/sentry.youdo.com HTTP roots every minute, youdo.com HTTP root every 15 seconds and HTTPS /tasks every 30 seconds. The five root scenarios inherit Main Check. Tasks Check is local and no dedicated trigger was found on the host. Blog has a disabled five-sample trigger and an enabled last-code trigger 24774 allowing 200, 307 and 301, or firing on 20 minutes without data. The scenario accepts 200 and 307 without following redirects. Event 6947 recorded successful Mattermost delivery through action 7. Host description contains no rationale. Check equivalent production coverage and ownership before deciding where to keep these probes; this supersedes the earlier blog timing suggestion as the first decision.
+
+## Production comparison
+
+Read-only production inventory matched four of the six test endpoints. Blog, freelance, Sentry and the site root all returned a recent successful web scenario sample and have enabled availability triggers. Blog trigger 77129 checks three response codes and 15 minutes without data. Test checks one response and 20 minutes without data. Both instances accept 200, 301 and 307 in the trigger. Production polls the main site root every minute versus 15 seconds on test. No production HTTP scenario matched cash or /tasks. Cash has IIS pool performance counters. In the ten-day window no production blog trigger event was found. The Sentry availability event had one failed Grafana OnCall alert and no observed successful delivery. Alert ownership and delivery still need confirmation before removing test coverage.
+
+## Test notification routes
+
+For the five hosts, the ten-day test Zabbix alert log showed 24 successful Mattermost deliveries for blog and two for sentry, all to alert-infra-test. Rocket.Chat recorded the same counts as failed deliveries to fault-other. Action 7 also configures Grafana OnCall, with no alert log records for these hosts in the window. No delivery entries for cash, freelance or the site root. The tasks scenario has no separate availability trigger.
+
+## Web monitoring decision
+
+The operator disabled all five hosts on test. Read-only host.get confirmed status 1 for blog.youdo.com, cash.youdo.com, freelance.youdo.com, sentry.youdo.com and youdo.com, covering all six web checks. The user closed the production transfer proposal without implementation. This also closes the earlier suggestions for blog timing and routing. Sentry ssr-node application errors are a separate notification source.
+
+## Sentry notification source
+
+Project ssr-node (34) uses the Node platform. Group-environment metadata for issues 34146, 27280 and 17996 showed production only. Their 199 channel posts accounted for most of the project's 202. Active rule 31 is named `Sent to Slack`, matching the notification footer. Sample posts were incoming webhook messages with display name Sentry.
+
+## Webhook channel override
+
+The enabled project-level Slack plugin explicitly sets slack:channel to alert-infra-test. Its configured incoming webhook matched the id on a sampled Mattermost post; the hook has channel_locked=false and defaults to the same channel. Rule 31 references separate services, so its label alone does not establish routing. Webhook URLs are omitted.
+
+## Shared project webhook
+
+Production Sentry project options showed eleven active projects with the same Slack webhook URL, each with a channel override. Only ssr-node selects alert-infra-test. Six select errors-ydb (business-doc-api, youdo-business-backend, youdo-business-billing-service, youdo-business-jarvis, youdo-business-tochka-proxy, youdo-business-tochka-proxy-worker), business-frontend selects errors-ydb-frontend, jivo-bot selects errors-c2c, and raka and recommended-tasks select alert-data. houston-classifier has the plugin enabled without a project webhook URL. Configuration inventory only.
+
+## Approved channel change
+
+On December 3 at 23:58 MSK the operator approved moving only ssr-node to errors-c2c. Updated slack:channel via Project.update_option. The application returned the new value and an independent database comparison found exactly one changed channel among eleven projects. End-to-end message delivery was not verified.

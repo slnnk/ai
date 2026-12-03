@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-12
+checked: 2026-12-03
 tags: [agents, learning]
 ---
 # Agent learning: simplest-sufficient-solution
@@ -24,6 +24,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 1,
       "rule_loaded": "yes",
       "source": "/home/slnnk/ai/current/knowledge/log/2026-11-12-ai-qa-devops-918-vk-helm-deployment-plan.md",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-03T19:11:37.678470+00:00",
+      "cause": "Introduced an access-policy change during an upstream migration and initially simplified only its flag.",
+      "event_id": "2026-12-03-devops-931-escrow-edge-scope",
+      "expected": "Prefer the simplest solution meeting the request and verified constraints; add conditions, exceptions, configuration or abstractions only for concrete needs; remove unnecessary complications while preserving required behavior and safeguards.",
+      "outcome": "fail",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-931 !1404: user rejected the additional callback-path filtering; reduced follow-up to the requested upstream change.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
@@ -49,7 +60,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-11-12T19:16:48.325534+00:00",
+  "updated": "2026-12-03T19:11:37.678470+00:00",
   "version": 1
 }
 ```

@@ -156,11 +156,22 @@ For B2B ephemeral development deployment, `gitlab-ci-templates` triggers `jenkin
 | `/home/slnnk/git/youdo-business-test-metrcis` | `git@gitlab.youdo.sg:youdo/Test/youdo-business-test-metrcis.git` | Landings1.3.35 pipeline140974 deployed in parallel to test/test1-test7; all GitLab jobs success, Nomad running/healthy/zero restarts. No repository changes. | nexus | 2026-10-15 |
 | `/home/slnnk/git/youdo-business-tests-data-generator` | `git@gitlab.youdo.sg:youdo/Test/youdo-business-tests-data-generator.git` | Landings1.3.35 pipeline140974 deployed in parallel to test/test1-test7; all GitLab jobs success, Nomad running/healthy/zero restarts. No repository changes. | nexus | 2026-10-15 |
 | `/home/slnnk/git/pechkin` | `git@gitlab.youdo.sg:youdo/mail/pechkin.git` | Node email-template renderer; current Nomad3replicas, conditional unsubscribe-generator endpoint adaptation. DevOps-884 dev Kubernetes assessment. [Assessment](log/2026-11-17-dev-deployment-devops-884-first-ten-assessment.md). | dev-deployment, nomad-test | 2026-11-17 |
+| `/home/slnnk/git/youdo-web-testing` | `git@gitlab.youdo.sg:youdo/Test/youdo-web-testing.git` | Web UI autotests. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-ios-testing` | `git@gitlab.youdo.sg:youdo/Test/youdo-ios-testing.git` | iOS autotests with shared backend fixtures. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-api-testing` | `git@gitlab.youdo.sg:youdo/Test/youdo-api-testing.git` | C2C API autotests. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-business-tests` | `git@gitlab.youdo.sg:youdo/Test/youdo-business-tests.git` | B2B API tests including direct document generator calls. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-business-ui-tests` | `git@gitlab.youdo.sg:youdo/Test/youdo-business-ui-tests.git` | B2B UI autotests. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-business-tests-client` | `git@gitlab.youdo.sg:youdo/Test/youdo-business-tests-client.git` | B2B test client. | autotests | 2026-12-03 |
+| `/home/slnnk/git/youdo-api-testing-fork` | `git@gitlab.youdo.sg:a.solonenko/youdo-api-testing-fork.git` | Separate API test fork. Check the CI source before proposing changes. | autotests | 2026-12-03 |
 
 ## Remote repositories without local checkout
 
 | Repository | Purpose | Checked |
 | --- | --- | --- |
+| [team-youdo-testers/youdo-swagger-api-tests](https://gitlab.youdo.sg/team-youdo-testers/youdo-swagger-api-tests) | QA suite or tooling for youdo-swagger-api-tests. | 2026-12-03 |
+| [youdo/Test/youdo.webautotests](https://gitlab.youdo.sg/youdo/Test/youdo.webautotests) | QA suite or tooling for youdo.webautotests. | 2026-12-03 |
+| [youdo/Test/k6_load-testing](https://gitlab.youdo.sg/youdo/Test/k6_load-testing) | QA suite or tooling for k6_load-testing. | 2026-12-03 |
+| [youdo/Test/youdo-ios-autotests](https://gitlab.youdo.sg/youdo/Test/youdo-ios-autotests) | QA suite or tooling for youdo-ios-autotests. | 2026-12-03 |
 | [sysadmins/vkcloud-tf](https://gitlab.youdo.sg/sysadmins/vkcloud-tf) | VK Cloud infrastructure; master `test-k8s` owns `vk-ms1-k8s-test`, state `terraform/vk-ms1-k8s-test`. Existing CI credentials are GitLab project 625 `TF_VAR_username/password/project_id`. No local checkout found during BuildAPI audit. | 2026-10-14 |
 
 | `/home/slnnk/git/devdocker` | `git@gitlab.youdo.sg:youdo/devdocker.git` | Development/test dependency images; DevOps-899 internal Docker client/DinD CI images in MR55 merged master1f0c0d5, six-image rebuild pending. PostgreSQL10 locale retained. | gitlab-ci | 2026-10-15 |

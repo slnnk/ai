@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-01
+checked: 2026-12-03
 tags: [agents, learning]
 ---
 # Agent learning: brief-concrete-responses
@@ -45,6 +45,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "2026-12-01 Improve-style startup lint review. The previous answer proposed a diagnostic change. The user corrected the omission of a concrete plan.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-03T18:51:16.221907+00:00",
+      "cause": "Final response covered the publication receipt but omitted the handoff for CI review and cutover.",
+      "event_id": "2026-12-03-devops-931-mr-publication-next-step",
+      "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
+      "outcome": "fail",
+      "revision": 2,
+      "rule_loaded": "unknown",
+      "source": "DevOps-931: the user had to ask what happens next after three MRs were published. The publication response omitted the next action and its owner.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
@@ -69,7 +80,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-01T19:32:53.982077+00:00",
+  "updated": "2026-12-03T18:51:16.221907+00:00",
   "version": 1
 }
 ```

@@ -145,7 +145,9 @@ Published work and superseded proposals are recorded in the source note. The fol
 
 - [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
 
-- [ ] DevOps-884: continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
+- [ ] DevOps-931 proposal: switch shared-service consumers and autotests to dev Kubernetes, then retire verified idle Nomad jobs after rollout approval (2026-12-03) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md)
+
+- [x] DevOps-884 (closed by user, YouTrack Fixed 2026-12-03): continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
 
 - [x] DevOps-923: KYC production deployed and monitoring template removed. MR !6 merged; master 143552 and child 143553 succeeded, master-49 released, public and internal health HTTP 200. User closed DevOps-923 and YouTrack GET confirmed Fixed. Production comment addendum drafted at user request. Independent nginx -t and business canary were not run. (2026-11-18) — [src](current/knowledge/log/2026-11-17-dev-deployment-devops-923-kyc-plan.md#final-production-rollout-and-youtrack-addendum-draft-2026-11-18)
 
@@ -327,9 +329,14 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [x] Restore DNS reachability for `idcn-10`: user-approved Ethernet DNS `172.28.0.200` applied; default GitLab resolution/HTTPS pass, runner 93 online confirmed by GitLab GET at 21:32 MSK (2026-10-12) — [src](companies/youdo/knowledge/log/2026-10-12-ios-ci-runner-offline-dns-unreachable.md)
 - [x] DevOps-880: release/TestFlight API-key auth verified by successful job 3230246 (v4.233.0); user confirmed APPLE_DEVELOPER_USER may remain and removal is unnecessary. Cleanup cancelled; local backlog item closed, external ticket unchanged (2026-10-20) — [src](current/knowledge/log/2026-09-14-ios-ci-fastlane-spaceauth-service-key.md)
 
+### Sentry
+
+- [ ] Proposed: configure the external Sentry URL and verify SAML login (2026-12-03) — [src](current/knowledge/log/2026-12-03-sentry-saml-login-url-prefix.md)
+
 ### Zabbix
 
 - [x] DevOps-909 Zabbix: runtime/UI/API/Selenium inventory recovered; approve persistent Docker dependency on /data mount and verify ordering; reboot test not authorized, backup skipped by user (2026-11-05) — [src](companies/youdo/knowledge/log/2026-11-05-zabbix-docker-before-data-mount.md) — Completed: host-local Docker RequiresMountsFor=/data applied, daemon-reload and loaded Requires/After verified; container starts unchanged; user explicitly declined reboot testing (2026-11-05).
+- [ ] Proposed: check ipsec-vm disk usage, then review rabbitmq-test01 load and nomad-agent-test-01 memory (2026-12-03) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md)
 
 ### web-autotests / Selenium
 
