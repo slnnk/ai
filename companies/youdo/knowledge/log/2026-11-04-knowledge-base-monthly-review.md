@@ -73,6 +73,8 @@ untested hypotheses, plus the excluded sorm map. Two notes received supported
 date renewals, and three were marked outdated. The outstanding factual rechecks
 are deferred in the central backlog; no claim of full live verification is made.
 
+The [December 1 factual recheck](2026-12-01-knowledge-base-november-factual-rechecks.md) supersedes the pending review status above and records the remaining evidence gaps.
+
 ## Verification
 
 - Full `kb_lint.py`: zero errors and zero warnings after adding the required

@@ -1,10 +1,14 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-09-23
+checked: 2026-12-01
 tags: [terraform, yandex-tf, network, base-image, ansible-provider, nlb]
 ---
 # Yandex Terraform: network
+
+## Factual recheck (2026-12-01)
+
+Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 456). State tracks seven compute instances and five Terraform-managed Ansible inventory hosts. Active network configuration still selects the stable 22.04 image and has no managed `ansible_playbook` or `time_sleep` resources. This snapshot records Terraform's tracked resources. Actual cloud inventory and drift need a provider read with sufficient access.
 
 ## Staleness review (2026-11-04)
 

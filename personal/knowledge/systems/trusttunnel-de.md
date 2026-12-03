@@ -1,16 +1,16 @@
 ---
 system: trusttunnel-de
 status: verified
-checked: 2026-11-13
+checked: 2026-12-01
 tags: [trusttunnel, vpn, ansible, nftables, crowdsec]
 ---
-# TrustTunnel endpoint it-garage-de-01
+# TrustTunnel endpoint and relay
 
 ## Summary
 
-- Personal TrustTunnel VPN on `it-garage-de-01`, `152.234.226.70`, in Germany.
-- Active server endpoint: `v.slnnk.com`; TCP/UDP 443, nginx on TCP 80.
-- Own domain deployed; external HTTPS `/tt_ping` returns 200 with valid TLS.
+- Personal TrustTunnel VPN backend for `v.slnnk.com` runs on `it-garage-de-02`, `31.77.132.212`, alongside AdGuard DoT.
+- The public `v.slnnk.com` entry uses `simplecloud-msk-01`, `85.143.174.240`, for TCP/UDP 443 and forwards HTTP ACME to the same backend.
+- The December 1 cutover verified HTTPS `/tt_ping`, authenticated HTTP/2 and HTTP/3 tunneling, and AdGuard DoT. The prior `it-garage-de-01` remains the separate direct route for `tt.slnnk.com`.
 - The user confirmed clients work after migration to `v.slnnk.com` on 2026-11-08; migration complete.
 - Managed by `/home/slnnk/mygit/ansible`, `playbooks/vpn.yml`.
 - Host nftables permits SSH and VPN; CrowdSec filters blocked sources first.
@@ -24,6 +24,16 @@ tags: [trusttunnel, vpn, ansible, nftables, crowdsec]
 - The user confirmed VPN recovery before domain migration; new-domain HTTPS was subsequently verified by the agent.
 - The old-address incident is closed; historical diagnostics remain below.
 - Current Russian relay: `simplecloud-msk-01`, `85.143.174.240`; HTTP/2 and HTTP/3 authenticated checks passed on2026-11-13. Old relay poweroff accepted; user confirmed HetrixTools UP after migration.
+
+## TLS transport incident, 2026-12-01
+
+The German endpoint answered local HTTPS for both names. The SimpleCloud relay had nginx listening but HTTPS through the relay timed out. A matched two-sided capture confirmed incomplete delivery of the TLS ClientHello between relay and endpoint. The cause remains unverified. See the [dated server checks](../log/2026-12-01-trusttunnel-de-server-status-tls-timeout.md).
+
+During the same incident, the relay and DNS host both received repeated home SSH SYNs without an observed reply. The relay did send a SYN-ACK to the VPN-origin control. See the [home SSH capture and management access status](../log/2026-12-01-trusttunnel-de-server-status-tls-timeout.md#home-ssh-syn-capture).
+
+Approved CrowdSec decision removals and the final relay reboot restored home and VPN-origin SSH to both hosts, plus validated DoT to the DNS host from both sources. Public relay HTTPS still stalled during TLS at that stage. The later [relay cutover](../log/2026-12-01-trusttunnel-de-server-status-tls-timeout.md#trusttunnel-cutover-completed) restored the public path.
+
+The CrowdSec-wide Ansible allowlist is deployed and verified on the endpoint, DNS VPS and relay. It includes the three VPS IPv4 addresses and 11 AS58096 prefixes in LAPI and the CrowdSec nftables chain. See the [deployment and live checks](../log/2026-12-01-trusttunnel-de-server-status-tls-timeout.md#global-allowlist-deployed-to-all-three-vps).
 
 ## Current Russian relay: SimpleCloud, 2026-11-13
 

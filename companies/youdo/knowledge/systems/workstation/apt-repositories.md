@@ -1,10 +1,14 @@
 ---
 system: workstation
 status: verified
-checked: 2026-09-08
+checked: 2026-12-01
 tags: [apt, debian, ubuntu, gpg, dotnet, bullseye, vscode, google-chrome, gitlab]
 ---
 # Local APT repositories
+
+## Factual recheck (2026-12-01)
+
+Local package and source inspection confirms active Chrome and VS Code deb822 entries using their respective `Signed-By` keyrings and GitLab CE/EE list files with the `.disabled` suffix. Installed versions were `google-chrome-stable 151.0.7922.169-1` and `code 1.134.0-1787078834`. Values are workstation observations on December 1. The Debian Bullseye container incident below remains a September event.
 
 ## Staleness review (2026-11-04)
 

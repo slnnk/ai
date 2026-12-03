@@ -59,9 +59,11 @@ Read [references/operations.md](references/operations.md) for capture, linking, 
 
 Find the existing key and add the new occurrence once. Diagnose from evidence: rule absent, not found, not loaded, ambiguous, conflicting, out of scope, or violated despite being loaded. Use observable reads/actions; mark hidden or unsupported causes unknown.
 
+If evidence traces a missed rule to an absent or unclear routing instruction, clarify the nearest existing pointer, such as a skill description or an AGENTS.md link. Name the task condition that requires loading the canonical source and keep the details there. Before an approved trigger edit, identify a matching case and a similar case that should take a different path. Check first-attempt routing in the target client when feasible.
+
 For a recurring judgment error despite reading the rule, add a short Decision example section after the learning record's data block and link the source note. The linked example should show the rejected choice, corrected choice, rationale, and a condition where it would not apply. If a procedure proves reusable across tasks, put it in the relevant existing skill within the approved scope.
 
-Update the existing rule when it needs correction. For a repeat failure that can be checked mechanically, use the smallest effective check before the action. Implement it only within authorized scope; external changes retain their approval requirements. Put further work in `~/ai/TODO.md` with an evidence link. Records are evidence, not another backlog.
+Update the existing rule when it needs correction. For a repeat failure that can be checked mechanically, first look for an existing check. Use evidence from the ordinary workflow where the error escaped to see whether the check ran, detected the condition and surfaced the result in time. Record any unknown stage. When evidence warrants a change, use the smallest effective check before the action. Implement it only within authorized scope; external changes retain their approval requirements. Put further work in `~/ai/TODO.md` with an evidence link. Records are evidence, not another backlog.
 
 ## Daily metrics
 

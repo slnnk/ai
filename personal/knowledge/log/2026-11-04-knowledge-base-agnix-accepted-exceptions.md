@@ -35,6 +35,10 @@ Completed2026-11-04. All25agent-lint tests passed, including new scope/severity/
 Forced live agnix0.60.3 scanned9files:0errors,0warnings,0info; exit0. No remaining action or new TODO item; existing closed agnix
 adoption records remain historical. No external writes or manual Git mutations.
 
+## Humanizer exception on December 1
+
+The user accepted the Humanizer body size and requested an AS-021 exception for that skill. The native inline directive in [Humanizer SKILL.md](../../../general/skills/humanizer/SKILL.md) applies to that file. A project-relative override worked with repository-only inputs, but agnix 0.62.1 still warned when the normal helper included runtime paths outside the repository. The inline directive passed the full check. An isolated comparison also showed AS-021 on a second long skill and AS-012 on an overlong Humanizer test copy.
+
 ## Portable lesson
 
 Keep exceptions bounded to the verified file, finding severity and affected versions.

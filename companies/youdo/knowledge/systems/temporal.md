@@ -1,30 +1,36 @@
 ---
 system: temporal
-status: hypothesis
-checked: 2026-09-08
+status: verified
+checked: 2026-12-01
 tags: [temporal, terraform, infra-tf, yandex-dev, kubernetes, postgresql, helm]
 ---
-# Temporal in Yandex dev Kubernetes
+# Temporal in VK dev Kubernetes
+
+## Summary
+
+Temporal runs in namespace `temporal` on `vk-ms1-k8s-test`. Read-only Kubernetes checks on December 1 found all six Temporal Deployments ready, including `temporal-frontend` on server image `temporalio/server:1.31.2`. The deployed chart is `temporal-1.6.0`. The `temporal-postgresql` StatefulSet was ready on chart `postgresql-15.5.38`, with `data-temporal-postgresql-0` Bound on `csi-high-iops`.
+
+Current Terraform source is `infra-tf/master` at `ec05f3e`, under `vk-test/temporal.tf` and `vk-test/namespaces.tf`, using the shared `modules/temporal` and Consul state path `terraform/vk-ms1-k8s-dev`. The [recheck log](../log/2026-12-01-knowledge-base-november-factual-rechecks.md) records how the live observations were obtained.
+
+The September Yandex design remains recorded below. The historical Yandex API at `10.16.26.3` timed out, so its residual deployment state is unknown. Application workflow execution, backup restore and production readiness were outside the December workload check.
 
 ## Staleness review (2026-11-04)
 
 Local `infra-tf` snapshot `f57349da0c36` retains `dev/temporal.tf` with chart `1.6.0`, embedded PostgreSQL chart `15.5.38` and `yc-network-ssd`. Its current modified `dev/main.tf` selects Consul state `terraform/yandex-dev-k8s-a`, corroborating the [October recovery record](../log/2026-10-10-yandex-cloud-devops-888-vault-integration.md); `terraform/yandex-k8s-dev` below is the historical September backend. No cluster, Helm release, database or PVC was queried, and the no-apply/live-unverified limitation remains. Existing plan/backup/image follow-up stays in the central backlog.
 
-Last verified: 2026-09-08. Status: Terraform changes prepared and validated;
-not applied to the cluster in this session (hence `status: hypothesis` — the described
-topology is the planned/rendered state, not a live-verified one).
+The September and November records cover Yandex design evidence. The December summary records the separate VK deployment.
 
 ## Purpose and ownership
 
 - Temporal provides durable workflow orchestration for development workloads.
 - Terraform repository: `/home/slnnk/git/infra-tf`.
 - Safe origin: `git@gitlab.youdo.sg:sysadmins/infra-tf.git`.
-- Root configuration: `dev/temporal.tf` and `dev/namespaces.tf`.
+- Historical Yandex root configuration: `dev/temporal.tf` and `dev/namespaces.tf`.
 - Reusable module: `modules/temporal`.
 - Historical September Terraform state backend: Consul path `terraform/yandex-k8s-dev` at
   `consul.service.selectel.consul:8500`, datacenter `selectel`.
 
-## Dev topology
+## Historical Yandex dev topology
 
 - Kubernetes namespace: `temporal`, owned by the dev root module and protected
   with `prevent_destroy`.
@@ -98,8 +104,7 @@ rendered name is `temporal-schema-1-6-0-1`; discover the actual name with
 
 ## Risks and next steps
 
-- No `terraform apply` was run. Review the real dev plan against Consul state,
-  then apply during an agreed change window.
+- The VK deployment is present. The previous instruction to apply the Yandex design is historical. PVC backup and restore coverage for the active VK deployment remains to be established.
 - The PostgreSQL image is pinned in Bitnami's legacy archive because current
   Bitnami charts use PostgreSQL 18 while Temporal documentation lists active
   test coverage through PostgreSQL 16. Review CVEs and choose a maintained

@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-11-25
+checked: 2026-12-01
 tags: [agents, learning]
 ---
 # Agent learning: final-note-todo-reconciliation
@@ -91,6 +91,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-11-25-nexus-nov16-25-devops-904-requests.md#status-and-risks; matching DevOps-904 step 6 in TODO.md",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T15:52:48.637628+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-kb-november-rechecks-closeout",
+      "expected": "Before the final response after substantial work, review only notes created or changed for the current task against TODO: track remaining actions with source links, reconcile completed/cancelled/deferred statuses and supersede stale directions preserving history. Optional improvements remain proposals, not execution permission.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-01-knowledge-base-november-factual-rechecks.md and TODO.md: evidenced review closed; uncovered cloud/AWX evidence and VK Temporal work have matching open entries.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Before the final response after substantial work, review only notes created or changed for the current task against TODO: track remaining actions with source links, reconcile completed/cancelled/deferred statuses and supersede stale directions preserving history. Optional improvements remain proposals, not execution permission.",
@@ -115,7 +126,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "knowledge-base",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-24T23:03:51.834215+00:00",
+  "updated": "2026-12-01T15:52:48.637628+00:00",
   "version": 1
 }
 ```

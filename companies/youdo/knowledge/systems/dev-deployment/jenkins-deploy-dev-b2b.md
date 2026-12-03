@@ -1,10 +1,14 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-08-31
+checked: 2026-12-01
 tags: [jenkins, jenkins-pipelines, deploy-dev-b2b, active-choices, helm, ephemeral-namespace]
 ---
 # B2B ephemeral development deploy pipeline (Jenkins)
+
+## Factual recheck (2026-12-01)
+
+Fetched `jenkins-pipelines/master` at `1c9c9f3`. The Jenkinsfile still uses `node('AutoTest')` and sets the namespace TTL to `8d`. Two namespaces labelled `createdBy=jenkins` were Active in VK on December 1, consistent with the [verified B2B target](overview.md#basic-diagnostics). The check did not trigger a deployment or refresh the historical full-catalog results.
 
 ## Staleness review (2026-11-04)
 

@@ -6,6 +6,10 @@ tags: [devops-832, autotests, smoke, regression, gitlab-ci, tochka, billing, tkb
 ---
 # B2B dev-deployment: post-deploy autotests
 
+## Factual recheck (2026-12-01)
+
+Fetched `gitlab-ci-templates/master` at `2ed587d`. The shared template still derives `TARGET_ENV_SUFFIX` from `${DEV_NAMESPACE#dev-}`; both job definitions still set `allow_failure: true`. These checks establish the shared contract. Existing main-suite, functional failure and tag-selection work remains under [the dev-deployment backlog](../../../../../TODO.md), and the September suite results retain their original date.
+
 ## Staleness review (2026-11-04)
 
 Local `gitlab-ci-templates` commit `126620d` confirms that `v3/.autotests-dev.yml` still emits `TARGET_ENV_SUFFIX=${DEV_NAMESPACE#dev-}` and keeps smoke/regression jobs `allow_failure: true`. The [authoritative overview](overview.md) retains the September three-service rollout evidence and pending main business suite. This source check does not retest suites, tag selection, current functional failures, application endpoints, secrets, or the cluster; no fresh runtime claims are made and the original `checked` date is retained.

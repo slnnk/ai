@@ -6,6 +6,10 @@ tags: [gitlab-runner, kubernetes, android, autoscaling, terraform, vault, yandex
 ---
 # android-youdo4 dynamic Kubernetes runner
 
+## Factual recheck (2026-12-01)
+
+App `develop` at `cbc56b165f` still selects `gitlab-runner-android-dind01-runner`, and recent [pipeline 144589](https://gitlab.youdo.sg/team-youdo-android/android-youdo4/-/pipelines/144589) used the existing Android runner. The fetched `infra-tf/master` at `ec05f3e` has generic GitLab Runner configuration for Yandex and VK but lacks the proposed Android-specific files. The generic manager observed in VK does not establish an Android cutover or a scale-to-zero node group. Treat the temporary September files described below as historical.
+
 ## Staleness review (2026-11-04)
 
 The runner proposal remains unimplemented/unverified as a live service. In the current `infra-tf` checkout (`f57349da0c36`, branch `DevOps-888-infra-state-a`, only `dev/main.tf` modified), the four Android runner files described as prepared below are absent. The September claim that these files are still present and untracked is therefore historical, not current local state. The [October backend recovery](../../log/2026-10-10-yandex-cloud-devops-888-vault-integration.md) also supersedes the old state assumptions. Do not infer removal from a remote branch or a deployment outcome from their local absence; a new implementation request must re-establish target, state ownership and source files.

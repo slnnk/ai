@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-11-18
+checked: 2026-12-01
 tags: [agents, learning]
 ---
 # Agent learning: todo-heading-ancestry
@@ -58,6 +58,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "TODO.md#knowledge-base, verified by todo.py --layer knowledge base --query Review supported Codex",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-01T15:52:48.537649+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-kb-november-rechecks-todo-ancestry",
+      "expected": "Choose TODO section by task subject and source; inspect full Markdown heading ancestry before adding or moving; verify affected rendered heading path using todo.py, or source ancestry for closed entries.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "December factual recheck: source ancestry checked; todo.py rendered the follow-up under Knowledge base and moved Temporal work under its VK system heading.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Choose TODO section by task subject and source; inspect full Markdown heading ancestry before adding or moving; verify affected rendered heading path using todo.py, or source ancestry for closed entries.",
@@ -82,7 +93,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "knowledge-base",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-11-18T19:22:37.573065+00:00",
+  "updated": "2026-12-01T15:52:48.537649+00:00",
   "version": 1
 }
 ```

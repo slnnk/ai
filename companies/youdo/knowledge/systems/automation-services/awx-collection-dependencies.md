@@ -6,6 +6,10 @@ tags: [awx, ansible-collections, execution-environment, galaxy]
 ---
 # automation-services: AWX collection dependencies
 
+## Factual recheck (2026-12-01)
+
+Fetched `automation-services/master` at `0a337dc5` and `base-images/master` at `06deef7`. The repository still omits `collections/requirements.yml`. The custom EE Dockerfile installs the original three ranges and also `community.hashi_vault >=6,<7`. The live AWX custom resource in `mks-infra/awx` reports `24.6.1`, Running and Successful. Its controller Deployments use upstream AWX images. The particular execution image selected by job templates and the resolved collection versions of current jobs remain unverified.
+
 ## Staleness review (2026-11-04)
 
 The local `automation-services` checkout has no `collections/` directory, and the local `base-images/awx-ee/24.6.1/Dockerfile` still installs the documented major-version ranges for all three collections. The AWX image was rebuilt/released during [October recovery](../../log/2026-10-12-gitlab-devops-891-official-hashicorp-releases.md); exact versions observed in September must not be assumed to identify the rebuilt image contents. The production AWX pod and local onboarding behavior were not rechecked.

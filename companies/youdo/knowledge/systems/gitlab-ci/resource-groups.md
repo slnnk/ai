@@ -1,10 +1,14 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-09-28
+checked: 2026-12-01
 tags: [resource-group, deploy-prod, child-pipeline, gitlab-ci-templates, serialization]
 ---
 # GitLab CI: serialized production deploy (resource groups)
+
+## Factual recheck (2026-12-01)
+
+Fetched `gitlab-ci-templates/master` at `2ed587d`. Each of the three auto production triggers uses `strategy: depend` and the variable-backed resource group `$DEPLOY_PROD_RESOURCE_GROUP`, default `production`. The GitLab Resource Groups API returned `unordered` for `production` in `youdo.business`. Consumer-wide group modes, counts and release behavior retain their earlier evidence dates.
 
 ## Staleness review (2026-11-04)
 

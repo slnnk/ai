@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-11-19
+checked: 2026-12-01
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -267,6 +267,61 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-11-19-agents-memory-and-design-review-tools.md#changes-and-status",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T19:54:29.092678+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-leaderboard-assessment",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "2026-12-01 knowledge-base skills leaderboard assessment. Inspected public sources and saved research with candidate adoption ideas. No rules, runtime, skills, settings or backlog decisions changed.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T20:00:43.575759+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-teach-review",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Reviewed Matt Pocock teach and Jane Street tutor; added a source assessment to the existing research note. No teaching workflow was installed or activated.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T20:22:39.093769+00:00",
+      "cause": "",
+      "event_id": "agents-grill-me-upstream-20261201",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-11-19-agents-memory-and-design-review-tools.md#matt-pocock-upstream-follow-up-2026-12-01; documentary review and bookkeeping only.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T20:26:27.129462+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-matt-pocock-skills-assessment",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-01-knowledge-base-matt-pocock-skills-assessment.md#changes",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T20:34:52.374733+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-skills-sh-hot-top25-research-scope",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-01-knowledge-base-skills-sh-hot-top25.md#status-and-risks: read-only upstream research and local assessment bookkeeping; no implementation or pilot",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -291,7 +346,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-18T21:34:17.786028+00:00",
+  "updated": "2026-12-01T20:34:52.374733+00:00",
   "version": 1
 }
 ```

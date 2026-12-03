@@ -1,10 +1,14 @@
 ---
 system: evaluation-service
 status: verified
-checked: 2026-09-11
+checked: 2026-12-01
 tags: [evaluation-service, postgresql, data-map, sql, assessments]
 ---
 # YouDo Evaluation Service
+
+## Factual recheck (2026-12-01)
+
+Fetched `youdo-evaluation-service/master` at `a77da46`; GitLab [pipeline 141678](https://gitlab.youdo.sg/youdo/processes/youdo-evaluation-service/-/pipelines/141678) succeeded for this commit. The current assessment model still links the subject and evaluator to `Person` and the assessment to `CriteriaSet`; the uniqueness constraint retains its `deleted_at IS NULL` filter. Historical score weights and rank bands remain dated production observations. Verify them through the current criteria set when needed.
 
 ## Staleness review (2026-11-04)
 

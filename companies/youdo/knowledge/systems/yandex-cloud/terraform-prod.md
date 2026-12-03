@@ -1,10 +1,14 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-09-17
+checked: 2026-12-01
 tags: [terraform, yandex-tf, prod, awx, sentry, hashi-master, base-image]
 ---
 # Yandex Terraform: prod
+
+## Factual recheck (2026-12-01)
+
+Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 179). State tracks two compute instances. The old AWX instance is absent from this state. The source retains the stable 22.04 lookups for GitLab, Nexus and YouTrack, while other resources can use different lookups. This snapshot records Terraform's tracked resources. Actual cloud inventory and drift need a provider read with sufficient access.
 
 ## Staleness review (2026-11-04)
 

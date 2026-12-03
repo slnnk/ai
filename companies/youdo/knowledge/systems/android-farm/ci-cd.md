@@ -1,10 +1,14 @@
 ---
 system: android-farm
 status: verified
-checked: 2026-08-19
+checked: 2026-12-01
 tags: [android, gitlab-ci, gradle, fastlane, google-play, huawei, rustore, nexus, runner]
 ---
 # YouDo Android: infrastructure and CI/CD map
+
+## Factual recheck (2026-12-01)
+
+Fetched `android-youdo4/develop` at `cbc56b165f` and autotest `master` at `0375009a`. App CI retains the dedicated Android Docker tag and Nexus upload with `curl --fail`. GitLab pipeline [144589](https://gitlab.youdo.sg/team-youdo-android/android-youdo4/-/pipelines/144589) recorded successful feature, BrowserStack and notification jobs on the dedicated Android runner. The autotest template retains the bounded source-job wait for failed-suite retrieval. The farm and released APKs were not part of this check.
 
 ## Verified job observation (2026-11-05)
 

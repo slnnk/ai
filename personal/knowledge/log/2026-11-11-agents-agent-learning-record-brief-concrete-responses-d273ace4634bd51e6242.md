@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-26
+checked: 2026-12-01
 tags: [agents, learning]
 ---
 # Agent learning: brief-concrete-responses
@@ -34,6 +34,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "In the 2026-11-26 Codex VPN discussion, the user asked again for a concrete explanation of why the Ansible role could not bring up the reserve host. The follow-up used the supplied playbook logs to distinguish the Vault error, an endpoint-only false success, and the Certbot HTTP-01 failure.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-01T19:32:53.982077+00:00",
+      "cause": "The answer omitted the action owner, the start condition, and the decision required from the user.",
+      "event_id": "2026-12-01-improve-system-handoff",
+      "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
+      "outcome": "fail",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "2026-12-01 Improve-style startup lint review. The previous answer proposed a diagnostic change. The user corrected the omission of a concrete plan.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Keep user-facing replies brief and concrete. For each reported remaining action name the owner and concrete next step. State exactly what the user must do or decide when needed; when the agent owns the step, say when it will act and explicitly state when no user action is needed.",
@@ -58,7 +69,11 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-26T15:43:42.125825+00:00",
+  "updated": "2026-12-01T19:32:53.982077+00:00",
   "version": 1
 }
 ```
+
+## Decision example
+
+In the [startup lint review](2026-12-01-agents-improve-system-startup-lint.md), the first handoff ended with a proposed diagnostic change. The user had to ask what would happen next. A complete handoff names the user decision, then says that the agent will make and verify the scoped change as soon as the user authorizes implementation. If the user has already authorized the change, carry out that step in the current turn.

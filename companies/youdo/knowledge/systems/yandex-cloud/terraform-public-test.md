@@ -1,10 +1,14 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-09-17
+checked: 2026-12-01
 tags: [terraform, yandex-tf, public-test, base-image]
 ---
 # Yandex Terraform: public-test
+
+## Factual recheck (2026-12-01)
+
+Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 14). State tracks two compute instances and one Ansible host. The Linux machine still looks up the stable 22.04 image in source. This snapshot records Terraform's tracked resources. Actual cloud inventory and drift need a provider read with sufficient access.
 
 ## Staleness review (2026-11-04)
 

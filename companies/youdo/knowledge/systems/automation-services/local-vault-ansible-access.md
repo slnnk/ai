@@ -6,6 +6,10 @@ tags: [vault, ansible, hashi_vault, ldap, oidc, acl, workstation]
 ---
 # automation-services: local Ansible access to Vault
 
+## Factual recheck (2026-12-01)
+
+Fetched `automation-services/master` at `0a337dc5`, where `playbooks/vault_fetch_tasks.yml` still invokes `community.hashi_vault.vault_kv1_get`. The workstation has Ansible Core `2.15.13` and the user collection `6.2.1` alongside lower versions in other collection paths. No token validity, LDAP grants or actual secret reads were verified. The existing Vault access follow-up stays in the [Security backlog](../../../../../TODO.md).
+
 ## Repository secret policy (user decision, November 11)
 
 All real secrets consumed by automation-services must be stored in HashiCorp Vault and referenced through the existing inventory secret-fetch mechanism. This includes registry credentials, runner registration/authentication tokens, S3 cache credentials and service/agent connection secrets. Repository files contain references and nonsecret configuration only, not plaintext, base64-encoded credentials or new encrypted secret files. Application-secret environment fallback is not an alternative source. Existing Vault authentication/bootstrap routes remain separate from application secret storage.

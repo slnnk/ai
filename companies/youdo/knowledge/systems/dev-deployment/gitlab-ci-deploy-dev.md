@@ -1,10 +1,14 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-08-31
+checked: 2026-12-01
 tags: [gitlab-ci, gitlab-ci-templates, deploy-dev, lifecycle, environments, kubectl-image, jenkins-bridge]
 ---
 # GitLab CI entry point for B2B dev deploy
+
+## Factual recheck (2026-12-01)
+
+Fetched `gitlab-ci-templates/master` at `2ed587d`. The manual bridge selects Jenkins job `test`; the deploy and TTL jobs still set GitLab expiry to seven and five days respectively. The [November 26 VK evidence](overview.md#basic-diagnostics) establishes the B2B runtime target. On December 1, the VK cluster contained Active namespaces `dev-devops-884` and `dev-site-26021` with `createdBy=jenkins`. The historical pilot details below describe earlier builds and clusters.
 
 ## Staleness review (2026-11-04)
 

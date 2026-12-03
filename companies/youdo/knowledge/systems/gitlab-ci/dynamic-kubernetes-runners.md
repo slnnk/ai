@@ -6,13 +6,17 @@ tags: [gitlab-runner, kubernetes, autoscaling, scale-to-zero, yandex-cloud]
 ---
 # Dynamic GitLab runners in Kubernetes
 
+## Factual recheck (2026-12-01)
+
+The generic VK GitLab Runner manager is deployed. The `gitlab-runner` deployment in `vk-ms1-k8s-test` had one Ready replica, chart `gitlab-runner-0.74.3` and Runner `alpine-v17.9.3`. Fetched `infra-tf/master` at `ec05f3e` contains `vk-test/gitlab-runner.tf` and its values. The dedicated Android node group, scale from zero, cache behavior and job cutover described in this design remain unverified. See the [Android job evidence](android-youdo4-dynamic-runner.md#factual-recheck-2026-12-01).
+
 ## Staleness review (2026-11-04)
 
 This remains a design hypothesis, not a live runner map. Current `infra-tf` checkout has no `dev/gitlab-runner-android.tf` or associated Android runner values/documentation; see the [Android-specific review](android-youdo4-dynamic-runner.md). The [October state/backend recovery](../../log/2026-10-10-yandex-cloud-devops-888-vault-integration.md) supersedes the original Yandex state assumptions. Preserve the dated October DNS resolution evidence without presenting it as current service health; node-group, registration and autoscaling were not rechecked.
 
 ## Summary
 
-- Design hypothesis; a deployed Kubernetes runner has not been verified.
+- The scale-to-zero design remains a hypothesis. A generic VK runner manager is now verified separately above.
 - Keep a small runner manager polling GitLab on permanent capacity.
 - Run job pods on a separate autoscaled worker group with minimum zero.
 - Worker scale-up depends on unschedulable pods and cloud capacity.

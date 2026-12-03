@@ -7,6 +7,8 @@ No installation, model calls, fixes or Git operations. Reports omit source/messa
 Use --check-links CLIENT to verify a full shared KB setup without running agnix.
 """
 import argparse
+from contextlib import contextmanager
+import errno
 import fcntl
 import hashlib
 import json
@@ -22,8 +24,43 @@ EXTENSIONS = {'.md', '.py', '.sh', '.js', '.ts', '.json', '.toml', '.yaml', '.ym
 EXCLUDED = {'.git', '__pycache__', 'node_modules', '.venv', 'venv'}
 
 
+class LintAccessError(Exception):
+    pass
+
+
+@contextmanager
+def lint_access(stage):
+    try:
+        yield
+    except (OSError, ValueError) as error:
+        kind = type(error).__name__
+        code = errno.errorcode.get(getattr(error, 'errno', None))
+        if code:
+            kind = f'{kind}/{code}'
+        raise LintAccessError(f'{stage} failed ({kind})') from None
+
+
 def eligible(path):
     return not any(p in EXCLUDED for p in path.parts) and not path.name.startswith('.env')
+
+
+def walk_files(directory):
+    """Prune excluded directories before opening them and surface walk errors."""
+    def raise_error(error):
+        raise error
+
+    for parent, directories, files in os.walk(directory, onerror=raise_error):
+        parent = Path(parent)
+        directories[:] = [name for name in directories if eligible(parent / name)]
+        for name in files:
+            path = parent / name
+            if eligible(path):
+                yield path
+
+
+def skill_resources(directory):
+    return (path for path in walk_files(directory)
+            if path.suffix in EXTENSIONS and path.is_file())
 
 
 def discover(root, runtime_home, extra):
@@ -36,31 +73,28 @@ def discover(root, runtime_home, extra):
         watched.add(path)
         if lint and path.is_file():
             entries.setdefault((str(path.resolve()), path.name), path)
-    for name in INSTRUCTIONS:
-        for path in root.rglob(name):
-            if eligible(path):
-                add(path)
-    for skill in root.rglob('SKILL.md'):
-        if not eligible(skill):
-            continue
-        add(skill)
-        for resource in skill.parent.rglob('*'):
-            if resource.is_file() and eligible(resource) and resource.suffix in EXTENSIONS:
+    kb_files = [path for path in walk_files(root) if path.name in INSTRUCTIONS | {'SKILL.md'}]
+    for path in kb_files:
+        add(path)
+        if path.name == 'SKILL.md':
+            for resource in skill_resources(path.parent):
                 add(resource, lint=False)
     # Also monitor KB-local configuration/rules, without ever discovering .env files.
-    for directory in [root] + [p.parent for p in root.rglob('AGENTS.md') if eligible(p)]:
+    for directory in {root, *(path.parent for path in kb_files if path.name == 'AGENTS.md')}:
         for rel in ['.codex/config.toml', '.claude/settings.json', '.claude/settings.local.json', '.mcp.json']:
             add(directory / rel)
         rules = directory / '.claude/rules'
         if rules.is_dir():
-            for path in rules.rglob('*.md'):
-                add(path)
+            for path in walk_files(rules):
+                if path.suffix == '.md':
+                    add(path)
     for rel in ['.codex/AGENTS.md', '.codex/AGENTS.override.md', '.codex/config.toml', '.claude/CLAUDE.md', '.claude/settings.json', '.claude/settings.local.json']:
         add(runtime_home / rel)
     rules = runtime_home / '.claude/rules'
     if rules.is_dir():
-        for path in rules.rglob('*.md'):
-            add(path)
+        for path in walk_files(rules):
+            if path.suffix == '.md':
+                add(path)
     # User skill links are settings too. Avoid installed system/plugin catalogs.
     for rel in ['.codex/skills', '.claude/skills', '.agents/skills']:
         directory = runtime_home / rel
@@ -71,9 +105,8 @@ def discover(root, runtime_home, extra):
                     continue
                 add(child, lint=False)
                 add(child / 'SKILL.md')
-                for resource in child.rglob('*'):
-                    if resource.is_file() and eligible(resource) and resource.suffix in EXTENSIONS:
-                        add(resource, lint=False)
+                for resource in skill_resources(child):
+                    add(resource, lint=False)
     add(root / '.agnix.toml', lint=False)
     add(root / 'general/knowledge/README.md', lint=False)
     for name in ['agent_lint.py', 'agnix_update.py', 'ai-sync.sh']:
@@ -82,14 +115,13 @@ def discover(root, runtime_home, extra):
         path = Path(item).expanduser().absolute()
         if path.is_dir():
             found = False
-            for name in INSTRUCTIONS | {'SKILL.md'}:
-                for candidate in path.rglob(name):
-                    if eligible(candidate):
-                        add(candidate); found = True
-                        if name == 'SKILL.md':
-                            for resource in candidate.parent.rglob('*'):
-                                if resource.is_file() and eligible(resource) and resource.suffix in EXTENSIONS:
-                                    add(resource, lint=False)
+            for candidate in walk_files(path):
+                if candidate.name in INSTRUCTIONS | {'SKILL.md'}:
+                    add(candidate)
+                    found = True
+                    if candidate.name == 'SKILL.md':
+                        for resource in skill_resources(candidate.parent):
+                            add(resource, lint=False)
             if not found:
                 raise ValueError('no instruction or skill files in additional directory')
         elif path.is_file():
@@ -97,6 +129,15 @@ def discover(root, runtime_home, extra):
         else:
             raise ValueError('additional input does not exist')
     return watched, sorted(entries.values(), key=str)
+
+
+def discover_with_retry(root, runtime_home, extra):
+    try:
+        return discover(root, runtime_home, extra)
+    except FileNotFoundError:
+        # A directory can disappear between enumeration and opening. Restart
+        # discovery so the result comes from a complete walk.
+        return discover(root, runtime_home, extra)
 
 
 def snapshot(watched):
@@ -172,21 +213,21 @@ def accepted_instruction_finding(item, root):
 
 
 def check(args):
-    watched, entries = discover(args.root, args.runtime_home, args.paths)
-    managed = args.runtime_home / '.local/share/agnix/current/agnix'
-    pinned = args.runtime_home / '.local/share/agnix/v0.59.0/agnix'
-    executable = args.agnix or str(managed if managed.is_file() else pinned)
-    if not Path(executable).is_file():
-        if args.agnix:
-            executable = shutil.which(args.agnix)
-        else:
-            executable = shutil.which('agnix')
-    if not executable:
-        print('agent-lint: NOT CHECKED: agnix missing; install the documented version; retry remains pending')
-        return 1
-    executable = str(Path(executable).resolve())
+    with lint_access('input discovery'):
+        watched, entries = discover_with_retry(args.root, args.runtime_home, args.paths)
+    with lint_access('linter lookup'):
+        managed = args.runtime_home / '.local/share/agnix/current/agnix'
+        pinned = args.runtime_home / '.local/share/agnix/v0.59.0/agnix'
+        executable = args.agnix or str(managed if managed.is_file() else pinned)
+        if not Path(executable).is_file():
+            executable = shutil.which(args.agnix or 'agnix')
+        if not executable:
+            print('agent-lint: NOT CHECKED: agnix missing; install the documented version; retry remains pending')
+            return 1
+        executable = str(Path(executable).resolve())
     watched.add(Path(executable))
-    before = snapshot(watched)
+    with lint_access('input read'):
+        before = snapshot(watched)
     state_path = args.state_dir / 'success.json'
     try:
         previous = json.loads(state_path.read_text()) if state_path.exists() else None
@@ -228,18 +269,23 @@ def check(args):
               'counts': counts, 'diagnostics': safe, 'exit': process.returncode}
     if corrections:
         report['compatibility_rechecks'] = {'CDX-CFG-025': corrections}
-    atomic_json(args.state_dir / 'report.json', report)
+    with lint_access('report write'):
+        atomic_json(args.state_dir / 'report.json', report)
     print('agent-lint: {} files; {} errors, {} warnings, {} info; report {}'.format(
         raw['files_checked'], counts['error'], counts['warning'], counts['info'], args.state_dir / 'report.json'))
     if counts['error'] or process.returncode:
         print('agent-lint: findings require review; no successful checkpoint saved; retry pending')
         return 1
-    after_watched, _ = discover(args.root, args.runtime_home, args.paths)
+    with lint_access('input rediscovery'):
+        after_watched, _ = discover_with_retry(args.root, args.runtime_home, args.paths)
     after_watched.add(Path(executable))
-    if snapshot(after_watched) != before:
+    with lint_access('input reread'):
+        after = snapshot(after_watched)
+    if after != before:
         print('agent-lint: inputs changed during check; no successful checkpoint saved; retry pending')
         return 1
-    atomic_json(state_path, {'schema': 1, 'inputs': before})
+    with lint_access('checkpoint write'):
+        atomic_json(state_path, {'schema': 1, 'inputs': before})
     return 0
 
 
@@ -310,16 +356,17 @@ def main():
             print('agent-links: NOT CHECKED: source or runtime path unreadable')
             return 1
     try:
-        args.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with (args.state_dir / 'check.lock').open('a') as lock:
+        with lint_access('state directory setup'):
+            args.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with lint_access('state lock'), (args.state_dir / 'check.lock').open('a') as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 print('agent-lint: NOT CHECKED: another check is running; retry pending')
                 return 1
             return check(args)
-    except (OSError, ValueError):
-        print('agent-lint: NOT CHECKED: input/state access failure; retry pending')
+    except LintAccessError as error:
+        print(f'agent-lint: NOT CHECKED: {error}; retry pending')
         return 1
 
 

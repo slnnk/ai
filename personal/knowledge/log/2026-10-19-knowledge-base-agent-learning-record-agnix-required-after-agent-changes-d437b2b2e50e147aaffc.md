@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-10-19
+checked: 2026-12-01
 tags: [agents, learning]
 ---
 # Agent learning: agnix-required-after-agent-changes
@@ -14,7 +14,19 @@ Correction evidence and scoped application history. Canonical instructions remai
 {
   "created": "2026-10-19T20:29:20.567953+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-12-01T20:29:37.771308+00:00",
+      "cause": "",
+      "event_id": "2026-12-01-matt-pocock-practices-adoption",
+      "expected": "Before final response after changing agent instructions, skills including references/scripts, or settings, run agent_lint.py --force with additional repository-local paths as needed, review findings and report results or pending failure. Normal ai-sync runs a change-aware fallback before daily Git skip; no auto-fix or new external permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Forced post-edit agent-lint checked 11 files with zero findings during the Matt Pocock practices adoption.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    }
+  ],
   "expected": "Before final response after changing agent instructions, skills including references/scripts, or settings, run agent_lint.py --force with additional repository-local paths as needed, review findings and report results or pending failure. Normal ai-sync runs a change-aware fallback before daily Git skip; no auto-fix or new external permissions.",
   "key": "agnix-required-after-agent-changes",
   "kind": "explicit",
@@ -37,7 +49,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "knowledge-base",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-10-19T20:29:20.567953+00:00",
+  "updated": "2026-12-01T20:29:37.771308+00:00",
   "version": 1
 }
 ```

@@ -6,6 +6,10 @@ tags: [android, autotests, testng, suites, gitlab-ci]
 ---
 # YouDo Android testing: CI suites
 
+## Factual recheck (2026-12-01)
+
+Fetched `youdo-android-testing/master` at `0375009a`. Six suite-source or XML paths differ from the November review's `38f5a58f56ec` snapshot. Treat the August table as historical. The previously documented InfoMessages and MindBox questions were handed to QA and closed by the user on November 12.
+
 ## Staleness review (2026-11-04)
 
 The table remains the dated 2026-08-12 static audit, not a current count of the remote test suite. Local `youdo-android-testing` is clean at `38f5a58f56ec`; no fresh remote revision or test recount was obtained. Preserve the original verification date and the dynamic failed-suite limitation.

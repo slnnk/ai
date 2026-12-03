@@ -1,10 +1,14 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-09-17
+checked: 2026-12-01
 tags: [packer, base-image, ubuntu-22-04, yc-base-image, gitlab-ci]
 ---
 # Yandex Cloud base image
+
+## Factual recheck (2026-12-01)
+
+Fetched `yc-base-image/master` at `e8a1dc7`. The `build image` job uses `YC_OS_VERSION=ubuntu-24-04` and the `ubuntu-2404-lts` source family. GitLab pipeline [138943](https://gitlab.youdo.sg/sysadmins/yandex/yc-base-image/-/pipelines/138943) and build job [3153563](https://gitlab.youdo.sg/sysadmins/yandex/yc-base-image/-/jobs/3153563) both succeeded. The current YC image catalog could not be read with the workstation profile (`PermissionDenied`), so current image inventory remains unverified. The Terraform consumers still reference their separate 22.04 image.
 
 ## Staleness review (2026-11-04)
 
@@ -16,7 +20,7 @@ Last verified: 2026-09-17.
 
 - Repository: `/home/slnnk/git/yc-base-image`.
 - Safe origin: `git@gitlab.youdo.sg:sysadmins/yandex/yc-base-image.git`.
-- Current local builder configuration targets Ubuntu 24.04 in Yandex Cloud with Packer and the `base_linux` Ansible role from `automation-services` (commit `8d05adb`); the 22.04 configuration and incident below are historical.
+- The builder targets Ubuntu 24.04 in Yandex Cloud with Packer and the `base_linux` Ansible role from `automation-services`; the 22.04 configuration and incident below are historical.
 - GitLab job: `build image` in `.gitlab-ci.yml`; see the local CI rules before running a build.
 
 ## Build flow

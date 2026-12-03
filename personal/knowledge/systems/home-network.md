@@ -1,7 +1,7 @@
 ---
 system: home-network
-status: hypothesis
-checked: 2026-10-13
+status: verified
+checked: 2026-11-26
 tags: [home, router, openwrt, trusttunnel]
 ---
 # Home network
@@ -51,11 +51,11 @@ tags: [home, router, openwrt, trusttunnel]
 - Decision2026-11-13: plan Jackett/FlareSolverr on the home server; the VPS attempt failed readiness under observed resource pressure and was cancelled. The user will switch off the VM; home-server media deployment and indexer migration subsequently completed2026-11-14.
 ## Staleness review (2026-11-04)
 
-Historical review: its AmneziaWG backup direction was cancelled by the user on 2026-11-13.
+The November 4 review covered the September version-three plan in `home-infra`. Its undeployed state and AmneziaWG backup direction are now historical. The user cancelled the AmneziaWG backup on November 13.
 
-The home deployment remains a plan: local `home-infra/AGENTS.md` still records no deployment. Its version-3 `PLAN.md` and the explicit decisions in `AGENTS.md` specify podkop with TrustTunnel as a netifd interface, AmneziaWG UDP as backup, and encrypted DNS through the user's own VPS AdGuard Home with Unbound recursion; raw dnsmasq nftset routing is the fallback, not the selected primary design. Amend the planned-components paragraph accordingly and remove VPS AdGuard Home from the deferred list. Fail-open, FakeIP/upstream compatibility and actual tunnel egress still require the existing bench tests in the central backlog. No router, server, hardware purchase or client restart was checked during this review. StrongSwan's trial on the TrustTunnel host was removed on 2026-11-04, as recorded in the [removal log](../log/2026-11-04-vpn-gateway-strongswan-ansible-removal.md); the separate old gateway's current state remains unconfirmed.
+## Deployment evidence reconciled on 2026-12-01
 
-Status `hypothesis`: the target design is planned, not deployed. Verified facts are marked.
+The [Cudy bring-up and failover checks](../log/2026-11-13-home-network-cudy-openwrt-bringup.md), [AdGuard Home DoT and FakeIP checks](../log/2026-11-14-home-network-cudy-dot-client-cache.md), [media deployment and acceptance](../log/2026-11-15-home-network-mediamanager.md) and [November 26 Podkop recovery](../log/2026-11-26-home-network-cudy-podkop-restore.md#controlled-retry) establish which parts of the September design are implemented. November 26 is the latest router runtime evidence used here. The user's cancellation of the VPS address reachability test remains recorded in the [initial plan log](../log/2026-09-26-home-network-initial-plan.md#vps-public-ip-check-cancelled-2026-11-15).
 
 ## Purpose
 

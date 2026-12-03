@@ -248,6 +248,14 @@ Before reopening a source, identify which excerpt you need and why the context i
 insufficient. Reopen it if the excerpt is missing, its contents may have changed,
 or the follow-up raises a new point that requires checking that source.
 
+## Writing
+
+Read `~/ai/general/skills/humanizer/SKILL.md` when drafting or revising substantial
+prose, including chat answers, documentation and messages for other readers.
+After drafting, reread the complete text and apply the Humanizer edits before
+delivery. Preserve the facts, citations, technical terms, tone and requested
+format. Use embedded mode when the writing is part of another task.
+
 ## Verifiable results
 
 Before nontrivial changes, define the expected result and a proportionate way to
@@ -784,6 +792,9 @@ entry points and their text/code resources, KB-local Claude/Codex settings and C
 rule directories, global Claude/Codex instructions/settings (including Claude local settings/rules),
 user skill links in `.codex/skills`, `.claude/skills` and `.agents/skills`, `.agnix.toml`,
 the KB rule README and lint/sync implementation. Runtime links are watched for rewiring.
+Discovery skips excluded directories such as `.git` before opening them. If a
+directory disappears during discovery, the helper restarts the inventory once.
+A second failure leaves the previous successful snapshot in place.
 Equivalent entry points are deduplicated while preserving instruction filenames whose
 names select different tool rules (for example AGENTS.md versus CLAUDE.md). System and
 plugin skill catalogs are not inventoried. Agnix runs with the KB root as a deterministic
@@ -814,6 +825,10 @@ context, and informational CDX-AG-008 (shadowed instructions) for that same file
 its sibling `AGENTS.override.md` exists to avoid duplicate loading. These exceptions do
 not cover other files, warning/error severities or other rules. The native binary and
 rules stay enabled; direct binary runs remain unfiltered.
+
+Humanizer keeps its full examples in [SKILL.md](../skills/humanizer/SKILL.md).
+By user decision, its inline agnix directive suppresses only AS-021 for that
+file. Other rules still apply to Humanizer, and AS-021 still applies to other skills.
 
 Every normal `ai-sync.sh` invocation performs the change-aware fallback before checking
 today's Git sync date. Its lint failure is visible but does not block Git synchronization.

@@ -6,6 +6,10 @@ tags: [gitlab-runner, kubernetes-executor, helm, cluster-autoscaler, scale-to-ze
 ---
 # Scale-to-zero GitLab runners on Kubernetes: keep the manager, scale the node group
 
+## Factual recheck (2026-12-01)
+
+The [KEDA 2.22 scaler catalog](https://keda.sh/docs/2.22/scalers/) still has no built-in GitLab queue scaler. The [GitLab Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/) documents the node selector, toleration and polling timeout controls for per-job pods. These sources establish the available primitives. The scale-from-zero and cache behavior in this recipe still require a representative deployment test.
+
 ## Staleness review (2026-11-04)
 
 The [GitLab Kubernetes executor documentation](https://docs.gitlab.com/runner/executors/kubernetes/) still describes a runner requesting jobs and creating one pod per job, and exposes node selectors, tolerations, resource requests and `poll_timeout`. The [KEDA 2.20 scaler catalog](https://keda.sh/docs/2.20/scalers/) does not list a built-in GitLab queue scaler; this statement is version-scoped and is not a claim about every future KEDA release. These documentation checks support the design, but do not validate provider scale-from-zero behavior, cache delivery or end-to-end cold-start jobs. Keep hypothesis status until those deployment checks exist. Treat the PVC advice as a risk to evaluate, not a universal assertion that every bound PVC prevents node scale-down.

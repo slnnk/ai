@@ -128,6 +128,23 @@ ln -s "$HOME/ai/general/skills/agent-learning" "$HOME/.claude/skills/agent-learn
 ```
 
 Repeat for the other applicable custom skills after checking names for collisions.
+Humanizer is stored in `general/skills/humanizer/` with its MIT license. The
+[upstream snapshot](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072)
+is version 4.0.0. Link the checked-in copy for Codex:
+
+```bash
+ln -s "$HOME/ai/general/skills/humanizer" "$HOME/.codex/skills/humanizer"
+```
+
+Link [research-agent-practices](../../skills/research-agent-practices/SKILL.md) to
+evaluate linked material against local agent rules and knowledge-base practices:
+
+```bash
+ln -s "$HOME/ai/general/skills/research-agent-practices" "$HOME/.codex/skills/research-agent-practices"
+```
+
+Invoke it with `$research-agent-practices <URL>` in Codex.
+
 Do not link an entire skills root over the client's directory. Plugin/system skills
 are installed through their own distribution and are not copied from runtime caches.
 After changing `current`, review company skill links and remove stale employer links

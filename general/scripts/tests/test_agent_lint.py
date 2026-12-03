@@ -1,6 +1,9 @@
 """Behavioral checks for change-aware lint checkpoints and same-day sync integration."""
+from contextlib import redirect_stdout
 import datetime
+import errno
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('agent_lint', SCRIPTS/'agent_lint.py')
@@ -60,6 +64,88 @@ raise SystemExit(1 if mode=='error' else 0)
 
     def calls(self):
         return len(self.marker.read_text().splitlines()) if self.marker.exists() else 0
+
+    def run_lint_in_process(self):
+        argv = ['agent_lint.py', '--root', str(self.root), '--runtime-home', str(self.runtime),
+                '--state-dir', str(self.state), '--agnix', str(self.agnix), '--force']
+        output = io.StringIO()
+        with mock.patch.object(sys, 'argv', argv), mock.patch.dict(os.environ, self.env), redirect_stdout(output):
+            code = LINT.main()
+        return code, output.getvalue()
+
+    def test_discovery_does_not_open_excluded_directories(self):
+        forbidden = self.root / '.git' / 'objects'
+        forbidden.mkdir(parents=True)
+        (forbidden / 'AGENTS.md').write_text('# Outside the inventory\n')
+        scandir = os.scandir
+        visited = []
+
+        def guarded_scandir(path):
+            path = Path(path)
+            self.assertNotIn('.git', path.parts)
+            visited.append(path)
+            return scandir(path)
+
+        with mock.patch.object(os, 'scandir', side_effect=guarded_scandir):
+            code, output = self.run_lint_in_process()
+        self.assertEqual(code, 0, output)
+        self.assertIn(self.root, visited)
+        self.assertIn(self.skill, visited)
+        self.assertEqual(self.calls(), 1)
+
+    def test_discovery_restarts_when_a_directory_disappears(self):
+        transient = self.root / 'transient'
+        transient.mkdir()
+        scandir = os.scandir
+
+        def remove_on_open(path):
+            if Path(path) == transient:
+                transient.rmdir()
+            return scandir(path)
+
+        with mock.patch.object(os, 'scandir', side_effect=remove_on_open):
+            code, output = self.run_lint_in_process()
+        self.assertFalse(transient.exists())
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.calls(), 1)
+        self.assertTrue((self.state / 'success.json').is_file())
+
+    def test_persistent_discovery_failure_keeps_previous_checkpoint(self):
+        self.assertEqual(self.run_lint().returncode, 0)
+        checkpoint = (self.state / 'success.json').read_bytes()
+        error = FileNotFoundError(errno.ENOENT, 'private error text', '/private/input')
+        with mock.patch.object(LINT, 'walk_files', side_effect=error) as walk:
+            code, output = self.run_lint_in_process()
+        self.assertEqual(walk.call_count, 2)
+        self.assertEqual(code, 1)
+        self.assertIn('input discovery failed (FileNotFoundError/ENOENT)', output)
+        self.assertNotIn('private', output)
+        self.assertEqual(self.calls(), 1)
+        self.assertEqual((self.state / 'success.json').read_bytes(), checkpoint)
+
+    def test_input_read_failure_identifies_stage_and_preserves_checkpoint(self):
+        self.assertEqual(self.run_lint().returncode, 0)
+        checkpoint = (self.state / 'success.json').read_bytes()
+        failure = PermissionError(errno.EACCES, 'private error text', '/private/input')
+        for stage, effects in [('input read', [failure]), ('input reread', [{}, failure])]:
+            with self.subTest(stage=stage), mock.patch.object(LINT, 'snapshot', side_effect=effects):
+                code, output = self.run_lint_in_process()
+            self.assertEqual(code, 1)
+            self.assertIn(f'{stage} failed (PermissionError/EACCES); retry pending', output)
+            self.assertNotIn('private', output)
+            self.assertEqual((self.state / 'success.json').read_bytes(), checkpoint)
+
+    def test_state_write_failure_identifies_stage_and_preserves_checkpoint(self):
+        self.assertEqual(self.run_lint().returncode, 0)
+        checkpoint = (self.state / 'success.json').read_bytes()
+        for stage, effects in [('report write', [OSError(errno.ENOSPC, 'private error text')]),
+                               ('checkpoint write', [None, OSError(errno.ENOSPC, 'private error text')])]:
+            with self.subTest(stage=stage), mock.patch.object(LINT, 'atomic_json', side_effect=effects):
+                code, output = self.run_lint_in_process()
+            self.assertEqual(code, 1)
+            self.assertIn(f'{stage} failed (OSError/ENOSPC); retry pending', output)
+            self.assertNotIn('private', output)
+            self.assertEqual((self.state / 'success.json').read_bytes(), checkpoint)
 
     def test_success_skips_unchanged_and_force_reruns(self):
         self.assertEqual(self.run_lint().returncode, 0)
@@ -275,6 +361,14 @@ raise SystemExit(1 if mode=='error' else 0)
             self.assertEqual(self.calls(),3)
             self.assertEqual((self.state/'success.json').read_bytes(),checkpoint)
             self.assertEqual(update_marker.read_bytes(), update_calls)
+        lock = self.state / 'check.lock'
+        lock.rename(self.state / 'check.lock.previous')
+        lock.mkdir()
+        inaccessible = sync()
+        self.assertEqual(inaccessible.returncode, 0, inaccessible.stderr)
+        self.assertIn('state lock failed (IsADirectoryError/EISDIR); retry pending', inaccessible.stdout)
+        self.assertIn('Git sync continues', inaccessible.stdout)
+        self.assertEqual((self.state/'success.json').read_bytes(), checkpoint)
         self.assertFalse((self.base/'git-calls').exists())
 
 

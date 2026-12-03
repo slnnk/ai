@@ -1,10 +1,14 @@
 ---
 system: sentry
 status: verified
-checked: 2026-10-02
+checked: 2026-12-01
 tags: [sentry, k8s, mks-infra, infra-tf]
 ---
 # Sentry (sentry.youdo.com)
+
+## Factual recheck (2026-12-01)
+
+Read `deploy/sentry-web` in `admin@mks-infra`, namespace `sentry`: chart `sentry-33.8.0`, image `ghcr.io/getsentry/sentry:26.8.0`, one Ready replica. The live `sentry-sentry` ConfigMap sets `SENTRY_OPTIONS['filestore.backend'] = "s3"`, matching the desired values in `infra-tf/master` at `ec05f3e`. Storage I/O and sourcemap uploads remain covered by their dated functional evidence.
 
 ## Staleness review (2026-11-04)
 

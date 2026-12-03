@@ -6,6 +6,10 @@ tags: [gitlab-ci-templates, nomad, canary, rollback, deploy-prod, job-revert, jo
 ---
 # Nomad canary rollback in GitLab CI templates
 
+## Factual recheck (2026-12-01)
+
+Fetched `gitlab-ci-templates/master` at `2ed587d`. Rollback still uses detached revert, waits 60 seconds, and bounds job-scoped promotion to 600 seconds. The job still allows failure. The concurrent-deployment hazard remains actionable in the [GitLab backlog](../../../../../TODO.md). Production rollback was not exercised.
+
 ## Staleness review (2026-11-04)
 
 The current local template snapshot `126620d7100e` still uses detached revert, a 60-second delay and a bounded 600-second promotion. However, `.deploy-prod-rollback` ends with `allow_failure: true`; the historical statement that rollback is no longer allowed to fail does not describe this snapshot. The command can fail while the enclosing pipeline tolerates failure. No live rollback or remote freshness check was performed; historical August live tests remain dated evidence.

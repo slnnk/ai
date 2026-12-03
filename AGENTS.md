@@ -20,6 +20,10 @@ Read and follow triggered sections of `~/ai/general/knowledge/README.md` (README
   this task only; ignore automatic activation.
 - Before tools, read README "Economical tool use".
 
+## Writing
+
+- Run a final Humanizer pass per README "Writing".
+
 ## Scope and secrets
 
 - Company work: `~/ai/current/` (use this symlink); own work: `personal/`; portable recipes:

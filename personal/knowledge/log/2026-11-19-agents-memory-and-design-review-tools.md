@@ -92,6 +92,40 @@ requirements or can be made reversibly. Example: settle downtime tolerance befor
 asking about cutover sequencing or rollback timing. A session-wide interview rule
 and a separate skill are unnecessary for that technique.
 
+#### Matt Pocock upstream follow-up, 2026-12-01
+
+The November assessment used the RobMitt variant. Matt Pocock's upstream at
+[fe3b143](https://github.com/mattpocock/skills/commit/fe3b143d813e0d9f0b22531e4e4c5f239745d643)
+uses a [user-invoked wrapper](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/grill-me/SKILL.md)
+that refers to [grilling](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/grilling/SKILL.md).
+The latter asks all questions whose prerequisites are settled in one round,
+recommends an answer for each, and recalculates the questions after the reply.
+It delegates fact finding by default, seeks a decision on every branch, and
+requires confirmation of shared understanding before acting.
+
+The existing Material assumptions rule already covers dependency order, checking
+available facts first, and offering options when useful. It stops when the
+remaining details are covered or reversible. Default delegation and exhaustive
+interviews would add work beyond the local rule. The possible benefit of rounds
+is fewer exchanges when several consequential decisions are independent.
+For example, the [home media comparison](../systems/home-network.md#proposed-selection-and-predownload-workflow)
+first needed the decision whether a NAS would serve 4K media or replace the
+whole server. The two scopes imply different workloads. Budget can be clarified
+in the same round if it is independent. This is an illustration, not evidence
+of a failure in that discussion or a request to reopen it.
+
+The wrapper's [Codex metadata](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/grill-me/agents/openai.yaml)
+disables implicit invocation. [Codex documents explicit skill invocation](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills).
+The wrapper has no interview instructions of its own. Its dependency and
+the wrapper-to-skill handoff were inspected statically, not tested in a live
+Codex session. The upstream [grilling guide](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/docs/productivity/grilling.md#common-questions)
+reports unreliable nested loading for the related `grill-with-docs` wrapper.
+
+Decision from the November adoption remains applicable. The follow-up supports
+keeping the existing rule and skipping installation or a dedicated pilot.
+No new user decision or measured behavior improvement was produced. This
+follow-up changed research evidence only and adds no backlog action.
+
 ### Karpathy guidelines
 
 The exact [repository](https://github.com/multica-ai/andrej-karpathy-skills) was
@@ -221,5 +255,28 @@ still apply. This supersedes the explicit-request-only activation recorded above
   "active_seconds": null,
   "evidence": "Verified three automatic plan-review cases, narrow delegation exception and existing approval boundary; instruction lint clean",
   "updated": "2026-11-19T00:41:16.659630+03:00"
+}
+```
+
+## Task metrics: agents-grill-me-upstream-20261201
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "agents-grill-me-upstream-20261201",
+  "created": "2026-12-01T23:22:38.975542+03:00",
+  "first_result": "unknown",
+  "final_result": "unknown",
+  "state": "closed",
+  "kind": "research",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Pinned upstream wrapper, dependency and Codex metadata checked against the local November adoption; see Matt Pocock upstream follow-up.",
+  "updated": "2026-12-01T23:22:38.975591+03:00"
 }
 ```

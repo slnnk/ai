@@ -1,10 +1,14 @@
 ---
 system: automation-services
 status: verified
-checked: 2026-06-05
+checked: 2026-12-01
 tags: [nginx, routing, traefik, business.youdo.com, public-docs, s3, youdo-business]
 ---
 # nginx business.youdo.com routing
+
+## Factual recheck (2026-12-01)
+
+Fetched `automation-services/master` at `0a337dc5`. The business vhost routes generic requests to `$proxy_backend`, keeps the questionnaire exception and still has no dedicated `/docs/terms` location. It now forwards `X-Src-Port` from `$remote_port` through the generic location, from commit `b16b69d5`. The [November 12 header capture](../../log/2026-11-12-automation-services-business-src-port-check.md#approved-implementation-and-manual-application-2026-11-12) verifies the applied header change. Current application/S3 document contents were outside this configuration check.
 
 ## Staleness review (2026-11-04)
 
