@@ -164,7 +164,7 @@ url = "https://developers.openai.com/mcp"
 
 [sandbox_workspace_write]
 network_access = true
-writable_roots = ["/home/slnnk/ai"]
+writable_roots = ["/home/slnnk/ai", "/home/slnnk/git", "/home/slnnk/mygit"]
 
 [[hooks.PostToolUse]]
 matcher = "^apply_patch$"

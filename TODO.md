@@ -336,7 +336,9 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 ### Zabbix
 
 - [x] DevOps-909 Zabbix: runtime/UI/API/Selenium inventory recovered; approve persistent Docker dependency on /data mount and verify ordering; reboot test not authorized, backup skipped by user (2026-11-05) — [src](companies/youdo/knowledge/log/2026-11-05-zabbix-docker-before-data-mount.md) — Completed: host-local Docker RequiresMountsFor=/data applied, daemon-reload and loaded Requires/After verified; container starts unchanged; user explicitly declined reboot testing (2026-11-05).
-- [ ] Proposed: check ipsec-vm disk usage, then review rabbitmq-test01 load and nomad-agent-test-01 memory (2026-12-03) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md)
+- [x] Proposed: check ipsec-vm disk usage (2026-12-03) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md) — Verified 2026-12-04: syslog and delayed archive dominate.
+- [ ] Deferred: review rabbitmq-test01 load and nomad-agent-test-01 memory alerts during the move to Kubernetes (2026-12-04) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md)
+- [ ] Deferred until the user creates the task to restore weekend SQL VM recreation via AWX: in that task, update step_7 of automation-test-yandex to add 10.18.26.28 to the Zabbix Agent Server list on sql-test and sql-test1 and verify passive checks after recreation (2026-12-04) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sql-host-passive-agent-availability-on-december-4)
 
 ### web-autotests / Selenium
 

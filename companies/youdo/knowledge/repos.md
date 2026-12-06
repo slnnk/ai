@@ -74,6 +74,7 @@ Current branch is not a property of the repository; do not record it.
 | `/home/slnnk/git/kyc` | `git@gitlab.youdo.sg:youdo/microservices/kyc.git` | KYC service; DevOps-923 dev Kubernetes onboarding investigation | dev-deployment | 2026-11-17 |
 | `/home/slnnk/git/moderation-bert` | `git@gitlab.youdo.sg:data/moderation-bert.git` | Moderation BERT scoring service, release image and model-fetch deployment contract for DevOps-884 | dev-deployment | 2026-11-19 |
 | `/home/slnnk/git/nexus-cleaner` | `ssh://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner.git` | Go service for expiring Docker tags and manifests in Nexus, deployed as a Nomad periodic batch job. | nexus | 2026-11-25 |
+| `/home/slnnk/git/youdo-call-masking` | `git@gitlab.youdo.sg:youdo/microservices/youdo-call-masking.git` | Call masking service, test endpoints and Nomad deployment | automation-services | 2026-12-04 |
 
 ## Relationships
 

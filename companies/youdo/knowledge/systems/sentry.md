@@ -40,3 +40,7 @@ On December 3 the web deployment ran Sentry 26.8.0. [SAML login failure and URL 
 - `sentry/business-frontend` (id 45): LK UL frontend; sourcemaps uploaded as artifact bundles by `@sentry/vite-plugin` in job `build-business-web` of the `youdo.business` master pipeline, CI var `SENTRY_AUTH_TOKEN` (protected, masked, org token). Working since pipeline `140035` (2026-10-02). See [log](../log/2026-10-02-sentry-business-frontend-sourcemaps-blockers.md).
 
 On December 3, 2026, five ssr-node issues accounted for 202 notifications in the test infrastructure channel over ten days. [Channel analysis](../log/2026-12-03-zabbix-alert-infra-test-noise.md). The ssr-node project now routes its Slack webhook notifications to errors-c2c (verified December 3).
+
+## VK test integration inventory
+
+On December 4, 2026, the VK test instance had 51 active projects. None had a project-level Slack webhook. The organization Slack integration YouDo (id 1) was selected by two enabled issue rules (15 and 16) on youdosocket, both targeting `#zabbix-test`. No enabled issue rule explicitly selected the separate Loop Direct Test app and no metric alert action referenced either integration. This is configuration evidence only.

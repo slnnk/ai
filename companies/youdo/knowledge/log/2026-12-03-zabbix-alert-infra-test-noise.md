@@ -63,3 +63,23 @@ Production Sentry project options showed eleven active projects with the same Sl
 ## Approved channel change
 
 On December 3 at 23:58 MSK the operator approved moving only ssr-node to errors-c2c. Updated slack:channel via Project.update_option. The application returned the new value and an independent database comparison found exactly one changed channel among eleven projects. End-to-end message delivery was not verified.
+
+On December 4 the operator deferred investigation of the rabbitmq-test01 load and nomad-agent-test-01 memory alerts during migration to Kubernetes. The separate ipsec-vm disk investigation remains a proposal.
+
+## IPsec gateway disk check, December 4
+
+Read-only SSH confirmed ipsec-vm at the alarm address. At 00:08 MSK root used 9,116 MiB with 610 MiB available (94%). Logs used 6,500 MiB. syslog.1 was 3,025,074,767 bytes and current syslog 2,180,247,953 bytes. The system journal reported 960 MiB. The active logrotate timer uses a weekly rsyslog policy with delaycompress. Of the latest 5,000 syslog lines, 3,749 came from named (1,872 DNS format errors) and 1,215 from charon. No cleanup or configuration change performed.
+
+## Approved syslog rotation on the VK gateway
+
+On December 4 the operator approved compressing syslog.1 and changing syslog alone to daily rotation with seven archives. Split its stanza from /etc/logrotate.d/rsyslog, retaining the rsyslog reopen helper and enabling immediate compression. Verified syslog.1.gz with gzip -t before removing the source. Full logrotate debug validation passed. Archive size 161,030,465 bytes. Root availability rose from 599 to 3,330 MiB (94% to 66% used). Daily timer already active. The operator owns no DNS investigation in this task.
+
+On December 4 the operator disabled the rabbitmq-test01 host load-average trigger 39982. Test Zabbix API confirmed status 1; host monitoring and CPU utilization trigger 39973 remained enabled, with 39973 OK. The underlying load investigation remains deferred during migration.
+
+## SQL host passive agent availability on December 4
+
+Zabbix reported connection resets for sql-test and sql-test1. DNS and authenticated Windows hostname checks confirmed 10.18.26.17 and 10.18.26.121 respectively. On both hosts Zabbix Agent was running. C:\zabbix\zabbix_agentd.conf allowed only 172.26.0.101 via Server. Both agent logs explicitly showed the test poller 10.18.26.28 rejected. Diagnosis only; no agent or server settings changed.
+
+The user identified weekend VM recreation via AWX as a persistence constraint. In the local automation-test-yandex role, step_7 copies ChangeZabbixConfig.vbs after recreation; it updates Hostname and restarts the agent, but leaves Server untouched. The role also targets sql-test6. Prefer a scoped step_7 change for the two confirmed affected hosts and verify fresh item collection after recreation.
+
+The operator deferred the agent configuration change to the future task they will create for restoring weekend VM recreation via AWX. Tracked in the [central backlog](../../../../TODO.md#zabbix).

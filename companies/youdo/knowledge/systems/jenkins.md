@@ -206,3 +206,5 @@ BuildAPI VK operational kubeconfig also provides read access to Selenium: `/home
 ## DevOps-903 nginx cache cleanup (2026-10-20)
 
 Local one-line xargs `-r` fix validated for empty/matching/repeated search on the approved task branch from bf91d5b9; unrelated MSSQL edits preserved. Published as d26e37e/[MR122](https://gitlab.youdo.sg/sysadmins/automation-test-yandex/-/merge_requests/122), user-merged as master d9ee37a and fetched source verified; no live cleanup or rollout. See [task record](../log/2026-10-20-jenkins-devops-903-empty-nginx-cache-cleanup.md).
+
+[Build 3557 WebDriver EOF and local diagnostic](../log/2026-12-04-jenkins-selenium-3557-webdriver-eof.md) correlates ingress, Chrome node and test-stand timing.
