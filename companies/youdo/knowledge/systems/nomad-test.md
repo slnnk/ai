@@ -607,3 +607,5 @@ User-corrected publication updated the7existing summary comments for DevOps-899/
 All14current test/test1–test7/test10–test15 API endpoints verified with direct GET `/v1/sources`: HTTP200/valid9-element JSON list and normal404 for an unknown route, allAPIrestart0/currentallocationshealthy. Worker historical restarts1 ontest2/test10/test15 retained; no cause investigated. Single-request source response times0.123–7.872s. Production HTTP still fails inside its API container, so test success is not production acceptance. [Detailed comparison](../log/2026-10-20-cerberus2-devops-902-production-verification.md).
 
 Production comparison update2026-10-20: user API restart at01:04:45 restored HTTP200/~0.17s, thread count859before/69after. Test14HTTPchecks remain successful; root cause of production blocking remains unproven. Detailed production evidence is linked above.
+
+On December 6, clearing MSSQL exception history on test12, test11 and test3 freed 14.65 GiB on agent 05. [Disk measurements and verification](../log/2026-12-06-nomad-test-agent05-exceptions-cleanup.md).

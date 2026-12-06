@@ -141,3 +141,55 @@ This verifies the executed guest configuration tasks, not application behavior, 
 ## YouTrack comment refreshed (2026-10-15)
 
 User explicitly requested updating the MSSQL task comment. Updated existing DevOps-897 comment `74-124677` through the YouTrack API; no duplicate comment created. Replaced obsolete stages6/7-not-started status with completed seven-stage runtime, three ACTIVE400GiB high-iops/MS1 VMs, successful stage7, merged endpoint MR113/cf88e422 and user-reported successful playbook acceptance. Preserved thin-job results, WindowsUpdate limitation, unpublished complete workflow/prepared-image first-stage follow-up and regular DBA_Clean delivery scope. Exact saved text verified by a fresh GET; SHA256 `df94c61f97dbe3ecf5039af969e6e47707e2690e330a954e7485e363089d941d`. Local text/helper/receipt are under `/home/slnnk/ai-data/mssql-vk-dns/devops-897-comment-*` and `update-devops-897-comment.py`.
+
+## Regular delivery verified 2026-12-06
+
+DBA_Clean is enabled. The last five scheduled runs succeeded. All 31 tasks in the December 5 run succeeded. Rsync logs confirm 98,397,454,336 bytes for CleanYouDo.bak and 261,357,568 for YouDo_Preseed.bak, both at 100% to share.service.vk-test.consul::sql/. Thick and thin Elasticsearch copy logs report completed transfer summaries for the same host. DBA commit 1fa275b configures the destination through vk_share_host. This supersedes the pending regular delivery item. Restore testing was outside this check.
+
+## MR prepared 2026-12-06
+
+Reused the approved DevOps-897-recreate-large-mssql-on-vk branch, fast-forwarded to origin/master 85d07a2 and kept the upstream SQL template. Stage 1 now defaults to the prepared image with an explicit bootstrap override. The proposed 15-file patch excludes the unrelated local mssql_inventory.ini. Diff checks, syntax, SQL template contract, eight local cloud fixture cases and bootstrap override passed. No live playbook run. The proposed commit is “recreate large mssql test vms in vk cloud”, MR title “DevOps-897 Recreate large MSSQL test VMs in VK Cloud”, target master. Ready MR body, patch and snapshot retained under ~/ai-data/gitlab-workflow/DevOps-897/automation-test-yandex for publication approval. Included CI template runs Code Review on branch push and MR events. No deployment job. Publication approval pending.
+
+## Publication 2026-12-06
+
+User approved the prepared publication. Snapshot matched. All 15 staged and committed file diffs matched the saved patch byte for byte. Commit cfc837282ef1347e98e10f2c4d6141db55d462a3 pushed on the approved branch. Ready [MR135](https://gitlab.youdo.sg/sysadmins/automation-test-yandex/-/merge_requests/135) verified against the proposed SHA, source, target, title and description. MR pipeline list empty at verification. No merge or deployment. Local inventory excluded.
+
+## AWX workflow 24 readiness, 2026-12-06
+
+Read-only AWX API inspection found schedule 6 disabled, last workflow run 261 on October 4. Project 8 tracks master, caches SCM sync for 3600 seconds. Inventory 3 uses test_inventory.sh, source 10 last updated October 4. Workflow 24 starts with destructive step_5 before step_1; move it between step_4 and step_6. Templates 16 and 17 limit hosts to base_sql, which excludes local discovery and is different from the new sql_base group. Clear both limits. No template or node credential bindings or AWX_TASK_ENV values were visible. MSSQL requires VK_AUTOMATION_USER and VK_AUTOMATION_PASSWORD; confirm project selection. The final nodes run ES snapshot refresh and Jenkins rebuild=all; check their distinct dependencies before resuming the full schedule. No AWX writes or launches. Weekly workflow work remains in the existing DevOps-894 backlog item.
+
+## AWX workflow 24 changes, 2026-12-06
+
+User reported MR135 merged and explicitly requested the step_5 move and both limit clears. AWX readback verified success path by template ID 15,16,17,18,14,19,20,11,21 (MSSQL steps 1 through 7, ES, rebuild). Templates 16 and 17 both returned an empty limit. Schedule 6 remained disabled. No launch, project sync, inventory update or credential change. The weekly workflow TODO remains open for its remaining prerequisites.
+
+## MSSQL AWX credential attached 2026-12-06
+
+User explicitly approved creation and attachment. AWX credential type 31 injects VK_AUTOMATION_USER, VK_AUTOMATION_PASSWORD and VK_PROJECT_ID. Credential 6 (VK Cloud MSSQL automation) belongs to organization 1. Verified password marked secret and encrypted on API readback, and verified binding on each template 14–20. No workflow launch or VK authentication test. Project 8 and inventory source 10 sync remain pending before the first run.
+
+## AWX project and inventory synchronized 2026-12-06
+
+User authorized synchronization. Project 8 update 319 succeeded, matching remote master 2a4d3db676b9ed01a0852fed5584ea6123c5f8c3. Next, source 10 update 320 succeeded. Inventory 3 contains 164 hosts and 28 groups. No workflow launch.
+
+## AWX workflow 322 final state, 2026-12-06
+
+User-triggered workflow 322 failed at 15:26:08 UTC in step_1 job 323 after about three hours. AWX confirmed the boot disk available at 15:25:53 and port creation at 15:26:02. The Nova create-server task failed at 15:26:07 with its result censored by no_log. Fresh cloud inventory confirmed the 400 GiB base disk available, no base VM, and all three existing stand VMs ACTIVE. No subsequent jobs started. No HTTP error code verified and no retry initiated.
+
+## Step 1 retry succeeded 2026-12-06
+
+User requested retrying the failed job. AWX relaunched job 323 alone as job 326. It reused volume 79b5ad4c-5311-4dab-bb84-20cfbda6d9bb and passed VM creation and the WinRM port wait. Original workflow 322 remains failed; no downstream job was launched by this standalone retry.
+
+## AWX step 3 completed 2026-12-06
+
+User authorized standalone step_3 and monitoring. Job 334 ran on vk-ms1-sql-base, revision 366aa0b. SQL DMV confirmed RESTORE DATABASE progress to 99.5%. AWX finished successful at 16:11:24 UTC in 599 seconds; restore, login re-enable and shutdown tasks succeeded with no ignored errors or unreachable hosts. Nova subsequently confirmed SHUTOFF. Step 4 was not launched.
+
+## AWX step 4 completed 2026-12-06
+
+User authorized step_4 and monitoring. Job 337 succeeded at 17:37:43 UTC after 5109.7 s, 62 tasks OK, no ignored errors, failures or unreachable hosts. New vk-ms1-sql-base image 3bedac0e-bc2d-4c88-8b8e-58fe6eb21384 was independently verified active at 429496729600 bytes. Windows boot property update passed. API readback confirmed no temporary base VM, named port or volume. Step 5 was outside this launch.
+
+## AWX step 5 completed 2026-12-06
+
+User authorized step_5 and monitoring. Standalone job 340 finished successfully at 17:43:05 UTC in 212 seconds. Fresh API checks for test, test1 and test6 found no named VMs, ports or boot volumes. The new base image 3bedac0e-bc2d-4c88-8b8e-58fe6eb21384 remained active. Previous VM addresses retired in the address catalog. No step_6 launched.
+
+## AWX step 6 launched 2026-12-06
+
+User requested continuing after VM deletion. Launched template 19 as standalone job 344 from project 8 revision 366aa0b. The playbook creates test, test1, test6 sequentially from image 3bedac0e-bc2d-4c88-8b8e-58fe6eb21384. First disk 88ac95a9-25e7-447a-9620-65b6c7640f90 was observed downloading in MS1 (400 GiB high-iops). AWX renewed its first token during the wait. This is launch evidence only; final acceptance includes all three ACTIVE VMs and successful WinRM waits.

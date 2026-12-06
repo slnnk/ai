@@ -83,3 +83,17 @@ Zabbix reported connection resets for sql-test and sql-test1. DNS and authentica
 The user identified weekend VM recreation via AWX as a persistence constraint. In the local automation-test-yandex role, step_7 copies ChangeZabbixConfig.vbs after recreation; it updates Hostname and restarts the agent, but leaves Server untouched. The role also targets sql-test6. Prefer a scoped step_7 change for the two confirmed affected hosts and verify fresh item collection after recreation.
 
 The operator deferred the agent configuration change to the future task they will create for restoring weekend VM recreation via AWX. Tracked in the [central backlog](../../../../TODO.md#zabbix).
+
+## SQL passive poller MR prepared 2026-12-06
+
+User approved branch DevOps-897-allow-zabbix-poller from origin/master in automation-test-yandex and explicitly extended scope to sql-test6 alongside sql-test and sql-test1. Prepared a step_7-only change against 2a4d3db. It adds 10.18.26.28 to the active Server list before the existing restart, preserving list members. Syntax and diff checks and 14 local Ansible condition/render cases passed; no live Windows change. Prepared Ready title “DevOps-897 Allow the Zabbix poller on MSSQL test hosts” and commit “allow the zabbix poller on mssql test hosts”. Saved patch, body, proposal and snapshot in ~/ai-data/gitlab-workflow/DevOps-897/automation-test-yandex/zabbix-poller. Publication pending.
+
+The user suggested configuring the common allowlist on the base VM. Revised local proposal moves the same tested block to step_2 before Windows updates and reboot. Step_4 captures the image and step_6 uses it for all three stands. The original step_7 hostname and restart remain intact. This supersedes the earlier step_7 proposal. New patch and approval snapshot are under zabbix-poller-base beside the prior proposal. Revised title: DevOps-897 Allow the Zabbix poller in the MSSQL base image. No publication or runtime action.
+
+User approved publication of the revised step_2 patch. Snapshot and full staged and committed diffs matched. Commit 64e65c58e2b30a173396718b29941609efa41b0e pushed, [MR136](https://gitlab.youdo.sg/sysadmins/automation-test-yandex/-/merge_requests/136) created Ready and verified for master. Merge, AWX sync and runtime verification remain separate.
+
+User confirmed merge. Git ancestry and the step_2 poller change were verified on master 366aa0b. AWX project 8 sync 330 succeeded and its revision matched master. No step_2 job launched in this action.
+
+User requested launching step_2 only. AWX job 331 used project revision 366aa0b and completed the allowlist change on vk-ms1-sql-base (runner_on_ok, changed=true) before starting update-windows. Passive collection on the three recreated stands is still pending.
+
+AWX 331 ultimately succeeded with one ignored Windows Update error. Five selected updates, zero installed by the task, two download failures (KB5048671 and KB5131083, 0x80073712). The mandatory reboot passed. The guest also recorded a Defender KB2267602 installation. Direct WinRM readback verified Server=172.26.0.101,10.18.26.28. Step 3 was not launched.
