@@ -8,7 +8,7 @@ tags: [terraform, yandex-tf, network, base-image, ansible-provider, nlb]
 
 ## Factual recheck (2026-12-01)
 
-Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 456). State tracks seven compute instances and five Terraform-managed Ansible inventory hosts. Active network configuration still selects the stable 22.04 image and has no managed `ansible_playbook` or `time_sleep` resources. This snapshot records Terraform's tracked resources. Actual cloud inventory and drift need a provider read with sufficient access.
+Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 456). State tracks seven compute instances and five Terraform-managed Ansible inventory hosts. Active network configuration still selects the stable 22.04 image and has no managed `ansible_playbook` or `time_sleep` resources. This snapshot records Terraform's tracked resources. Provider inventory and drift were outside this historical snapshot. The December 7 review withdrew the Yandex inventory follow-up after the move to VK Cloud.
 
 ## Staleness review (2026-11-04)
 

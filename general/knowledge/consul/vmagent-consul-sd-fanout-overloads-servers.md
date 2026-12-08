@@ -1,7 +1,7 @@
 ---
 system: consul
 status: verified
-checked: 2026-06-05
+checked: 2026-12-07
 tags: [consul, vmagent, prometheus, service-discovery, blocking-query, 429, rpc_max_conns_per_client, cpu]
 ---
 # Consul servers overloaded by Prometheus/vmagent Consul service discovery fan-out
@@ -49,13 +49,13 @@ Reduce the fan-out at the source; raising limits only moves the bottleneck.
    consul_sd_configs:
      - server: 127.0.0.1:8500
        services: [nomad, nomad-client, node-exporter]   # explicit list
-       # or: tags: [metrics]  /  filter: 'ServiceMeta.metrics == "true"'
+       # Alternatively, use tags shared by the services you intend to discover.
    ```
 
    Relabeling happens *after* the watch is opened, so `relabel_configs` alone does not
    reduce the load.
-2. Shorten the blocking query and spread scrapers:
-   `-promscrape.consul.waitTime=30s` (vmagent) instead of `300s`; point each scraper at
+2. Reduce duplicate watches across scrapers. Each selected service name still has a watcher when
+   `-promscrape.consul.waitTime` is shortened. Short waits can increase requests on a quiet catalog. Point each scraper at
    its local Consul client agent rather than a server; shard by service list across agents.
 3. Avoid duplicate targets (for example scraping both `nomad` and `nomad-client` when they
    expose the same nodes).
@@ -71,6 +71,5 @@ Reduce the fan-out at the source; raising limits only moves the bottleneck.
 
 - Diagnosis relied on `ss -tnp` on ports `8300`/`8500`, Consul `/v1/agent/metrics`, the
   scraper's logs and `docker inspect` to map container IPs; all are read-only.
-- Verified with vmagent 1.126 and Consul with `http_max_conns_per_client = 1000`. Prometheus
-  behaves the same with `consul_sd_configs`; the flag names differ.
+- Verified with vmagent 1.126 and Consul with `http_max_conns_per_client = 1000`. The December 7 source check covers vmagent v1.126.0. Its catalog query filters names and tags before starting per-service health watches. [Watcher](https://github.com/VictoriaMetrics/VictoriaMetrics/blob/v1.126.0/lib/promscrape/discovery/consul/watch.go), [blocking query timeout](https://github.com/VictoriaMetrics/VictoriaMetrics/blob/v1.126.0/lib/promscrape/discovery/consul/api.go).
 - A cluster with a small catalog (tens of services) does not need these restrictions.

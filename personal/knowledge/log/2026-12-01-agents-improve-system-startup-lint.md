@@ -46,7 +46,7 @@ A later ordinary sync reproduced the same error. A subsequent successful syscall
 
 The helper now prunes excluded directories before descending and collects KB instruction entry points in one walk. If discovery raises `FileNotFoundError`, it starts over once. A persistent failure remains visible and preserves the previous successful snapshot. The production sync caller and its report-only behavior are unchanged.
 
-The new tests cover pruning, disappearance during a walk and repeated failure without checkpoint replacement. All 163 script tests passed. A post-change syscall trace of normal sync showed zero Git metadata directories opened by the lint process. It checked the same 10 files with zero errors and the existing AS-021 warning in Humanizer. The original follow-up remains conditional on a recurrence. There is no running monitor.
+The new tests cover pruning, disappearance during a walk and repeated failure without checkpoint replacement. All 163 script tests passed. A post-change syscall trace of normal sync showed zero Git metadata directories opened by the lint process. It checked the same 10 files with zero errors and the existing AS-021 warning in Humanizer. On December 7 the user closed the conditional follow-up after the discovery fix and regression checks.
 
 ## Portable lesson
 

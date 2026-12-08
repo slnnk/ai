@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-11-20
+checked: 2026-12-07
 tags: [agents, learning, gitlab, youtrack]
 ---
 # Continuous agent learning review, November 11–20
@@ -88,6 +88,20 @@ Cases collected at setup: 0 of 5. Existing approval rules apply.
 - `DevOps-884-doc-generator-dev-single` — [first doc generator MR proposal](2026-11-19-dev-deployment-devops-884-all-services-plan.md#service-mr-publication-proposal).
 - `DevOps-884-doc-generator-b2b-cutover` — [first Jenkins and Business MR proposals](2026-11-19-dev-deployment-devops-884-all-services-plan.md#b2b-cutover-mr-publication-proposals).
 - `DevOps-904-nexus-monitoring` — [first notification comment draft and publication](2026-11-25-nexus-nov16-25-devops-904-requests.md#first-notification-comment-draft). The user removed the delivery caveat and approved the remaining Markdown; exact GET read-back matched the published comment.
+
+### Five-task results, December 7
+
+All five first versions and their dispositions can be traced through the case links above. The saved cleaner patch matched its recorded SHA-256. For ai-qa, the generator, Jenkins and Business, the saved patch and MR body each matched the hashes in the corresponding proposal snapshot.
+
+| First delivery | User feedback and publication evidence |
+| --- | --- |
+| Nexus cleaner digest patch | The user approved applying the original patch. The committed files matched the reviewed files. The later CI dependency timeout cleared on retry with the same commit. The task metric records a first pass and leaves the correction count unknown. |
+| ai-qa Nexus MR | The user approved the proposal as shown. The committed diff matched the prepared patch and the published MR matched the proposal. The task metric records zero corrections. |
+| Doc generator dev-single MR | The user approved the service MR as shown. The published patch and MR metadata matched the proposal. The task metric records zero corrections. |
+| B2B generator cutover | The user approved the Jenkins and Business proposals together. Both committed patches and MR descriptions matched. This counts once. The metric records zero corrections. The later request to split the YouTrack summary concerned a separate artifact. |
+| DevOps-904 notification comment | The user removed one sentence about untested alert delivery. The thresholds and routing stayed in the approved text. The publication read-back matched that revision. The source preserves the full draft and edit. The metrics block for the earlier request-volume analysis belongs to a different task. |
+
+Four first versions were accepted as shown. One comment needed a change in what to communicate. This edit concerned the wording of that comment. The actual delivery of a threshold notification remained unverified. Four cases have contemporaneous first-result metrics, and three have numeric correction counts. The comment outcome is reconstructed directly from its before-and-after text. Three of the five cases belong to DevOps-884. The sample establishes traceability for these deliveries and shows no recurring substantive correction or reliable trend in quality.
 
 ## Portable lesson
 

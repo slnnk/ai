@@ -1,7 +1,7 @@
 ---
 system: nomad-test
 status: verified
-checked: 2026-10-22
+checked: 2026-12-07
 tags: [nomad, consul, terraform, vk-cloud, recovery]
 ---
 # Nomad test platform and VK recovery
@@ -609,3 +609,15 @@ All14current test/test1–test7/test10–test15 API endpoints verified with dire
 Production comparison update2026-10-20: user API restart at01:04:45 restored HTTP200/~0.17s, thread count859before/69after. Test14HTTPchecks remain successful; root cause of production blocking remains unproven. Detailed production evidence is linked above.
 
 On December 6, clearing MSSQL exception history on test12, test11 and test3 freed 14.65 GiB on agent 05. [Disk measurements and verification](../log/2026-12-06-nomad-test-agent05-exceptions-cleanup.md).
+
+## Agent 06 root filesystem, 2026-12-07
+
+[Zabbix event 9524](http://zabbix-test.youdo.corp/tr_events.php?triggerid=39889&eventid=9524) reported 80.03% used. Read-only host measurements found 58.5 GiB in containerd, including 45.9 GiB of overlay snapshots and 12.5 GiB in the content store. The largest file was the 4.76 GiB YouDoLogsExceptions.mdf in the active writable layer of mssql-test7 (snapshot 7300, verified via process mountinfo). Nomad allocations occupied 8.8 GiB including 3.4 GiB of subcategory-predictor models.
+
+Follow-up inspection found both sqlservr processes in the same mssql-test7 container. SQL Server reported 4,873.25 MiB allocated to YouDoLogsExceptions (4,790.34 MiB reserved for dbo.Exceptions) and 15.44 MiB to YouDoLogs, including transaction logs.
+
+The user then approved the same one-time exception history cleanup for test7. Verified the running job label, database and MDF path. Truncated dbo.Exceptions (284,066 rows before, zero immediately after) and shrank file 1 from 4,872 to 256 MiB. SQL metadata and stat agreed. Root available space rose from 19,073,146,880 to 23,862,710,272 bytes (df usage 81% to 76%).
+
+## Agent 01 root filesystem, 2026-12-07
+
+Read-only checks on vk-ms1-nomad-agent-test-01 found 16.66 GiB available on root (82% used in df) and 60.44 GiB in containerd. Three running MSSQL containers matched all sqlservr process groups. YouDoLogsExceptions MDF sizes on test5, test14 and test15 were 776, 768 and 264 MiB respectively. The three data files together exceed three 256 MiB files by 1,040 MiB. No cleanup was requested for this check.

@@ -97,3 +97,36 @@ User confirmed merge. Git ancestry and the step_2 poller change were verified on
 User requested launching step_2 only. AWX job 331 used project revision 366aa0b and completed the allowlist change on vk-ms1-sql-base (runner_on_ok, changed=true) before starting update-windows. Passive collection on the three recreated stands is still pending.
 
 AWX 331 ultimately succeeded with one ignored Windows Update error. Five selected updates, zero installed by the task, two download failures (KB5048671 and KB5131083, 0x80073712). The mandatory reboot passed. The guest also recorded a Defender KB2267602 installation. Direct WinRM readback verified Server=172.26.0.101,10.18.26.28. Step 3 was not launched.
+
+## SQL passive monitoring after recreation 2026-12-07
+
+Step 7 job 347 completed. Direct reads on all three new VMs confirmed running Zabbix agents, correct individual FQDNs and Server=172.26.0.101,10.18.26.28. Zabbix API reported hosts 10438/10439 monitored with unavailable IP-based interfaces at 10.18.26.17 and .121, and 10441 disabled at .9. Current VM IPs are .124, .125 and .123 respectively. No Zabbix settings were modified. Server-side passive collection remains pending.
+
+## SQL passive monitoring restored 2026-12-07
+
+User approved updating both monitored hosts and including sql-test6. Updated the existing primary agent interfaces 26, 27 and 29 to 10.18.26.124, .125 and .123 respectively and enabled host 10441. Readback confirmed all three monitored with these IPs. All three interfaces became available, and history.get returned fresh passive values collected after the updates: system.uptime on sql-test, agent.hostname on sql-test1 and agent.ping=1 on sql-test6. All three existing hosts already had Windows by Zabbix agent and MS SQL 2012 templates.
+
+## DNS suitability after recreation 2026-12-07
+
+Ansible assigns stable Neutron port dns_name values. Direct queries from the IPsec gateway to the private VK DNS 10.18.20.65 found current SQL addresses .124, .125, .123 with TTL 86400. Recursive BIND 10.18.20.3 still returned retired addresses .17, .121, .9 with remaining TTLs 48231, 48889, 63889 seconds; local resolution agreed. The actual poller resolver was not checked because its SSH host key was not pinned for the attempted hostname. DNS-based interfaces are viable once stale-cache duration is addressed and resolution from the poller confirmed. No settings changed.
+
+## SQL DNS cache flush 2026-12-07
+
+User approved flushing the three SQL names on 10.18.20.3. Verified each expected IP at upstream 10.18.20.65, issued rndc flushname on the forwarding server, and checked its responses for all three names. BIND now returns .124, .125 and .123. Local getent still returned the three old addresses; poller resolver readback unavailable via a verified SSH host key. Zabbix interface settings were not changed.
+
+Root SSH to 10.18.26.28 succeeded with strict host-key checking after the user updated access. From the poller, getent resolved vk-ms1-sql-test, test1 and test6 in mcs.local to 10.18.26.124, .125 and .123 respectively. No Zabbix interface changes as part of this verification.
+
+User approved switching the three agent interfaces to DNS. Rechecked resolution on poller 10.18.26.28, updated interfaces 26, 27 and 29 with their vk-ms1-sql-test, test1 and test6 FQDNs in mcs.local and useip=0, and verified saved settings. At 02:21 MSK on December 7 all three interfaces were available and new passive history values had arrived after the change (CPU on test, uptime on test1 and test6). The upstream one-day DNS TTL remains relevant for subsequent recreations.
+
+## SQL guest clock warning 2026-12-07
+
+All three hosts reported system.localtime about 10,799–10,800 seconds ahead; passive trigger threshold 60 seconds. At 23:21:59 UTC December 6 on both controller and NTP-synchronized poller, guest UTC was 02:21:59–02:22:00 December 7. All three guests use Russian Standard Time; W32Time stopped/manual, configured peer time.windows.com,0x9, w32tm reported service not started (0x80070426). Origin of the initial three-hour offset was not established. Read-only diagnosis.
+
+## Windows Time pilot on sql-test, 2026-12-07
+
+User authorized starting W32Time on one server and checking the result. On sql-test only (10.18.26.124), Start-Service succeeded; startup type remains Manual and configured NTP peer remains time.windows.com,0x9. The initial NTP comparison showed roughly 10,800 seconds ahead. Within 85 seconds Windows UTC matched the reference to within one second, and fresh Zabbix system.localtime moved from +10800 to 0 seconds. No manual resync or configuration change was issued.
+User deferred expansion pending tester feedback on sql-test. If the pilot causes no problems, revisit sql-test1, sql-test6 and Ansible base VM configuration. No deadline or automatic rollout was requested.
+
+## Windows Time on sql-test6 and sql-test1, 2026-12-07
+
+User requested the same service start on both guests. After the WinRM start command, a direct passive agent read from the poller confirmed W32Time running on both. Initial clock offsets were +10800 s on sql-test6 (10.18.26.123) and +10799 s on sql-test1 (10.18.26.125). The next sample showed 0 s on both. The base VM role remains deferred.

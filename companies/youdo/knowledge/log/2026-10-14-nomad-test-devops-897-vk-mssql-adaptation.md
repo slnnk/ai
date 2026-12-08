@@ -193,3 +193,11 @@ User authorized step_5 and monitoring. Standalone job 340 finished successfully 
 ## AWX step 6 launched 2026-12-06
 
 User requested continuing after VM deletion. Launched template 19 as standalone job 344 from project 8 revision 366aa0b. The playbook creates test, test1, test6 sequentially from image 3bedac0e-bc2d-4c88-8b8e-58fe6eb21384. First disk 88ac95a9-25e7-447a-9620-65b6c7640f90 was observed downloading in MS1 (400 GiB high-iops). AWX renewed its first token during the wait. This is launch evidence only; final acceptance includes all three ACTIVE VMs and successful WinRM waits.
+
+## AWX step 6 complete 2026-12-07
+
+Job 344 succeeded after sequential creation of all three stands. All three WinRM waits succeeded. Cloud API confirmed ACTIVE in MS1 and all boot disks in-use, 400 GiB high-iops. New private IPs: test 10.18.26.124, test1 10.18.26.125, test6 10.18.26.123. Step 7 and application, SQL and monitoring acceptance remain separate.
+
+## AWX step 7 complete 2026-12-07
+
+User authorized step 7 and monitoring. Standalone AWX job 347 succeeded at 23:10:49 UTC on December 6 (02:10:49 Moscow December 7), elapsed 94 seconds, no ignored errors, failures or unreachable hosts. Post-reboot WinRM and SQL checks confirmed the three expected Windows and SQL names, YouDo ONLINE, all Zabbix Agent services running, individual FQDNs and the expected Server allowlist including 10.18.26.28. Zabbix server-side host interfaces still use retired IPs and sql-test6 is disabled; see the linked monitoring task. No subsequent workflow nodes launched.

@@ -1,12 +1,12 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-10-11
+checked: 2026-12-07
 tags: [youtrack, api, knowledge-base, articles, access]
 ---
 # YouTrack YouDo: access to the API and the knowledge base
 
-Last checked: 2026-10-11 (Europe/Moscow).
+On December 7 an authenticated GET of article `DevOps-A-50` returned HTTP 200 with the title `Dev deployment`. Write access was last tested on the historical dates below.
 
 ## Access
 

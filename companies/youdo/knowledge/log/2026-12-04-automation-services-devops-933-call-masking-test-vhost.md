@@ -1,7 +1,7 @@
 ---
 system: automation-services
 status: verified
-checked: 2026-12-04
+checked: 2026-12-07
 tags: []
 ---
 # automation-services: devops 933 call masking test vhost
@@ -19,3 +19,7 @@ Local Ansible rendered 21 new vhosts for balancer_test01 and zero for balancer_t
 ## Approval checkpoint
 
 Ready proposal: commit `add call masking test vhosts`, MR `DevOps-933 add call masking test vhosts`, target master. Earlier host_vars snapshots are superseded and cannot be used for publication. The current review covers group_vars/balancers_test and the role template. User explicitly requested publication of the final diff. Published and verified [MR !1405](https://gitlab.youdo.sg/sysadmins/automation-services/-/merge_requests/1405), ready for review, source DevOps-933-call-masking-test-vhost to master, exact SHA 6b70604495b000cd4206bc794ba7065e8a2cbd11, title and description verified. Pipeline 144794 was running at verification. The unrelated local certificate playbook edit was preserved. Branch and MR AI review applies. Initial branch push excludes nginx Molecule. No deployment job.
+
+## December 7 runtime copy
+
+The user requested all 21 call-masking vhosts from balancer_test01 and confirmed installation and reload on the VK Cloud balancer_test02. Copied the live files into /etc/nginx/conf.d. SHA-256 matched the source for every file. nginx -t passed with the existing server_names_hash warnings. Reload succeeded and nginx was active. A TLS-verified GET to /_/healthcheck for call-masking.test2.youdo.sg pinned to balancer_test02 returned HTTP 200 and "ok". This runtime copy is outside the balancer_test02 Ansible host inventory.

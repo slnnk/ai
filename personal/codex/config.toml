@@ -1,6 +1,6 @@
 sandbox_mode = "workspace-write"
 
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 model_auto_compact_token_limit = 800000
 model_context_window = 872000
 model_reasoning_effort = "medium"

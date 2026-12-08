@@ -331,14 +331,15 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### Sentry
 
-- [ ] Proposed: configure the external Sentry URL and verify SAML login (2026-12-03) — [src](current/knowledge/log/2026-12-03-sentry-saml-login-url-prefix.md)
+- [x] DevOps-936: configure the external Sentry URL and verify SAML login and Loop alert delivery to errors-ydb (2026-12-07) — [src](current/knowledge/log/2026-12-03-sentry-saml-login-url-prefix.md) — Applied in prod. The user confirmed SAML login, and Loop and n8n confirmed a fresh delivery at 19:05:57 MSK.
 
 ### Zabbix
 
 - [x] DevOps-909 Zabbix: runtime/UI/API/Selenium inventory recovered; approve persistent Docker dependency on /data mount and verify ordering; reboot test not authorized, backup skipped by user (2026-11-05) — [src](companies/youdo/knowledge/log/2026-11-05-zabbix-docker-before-data-mount.md) — Completed: host-local Docker RequiresMountsFor=/data applied, daemon-reload and loaded Requires/After verified; container starts unchanged; user explicitly declined reboot testing (2026-11-05).
 - [x] Proposed: check ipsec-vm disk usage (2026-12-03) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md) — Verified 2026-12-04: syslog and delayed archive dominate.
 - [ ] Deferred: review rabbitmq-test01 load and nomad-agent-test-01 memory alerts during the move to Kubernetes (2026-12-04) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md)
-- [ ] DevOps-897: MR136 merged and AWX project synced to 366aa0b; verify Zabbix passive checks on sql-test, sql-test1 and sql-test6 after recreation (2026-12-06) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sql-host-passive-agent-availability-on-december-4)
+- [x] DevOps-897: reconcile stale Zabbix agent interfaces for the recreated SQL stands, confirm monitoring scope for disabled sql-test6, and verify fresh passive data (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sql-passive-monitoring-after-recreation-2026-12-07) — Addresses updated, sql-test6 enabled, fresh passive values verified on all three 2026-12-07.
+- [ ] Deferred: revisit W32Time in the MSSQL base VM Ansible role after the stand rollout (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#windows-time-on-sql-test6-and-sql-test1-2026-12-07)
 
 ### web-autotests / Selenium
 
@@ -692,9 +693,9 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 
 ## Knowledge base
 
-- [ ] При повторе ошибки доступа `agent-lint` определить причину по этапу и коду ошибки (2026-12-01) — [src](personal/knowledge/log/2026-12-01-agents-improve-system-startup-lint.md#implementation-and-verification)
-- [ ] Monthly staleness review 2026-12: 40 notes due; list with `general/scripts/build_index.py --stale 30`; per note confirm, fix or set `status: outdated`, bump `checked`; offer to the user, do not run unasked (2026-12-01)
-- [ ] Review first deliveries from the next five qualifying company tasks and summarize substantive corrections and evidence coverage (2026-11-25) — [src](current/knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-follow-up-november-25)
+- [x] При повторе ошибки доступа `agent-lint` определить причину по этапу и коду ошибки (2026-12-01) — [src](personal/knowledge/log/2026-12-01-agents-improve-system-startup-lint.md#implementation-and-verification) — Closed by the user on 2026-12-07 after the discovery fix was verified.
+- [x] Monthly staleness review 2026-12: reconciled all 40 original candidates and two newly due notes. Closed 2026-12-07. [Evidence and dispositions](current/knowledge/log/2026-12-07-knowledge-base-december-staleness-review.md#findings-by-note).
+- [x] Review first deliveries from the next five qualifying company tasks and summarize substantive corrections and evidence coverage (2026-11-25) — [src](current/knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-follow-up-november-25) — Closed 2026-12-07. [Five-task results](current/knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-results-december-7).
 - [ ] Verify the source reopen check on the next applicable natural follow-up in a fresh session (2026-11-25) — [src](personal/knowledge/log/2026-11-13-agents-agent-learning-record-scoped-startup-resumption-9c040213e95f80a242c6.md#decision-example)
 
 - [x] Review and trust the KB PostToolUse feedback hook in Codex, then verify a supported edit (2026-11-25) — [src](personal/knowledge/log/2026-11-25-knowledge-base-jcode-navigation-feedback.md#codex-activation) — Closed 2026-11-25 after native apply_patch and hook feedback verification.
@@ -744,7 +745,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 - [x] Deferred proposal: run the selected E03 partial tool failure experiment with mocked empty results, unavailable sources and truncated output. Compare whether the agent reports what it checked and what remains unverified. Execution awaits a separate decision (2026-11-19) — [src](personal/knowledge/log/2026-11-06-knowledge-base-merged-agent-experiments.md#e03-selection-november-19) — Completed 2026-11-19. Both arms passed all three case pairs; no demonstrated correctness gain. [Result](personal/knowledge/log/2026-11-19-agents-e03-partial-tool-failures.md).
 
 - [x] due 2026-12-01: Deferred factual rechecks after November staleness review: notes retaining old evidence dates and untested hypotheses remain listed by `build_index.py --stale 30`; confirm against current authoritative sources before renewing dates, exclude handed-over sorm and do not reopen user-cancelled work (2026-11-04) — [src](current/knowledge/log/2026-11-04-knowledge-base-monthly-review.md) — Review completed 2026-12-01: reconciled 23 records and updated 22 notes. Evidence gaps remain in the narrower follow-up below. [Results](current/knowledge/log/2026-12-01-knowledge-base-november-factual-rechecks.md).
-- [ ] November factual rechecks follow-up: verify current Yandex Cloud image inventory and compare actual resources with the prod, public-test and network Terraform states through an authorized provider read. Confirm the active AWX job execution image and its resolved collection versions through a read-only job or image inspection. [Evidence and limits](current/knowledge/log/2026-12-01-knowledge-base-november-factual-rechecks.md#evidence-and-dispositions).
+- [x] Verify the execution image and Ansible collection versions for a completed automation-services job on production AWX (2026-12-01) — [src](current/knowledge/systems/automation-services/awx-collection-dependencies.md#production-awx-project) — Closed 2026-12-07 with production job 32166 and its image build.
 - [x] Adopt mandatory final note-to-TODO reconciliation for substantial work: only task-affected records, source-linked remaining actions, consistent completed/cancelled/deferred status, preserved history and proposals without execution permission (2026-10-19) — [src](personal/knowledge/log/2026-10-19-knowledge-base-agent-learning-record-final-note-todo-reconciliation-da23f6ff0112c778d7f8.md)
 - [x] Shorten sync work summaries and exclude generated Python cache: exact deduplication, grouping, bounded note references and one final result per task; six bytecode files removed from tracking with local copies retained (2026-10-19) — [src](personal/knowledge/log/2026-10-19-knowledge-base-sync-preview-and-summary.md)
 - [x] Fix `ai-sync.sh --dry-run`: private temporary index/object store and in-memory regenerated indexes; 10 sync tests and live zero-change snapshot passed; unsupported shared Git storage fails safely (2026-10-19) — [src](personal/knowledge/log/2026-10-19-knowledge-base-sync-preview-and-summary.md)

@@ -1,10 +1,12 @@
 ---
 system: docker
 status: verified
-checked: 2026-06-03
+checked: 2026-12-07
 tags: [docker, dind, daemon.json, insecure-registry, gitlab-runner, healthcheck]
 ---
 # docker:dind service never comes up when daemon.json and dockerd flags set the same option
+
+On December 7, local `dockerd --validate` accepted a temporary JSON file with `debug: true` and rejected the same file with duplicate `--debug`. Daemon startup and runner timing below refer to the original incident. [Docker daemon configuration](https://docs.docker.com/engine/daemon/).
 
 ## Symptom
 

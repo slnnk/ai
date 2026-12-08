@@ -1,10 +1,26 @@
 ---
 system: automation-services
 status: verified
-checked: 2026-09-01
+checked: 2026-12-07
 tags: [awx, ansible-collections, execution-environment, galaxy]
 ---
 # automation-services: AWX collection dependencies
+
+## Production AWX project
+
+On December 7 the user confirmed that automation-services runs on the production AWX. The Selectel ingress in mks-infra/awx serves `awx.youdo.corp`. Authenticated production API reads confirmed project 8 and successful [job 32166, Nginx unblock ip](http://awx.youdo.corp/#/jobs/playbook/32166/output), finished December 7 at 15:03 MSK. The job selected execution environment 4 in group default. Kubernetes events recorded scheduling pod `automation-job-32166-bjtnk`, pulling `registry.youdo.sg/youdo/base-images/awx-ee:24.6.1`, starting its worker and stopping it.
+
+The registry tag resolved on December 7 to `sha256:43f8a8c1833380fcca584fe5532275c7170395f441652f584690debe73c862be`, matching [build 3218417](https://gitlab.youdo.sg/youdo/base-images/-/jobs/3218417). That build installed community.general 10.7.9, community.docker 4.8.9, community.windows 2.4.0 and community.hashi_vault 6.2.1. The finished pod had been removed. The events confirm the pulled tag, while the collection versions come from the matching image build.
+
+## VK dev AWX job inspection (2026-12-07)
+
+The authenticated API at `awx.dev.youdo.corp` showed two projects to the inspection account, Demo Project and automation-test-yandex. Successful [job 351](http://awx.dev.youdo.corp/#/jobs/playbook/351/output) belongs to automation-test-yandex. It records instance group default (ID 2, `is_container_group=true`) and execution environment 4, configured as `registry.youdo.sg/youdo/base-images/awx-ee:24.6.1`. Its controller node is an awx-task pod. The separate control-plane environment uses the quay.io image. The earlier mks-infra Deployment inspection concerned a different ingress.
+
+The current registry tag resolves to `sha256:43f8a8c1833380fcca584fe5532275c7170395f441652f584690debe73c862be`, matching the [release build](https://gitlab.youdo.sg/youdo/base-images/-/jobs/3218417). That build lists community.general 10.7.9, community.docker 4.8.9, community.windows 2.4.0 and community.hashi_vault 6.2.1. The job references the tag. A pod image ID for that completed job was not recovered. These results cover the dev instance and its visible project, while automation-services remains outside the observed sample.
+
+## Selectel deployment inspection (2026-12-07)
+
+A read-only check of the AWX Deployments in `admin@mks-infra/awx` found `awx-ee` in the pod template of `awx-task`, with image `quay.io/ansible/awx-ee:24.6.1`. The custom registry image mentioned below is a separate build. Deployment configuration alone does not identify where a particular automation-services playbook ran, which collections it loaded, or whether that job created another pod.
 
 ## Factual recheck (2026-12-01)
 

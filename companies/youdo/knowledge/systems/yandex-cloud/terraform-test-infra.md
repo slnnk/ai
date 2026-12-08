@@ -1,14 +1,16 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-10-11
+checked: 2026-12-07
 tags: [terraform, yandex-tf, test-infra, nomad-test, base-image, instance-group]
 ---
 # Yandex Terraform: test-infra
 
+December 7 source check: the local `test-infra/main.tf` Consul backend path is `terraform/yandex-test-infra`. Resource counts below describe the dated recovery. A provider inventory was outside this check.
+
 ## Summary
 
-- Jenkins recovery verified October 11: controller/agent at `10.16.28.8`/`.26`, persistent ext4 data disks, restored Jenkins `2.555.1`, AutoTest online and public HTTPS/API working. Five configuration changes published in [MR !1368](https://gitlab.youdo.sg/sysadmins/automation-services/-/merge_requests/1368); no merge/deployment. Functional acceptance, backup adaptation and monitoring remain open. See "Jenkins recovery readiness" and the [audit](../../log/2026-10-10-jenkins-devops-890-recovery-audit.md).
+- Jenkins recovery verified October 11: controller/agent at `10.16.28.8`/`.26`, persistent ext4 data disks, restored Jenkins `2.555.1`, AutoTest online and public HTTPS/API working. Five configuration changes published in [MR !1368](https://gitlab.youdo.sg/sysadmins/automation-services/-/merge_requests/1368); no merge/deployment. This was the October 11 Yandex snapshot. The user accepted VK workflows and backups on November 16. Monitoring remained deferred. See the [Jenkins recovery record](../jenkins.md). See "Jenkins recovery readiness" and the [audit](../../log/2026-10-10-jenkins-devops-890-recovery-audit.md).
 
 - System: Terraform root `/home/slnnk/git/yandex-tf/test-infra` (repo `sysadmins/yandex/yandex-tf`), folder `test-folder`, private test subnet mostly in `ru-central1-b`. It holds two Nomad/Consul instance groups (7 agents, 3 masters) and standalone VMs such as `zabbix-test`.
 - State in Consul path `terraform/yandex-test-infra`; local use needs `test-infra/key.json` and `CONSUL_HTTP_TOKEN` (locations only).

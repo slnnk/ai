@@ -1,10 +1,12 @@
 ---
 system: automation-services
 status: verified
-checked: 2026-10-11
+checked: 2026-12-07
 tags: [nginx, balancer-test, yandex-test, dev-routing, consul-dns, nomad-test, mcp]
 ---
 # Yandex test nginx balancers
+
+The local Yandex inventory still defines the `build.youdo.sg` vhost. The October 11 upstream below describes the Yandex recovery. Jenkins was subsequently restored on VK. Use the [Jenkins map](../jenkins.md) for the later controller history. The effective edge upstream was not queried.
 
 ## Summary
 

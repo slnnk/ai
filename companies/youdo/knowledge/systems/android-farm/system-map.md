@@ -1,12 +1,14 @@
 ---
 system: android-farm
 status: verified
-checked: 2026-10-12
+checked: 2026-11-12
 tags: [android, appium, selenium-grid, adb, emulator, zabbix, loki, alloy, ansible, system-map]
 ---
 # YouDo Android: system map
 
 ## Summary
+
+The November 12 backlog review records QA ownership, the stopped-emulator constraint and the cancelled preparation proposal. Physical device counts and addresses retain their observation dates.
 
 - DNS updated with user approval on 2026-10-12: `M-K0056`/`.30` (`enp1s0`), `M-K0057`/`.31` and `M-K0058`/`.32` (`eno1`) now use `172.28.0.200`. Saved in Netplan with DHCP DNS disabled and applied through resolvectl without network restart. Default GitLab/Loki resolution and GitLab HTTPS HTTP 200 verified on all three; `.local` routing domains retained. See [change and evidence](../../log/2026-10-12-android-farm-dns-172-28-0-200.md).
 - What: map of YouDo Android delivery (build, store publish) and the Kazan office Android/Appium autotest farm (`192.168.30.0/24`); CI/CD detail in `~/ai/current/knowledge/systems/android-farm/ci-cd.md`.

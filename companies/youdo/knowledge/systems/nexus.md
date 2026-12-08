@@ -1,7 +1,7 @@
 ---
 system: nexus
 status: verified
-checked: 2026-10-20
+checked: 2026-11-26
 tags: [nexus, recovery, ansible]
 ---
 # Nexus server and recovery state
@@ -39,6 +39,8 @@ The 18:22 cleaner child still restarted on duplicate manifest DELETEs after reco
 DevOps-929 rollout on 2026-11-26: nexus-cleaner release `0.0.11` deduplicates DELETEs by digest per image and protects digests referenced by retained tags. GitLab deployment succeeded and the user confirmed a successful Nomad Force Launch. [Rollout](../log/2026-11-25-nexus-data-disk-capacity.md#devops-929-production-rollout).
 
 ## Active storage outage (2026-11-05)
+
+Historical incident, closed on November 5 after compaction and successful writable checks. The separate November 25 disk event and subsequent cleaner rollout are recorded above.
 
 [Android publish job3273026](../log/2026-11-05-nexus-android-publish-job3273026-disk-full.md) got two upstream HTTP500s at18:55:07 Moscow but appeared successful because curl lacks HTTP-error checks. At19:05 the Nexus `/data` disk is100%used/0available and Docker output confirms ENOSPC plus non-writable blob stores. File request logging stopped18:52:58; later request totals may be incomplete. No cleanup/resize/retry performed. This supersedes earlier availability statements for current write health; restoration remains an open proposal.
 

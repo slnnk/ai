@@ -8,7 +8,7 @@ tags: [terraform, yandex-tf, public-test, base-image]
 
 ## Factual recheck (2026-12-01)
 
-Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 14). State tracks two compute instances and one Ansible host. The Linux machine still looks up the stable 22.04 image in source. This snapshot records Terraform's tracked resources. Actual cloud inventory and drift need a provider read with sufficient access.
+Fetched `yandex-tf/master` at `05f6a07` and read the associated Consul state (serial 14). State tracks two compute instances and one Ansible host. The Linux machine still looks up the stable 22.04 image in source. This snapshot records Terraform's tracked resources. Provider inventory and drift were outside this historical snapshot. The December 7 review withdrew the Yandex inventory follow-up after the move to VK Cloud.
 
 ## Staleness review (2026-11-04)
 

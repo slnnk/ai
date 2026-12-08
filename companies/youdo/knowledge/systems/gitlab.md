@@ -1,10 +1,12 @@
 ---
 system: gitlab
 status: verified
-checked: 2026-10-20
+checked: 2026-12-07
 tags: [gitlab, recovery, registry]
 ---
 # GitLab server and recovery state
+
+On December 7 the public sign-in page returned HTTP 200 and the public `/-/health` probe returned 404. The recovery log distinguishes public monitoring access from the local health check. Version and internal component checks below are dated October evidence. [Recovery verification](../log/2026-10-11-gitlab-restored-server-verification.md).
 
 ## Summary
 

@@ -18,8 +18,8 @@ and diagnostics.
   and the ephemeral dev deploy to Kubernetes (job `test`, DevOps-832).
 - Runtime: Nomad + Consul for test stands and prod; VK Kubernetes for ephemeral dev environments verified on 2026-11-26, with the Helm charts repo. Direction: dev environments replace
   the Nomad test stands, then services migrate from Nomad to Kubernetes.
-- Cloud and hosting: Yandex Cloud (Terraform), Selectel (Terraform, DBaaS), on-prem hosts
-  in the corporate network.
+- Cloud and hosting: VK Cloud for the migrated infrastructure, Selectel (Terraform, DBaaS), on-prem hosts
+  in the corporate network. The Yandex Terraform states from before the migration are historical references.
 - Config management: Ansible, AWX (`awx-ee` execution image), Vault for secrets.
 - Registries and storage: Nexus (`msk3-nexus.youdo.corp`), container registry
   `registry.youdo.sg`, Yandex Object Storage for reports and artifacts.
@@ -48,13 +48,7 @@ For each YouTrack comment, read the issue and relevant existing comments, retrie
 
 ### Five-task first-delivery check
 
-For the next five distinct company tasks where the agent shows a diff, a merge
-request proposal, or a YouTrack comment draft, keep a stable pointer to the first
-version shown in the existing task log before feedback. Count each task once using
-its first qualifying artifact. Use the existing daily task metrics to record
-whether substantive corrections were needed. Required approval, useful clarification,
-and changed requirements are separate from corrections. Keep unsupported outcomes
-unknown. Add each task log to the [five-task review](knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-follow-up-november-25).
+Completed on 2026-12-07. The [five-task review](knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-results-december-7) records the first versions, user edits and evidence limits. Collection for this sample is closed.
 
 ## Conventions
 

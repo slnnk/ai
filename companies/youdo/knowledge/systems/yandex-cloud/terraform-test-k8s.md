@@ -1,10 +1,12 @@
 ---
 system: yandex-cloud
 status: verified
-checked: 2026-10-10
+checked: 2026-12-07
 tags: [terraform, yandex-tf, test-k8s, managed-kubernetes, infra-tf, kubeconfig, autoscaling]
 ---
 # Yandex Cloud test-k8s
+
+December 7 source check: local `yandex-tf/test-k8s/main.tf` configures Consul path `terraform/yandex-dev-k8s-a`. Cluster, state serial and release observations below retain their October dates. Current VK deployment placement is recorded in the [dev deployment map](../dev-deployment/overview.md).
 
 ## Summary
 

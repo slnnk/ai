@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-01
+checked: 2026-12-07
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -322,6 +322,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-01-knowledge-base-skills-sh-hot-top25.md#status-and-risks: read-only upstream research and local assessment bookkeeping; no implementation or pilot",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-07T15:23:03.914104+00:00",
+      "cause": "",
+      "event_id": "2026-12-07-sentry-errors-ydb-diagnosis",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Read-only Sentry, n8n and Loop incident diagnosis requested by the user. No external configuration changes or rollout. Evidence in current/knowledge/log/2026-12-03-sentry-saml-login-url-prefix.md.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -346,7 +357,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-01T20:34:52.374733+00:00",
+  "updated": "2026-12-07T15:23:03.914104+00:00",
   "version": 1
 }
 ```

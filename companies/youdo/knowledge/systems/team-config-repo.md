@@ -1,11 +1,13 @@
 ---
 system: team-config-repo
 status: verified
-checked: 2026-11-04
+checked: 2026-12-07
 indexed_commit: 3d96ec6
 tags: [claude-code-config-infra, sysadmins, index, runbooks, infra-docs]
 ---
 # Team repo claude-code-config-infra: index
+
+December 7 local index check: `team_repo_changes.sh --no-fetch` reported `index is current: 3d96ec6`. This checks the locally available revision.
 
 ## Staleness review (2026-11-04)
 

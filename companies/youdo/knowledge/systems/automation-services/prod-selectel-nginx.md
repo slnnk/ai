@@ -1,10 +1,12 @@
 ---
 system: automation-services
 status: verified
-checked: 2026-10-08
+checked: 2026-12-07
 tags: [nginx, traefik, prod-selectel, balancers, consul]
 ---
 # prod_selectel nginx edge balancers
+
+On December 7 the local Selectel balancer inventory contained the chat-agent vhost and its public health endpoint returned HTTP 200. This confirms reachability for that route. Other vhosts retain their individual evidence dates. [Chat agent](../youdo-chat-agent.md).
 
 ## Purpose
 

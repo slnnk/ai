@@ -1,10 +1,10 @@
 ---
 system: linux
 status: verified
-checked: 2026-06-03
+checked: 2026-12-07
 tags: [cron, cron.d, newline, ansible, template, docker-prune]
 ---
-# A /etc/cron.d file without a trailing newline is silently ignored
+# Debian cron rejects a /etc/cron.d file missing its final newline
 
 ## Symptom
 
@@ -35,12 +35,11 @@ editor that strips the trailing newline produces a valid-looking file that cron 
    grep -i 'cron.d\|crontab' /var/log/syslog | tail
    ```
 
-3. Fix the generator so it cannot regress: end the Jinja2 template file with a blank line, or in
-   Ansible use `template:` with `validate:` (there is no crontab validator for cron.d files, so a
-   `lineinfile`/`assert` on the trailing newline, or simply a trailing newline in the template,
-   is the pragmatic option). Alternatively manage the entry with the `cron` module, which writes a
+3. Fix the generator so it cannot regress: ensure the rendered file ends in LF and check its final byte after rendering. Alternatively manage the entry with the `cron` module, which writes a
    correct file.
 4. Run the missed commands once by hand and check the effect (`docker system df`).
+
+The December 7 source check confirmed the final-newline requirement in Debian’s [crontab(5)](https://manpages.debian.org/bookworm/cron/crontab.5.en.html). The whole-file rejection above was observed in the original Debian cron log.
 
 ## Limits
 

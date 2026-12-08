@@ -8,7 +8,7 @@ tags: [staleness, verification]
 
 ## Summary
 
-The 23 outstanding records from the [November review](2026-11-04-knowledge-base-monthly-review.md#status-and-risks) were reconciled. Updated 22 notes. The remaining SSH recipe keeps its existing bounded hypothesis because the diagnostic work was closed by the user. Live checks confirmed VK Temporal and its PostgreSQL, generic VK GitLab Runner, VK Jenkins-created namespaces, and Sentry 26.8.0 with S3 configuration. Cloud inventory and the current AWX job execution image and collection versions need separate evidence.
+The 23 outstanding records from the [November review](2026-11-04-knowledge-base-monthly-review.md#status-and-risks) were reconciled. Updated 22 notes. The remaining SSH recipe keeps its existing bounded hypothesis because the diagnostic work was closed by the user. Live checks confirmed VK Temporal and its PostgreSQL, generic VK GitLab Runner, VK Jenkins-created namespaces, and Sentry 26.8.0 with S3 configuration. The December 7 [production job verification](../systems/automation-services/awx-collection-dependencies.md#production-awx-project) completed the AWX check. The December 7 correction below records the disposition of the Yandex inventory question.
 
 ## Task and scope
 
@@ -18,8 +18,8 @@ Resolve the December 1 follow-up for the November cohort. Intersect the November
 
 | November record | Evidence on December 1 and disposition |
 | --- | --- |
-| [YC base image](../systems/yandex-cloud/base-image.md) | Fetched `e8a1dc7`. GitLab pipeline 138943 and image build 3153563 succeeded. Cloud image listing returned `PermissionDenied`; catalog presence remains open. |
-| [YC prod Terraform](../systems/yandex-cloud/terraform-prod.md), [public test](../systems/yandex-cloud/terraform-public-test.md), [network](../systems/yandex-cloud/terraform-network.md) | Fetched `yandex-tf` at `05f6a07`. Consul `terraform/yandex-{prod,public-test,network}` state serials were 179, 14 and 456, with 2, 2 and 7 managed compute instances respectively. Prod state no longer lists the old AWX instance. Current cloud drift and exact provider inventory remain open. |
+| [YC base image](../systems/yandex-cloud/base-image.md) | Fetched `e8a1dc7`. GitLab pipeline 138943 and image build 3153563 succeeded. Cloud image listing returned `PermissionDenied`; catalog presence was unverified on December 1. |
+| [YC prod Terraform](../systems/yandex-cloud/terraform-prod.md), [public test](../systems/yandex-cloud/terraform-public-test.md), [network](../systems/yandex-cloud/terraform-network.md) | Fetched `yandex-tf` at `05f6a07`. Consul `terraform/yandex-{prod,public-test,network}` state serials were 179, 14 and 456, with 2, 2 and 7 managed compute instances respectively. Prod state no longer lists the old AWX instance. Provider inventory and drift were unverified on December 1. |
 | [GitLab B2B deploy](../systems/dev-deployment/gitlab-ci-deploy-dev.md), [Jenkins B2B pipeline](../systems/dev-deployment/jenkins-deploy-dev-b2b.md), [post-deploy autotests](../systems/dev-deployment/post-deploy-autotests.md) | Fetched templates `2ed587d` and Jenkins `1c9c9f3`. The bridge, expiry and TTL settings and autotest suffix/failure behavior are present. The operational VK Kubernetes identity found two Active Jenkins-created namespaces. Existing functional test work remains in the dev-deployment backlog. |
 | [Sentry](../systems/sentry.md) | `mks-infra/sentry` web replica Ready. Chart `33.8.0` and image `26.8.0` agree with `infra-tf` at `ec05f3e`. The live ConfigMap sets the filestore backend to S3. Storage I/O and sourcemap acceptance retain dated evidence. |
 | [Android CI suites](../systems/android-farm/ci-suites.md), [Android CI/CD](../systems/android-farm/ci-cd.md) | Fetched app `cbc56b165f` and autotests `0375009a`. Suite sources changed since November 4; the August counts are historical. GitLab pipeline 144589 records the dedicated runner and successful jobs. Failed-suite retrieval retains a bounded source-job wait. QA handoff remains closed. |
@@ -37,7 +37,11 @@ Resolve the December 1 follow-up for the November cohort. Intersect the November
 
 Fetched origin refs in the existing worktrees and inspected committed files. Used GET requests for GitLab pipeline and resource-group metadata and Consul state, and `kubectl get` for bounded Kubernetes observations. No infrastructure write or test pipeline was run. Refreshed dates indicate the evidence scope shown in each note. Historical measurements retain their dates.
 
-The [Knowledge base backlog](../../../../TODO.md#knowledge-base) holds the narrower follow-up for cloud inventory and AWX execution-image evidence. Existing backlog owners retain unrelated functional, operational and design follow-ups.
+The AWX follow-up closed on December 7 after [production job verification](../systems/automation-services/awx-collection-dependencies.md#production-awx-project). Existing backlog owners retain unrelated functional, operational and design follow-ups.
+
+## December 7 scope correction
+
+The user confirmed the migration to VK Cloud. On October 20 the Yandex recovery work had already been closed after that migration. The December review incorrectly turned a limit of the historical Terraform evidence into an active inventory task. The image and state observations retain their original dates. The Yandex inventory follow-up is withdrawn. The AWX check was scoped to automation-services on production AWX at `awx.youdo.corp` and completed using job 32166. [Project scope](../systems/automation-services/awx-collection-dependencies.md#production-awx-project). [October decision](../../../../TODO.md#yandex-recovery-devops-889888--superseded-by-vk-migration).
 
 ## Reproduction
 

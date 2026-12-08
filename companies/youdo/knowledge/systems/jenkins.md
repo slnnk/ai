@@ -1,13 +1,15 @@
 ---
 system: jenkins
 status: verified
-checked: 2026-10-16
+checked: 2026-12-04
 tags: [jenkins, recovery, vkcloud]
 ---
 
 # Jenkins infrastructure and recovery state
 
 ## Summary
+
+The December 4 Selenium build investigation documents a specific WebDriver timeout. November 16 user acceptance covers recovery workflows and backups. Other recovery and capacity figures below retain their dates.
 
 2026-11-23 incident: Lenochka release search included monolith !10149 based on its description, and the version parser threw without completing the HTTP response. This stalled `dynamic_deploy` version selection and broke the BuildsInfo home page. The user corrected the MR description and confirmed recovery. Authenticated Lenochka and BuildsInfo GET requests returned HTTP 200. See the [incident log](../log/2026-11-23-lenochka-versions-incident.md) for verified evidence and current recovery status.
 

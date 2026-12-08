@@ -17,3 +17,7 @@ On vk-ms1-nomad-agent-test-05 the three dbo.Exceptions tables occupied 8,552, 3,
 ## Outcome
 
 Root available space increased from 9,205,526,528 to 24,934,825,984 bytes (91% to 74% used). The one-time cleanup is complete.
+
+## December 7 follow-up
+
+At 00:12 MSK root had 22.61 GiB available. The only active Zabbix problem was memory utilization (event 8700). MDF sizes on test12, test11 and test3 were 256, 512 and 512 MiB respectively. Read-only inspection.
