@@ -225,6 +225,8 @@ unchanged remaining UCI settings, generated config and active VPN egress verifie
 Backup `/root/cudy-before-v2fly-linkedin/podkop`; reload exit9 was followed by successful
 independent state checks. See [result](../log/2026-11-15-home-network-cudy-linkedin-podkop.md).
 
+On December 8, Cudy still returned FakeIP for `www.linkedin.com` and HTTPS via that address returned HTTP 200. The PC system resolver used public answers from its local `tun0`; both Wi-Fi and the tunnel advertised `~.`. See [client DNS diagnosis](../log/2026-12-08-home-network-cudy-linkedin-client-dns.md).
+
 Telegram domains expanded2026-11-13: all21 literal domains from the user-specified
 v2fly telegram list added to manual main list, retaining existing Telegram community/IP
 coverage and all other domains. All21 FakeIP probes, generated JSON and German VPN

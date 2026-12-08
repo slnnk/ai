@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-03
+checked: 2026-12-08
 tags: [agents, learning]
 ---
 # Agent learning: simplest-sufficient-solution
@@ -36,6 +36,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-931 !1404: user rejected the additional callback-path filtering; reduced follow-up to the requested upstream change.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-08T12:37:25.188184+00:00",
+      "cause": "",
+      "event_id": "2026-12-08-business-ui-autotest-autostart",
+      "expected": "Prefer the simplest solution meeting the request and verified constraints; add conditions, exceptions, configuration or abstractions only for concrete needs; remove unnecessary complications while preserving required behavior and safeguards.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-08-gitlab-ci-business-ui-autotest-autostart.md; removed only local UI play block and checked matching API smoke and manual UI jobs",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Prefer the simplest solution meeting the request and verified constraints; add conditions, exceptions, configuration or abstractions only for concrete needs; remove unnecessary complications while preserving required behavior and safeguards.",
@@ -60,7 +71,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-03T19:11:37.678470+00:00",
+  "updated": "2026-12-08T12:37:25.188184+00:00",
   "version": 1
 }
 ```

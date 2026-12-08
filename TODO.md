@@ -186,6 +186,10 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### nomad-test / Consul (VK test and historical Yandex)
 
+- [ ] Persist the verified public-test Consul DNS forwarding ports in automation-services after repo approval (2026-12-08) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md)
+
+- [ ] Confirm that creating a civil-contract task through Business API succeeds after public-test DNS recovery (2026-12-08) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md)
+
 - [x] DevOps-916: Publish prepared CallMasking HTTP scheme MR after second supervised approval (2026-11-11; completed as MR132, commit 5ef9e2a) — [src](current/knowledge/log/2026-11-10-nomad-test-devops-916-call-masking-config.md)
 
 - [x] DevOps-916: Publish prepared InternalApi secret MR after second supervised approval (2026-11-10; completed as MR131, commit b0693d4) — [src](current/knowledge/log/2026-11-10-nomad-test-devops-916-call-masking-config.md)
