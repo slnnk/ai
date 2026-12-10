@@ -31,6 +31,8 @@ Do not reproduce by calling public `/get.content` without reviewing effects: a G
 
 ## Evidence
 
+- [2026-12-10 S3 endpoint inventory](../log/2026-12-10-selectel-s3-endpoint-inventory.md) confirmed that the local Content Nomad and IIS production templates still specify the old Selectel endpoint. The active deployment was outside that repository check.
+
 [2026-10-19 S3 thumbnail conflict investigation](../log/2026-10-19-content-s3-thumbnail-conflicts.md).
 
 ## S3 access and anomalous object (2026-10-19)

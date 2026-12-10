@@ -46,6 +46,8 @@ For each repository task, keep original/final scope, branch/base, commit subject
 
 For each YouTrack comment, read the issue and relevant existing comments, retrieve task-scoped preferences, and prepare concise Russian Markdown with the requested content, factual outcomes and clickable MR links where relevant. Follow the latest user-approved format for that task; do not impose another task's format. Check task identity, omissions, links and unverified claims before showing the exact draft for approval. Update an existing matching summary instead of duplicating it; preserve prior performed-work evidence. Post/update only after explicit confirmation, read back the exact text and URLs, and record original/final wording, user edits and applicable rule outcomes in the task log. Drafting is not publication or issue closure.
 
+When drafting Russian YouTrack comments on behalf of the user, describe the user’s own actions in first-person singular, using masculine forms in the past tense, for example `Перевел`.
+
 ### Five-task first-delivery check
 
 Completed on 2026-12-07. The [five-task review](knowledge/log/2026-11-20-gitlab-ci-continuous-learning-review.md#five-task-results-december-7) records the first versions, user edits and evidence limits. Collection for this sample is closed.

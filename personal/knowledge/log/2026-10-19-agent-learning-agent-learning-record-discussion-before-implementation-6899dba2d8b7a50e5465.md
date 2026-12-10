@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-09
+checked: 2026-12-10
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -388,6 +388,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-102-worker-rabbitmq-uri-failure",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-10T07:50:52.855292+00:00",
+      "cause": "",
+      "event_id": "2026-12-10-ios-ci-3364511-diagnosis",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "iOS job 3364511: read GitLab metadata and trace, compared the prior incident note, and made no runner changes or CI retry.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-10T14:09:16.268848+00:00",
+      "cause": "",
+      "event_id": "2026-12-10-devops-942-read-only-diagnosis",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-942 hypothesis investigated with GitLab and YouTrack reads and host observations. Runner and CI configuration were left untouched.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -412,7 +434,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-09T11:51:42.808643+00:00",
+  "updated": "2026-12-10T14:09:16.268848+00:00",
   "version": 1
 }
 ```

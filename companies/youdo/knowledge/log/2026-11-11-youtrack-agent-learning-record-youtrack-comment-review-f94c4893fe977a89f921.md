@@ -1,7 +1,7 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-12-09
+checked: 2026-12-10
 tags: [agents, learning]
 ---
 # Agent learning: youtrack-comment-review
@@ -91,6 +91,39 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-939 approved draft and verified comment 74-125999: concise Russian Markdown covers the three confirmed public-test problems, leaves out checks as requested, links MR !1411, and was posted after exact text approval.",
       "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-10T13:37:06.310404+00:00",
+      "cause": "",
+      "event_id": "2026-12-10-devops-941-comment-publication",
+      "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-10-nexus-request-limit-93956044.md#devops-941-comment-draft",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-10T14:37:54.076796+00:00",
+      "cause": "",
+      "event_id": "DevOps-942-posted-comment-verification",
+      "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-942 task note: context and prior comments inspected, user supplied final wording and approved posting, exact text and MR URL independently verified as comment 74-126053.",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-10T14:43:20.409001+00:00",
+      "cause": "",
+      "event_id": "DevOps-943-s3-comment-published",
+      "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-10-selectel-content-call-masking-s3-endpoint-mrs.md#devops-943-youtrack-comment-draft",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
     }
   ],
   "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
@@ -115,7 +148,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "youtrack",
   "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md",
   "task_id": "",
-  "updated": "2026-12-08T23:05:50.879933+00:00",
+  "updated": "2026-12-10T14:43:20.409001+00:00",
   "version": 1
 }
 ```

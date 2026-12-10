@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-09
+checked: 2026-12-10
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -234,6 +234,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "unknown",
       "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-internal-traefik-route-missing",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-10T07:52:42.940567+00:00",
+      "cause": "Checked native architecture, Prism load, original Bundler installation including docs, and combined imports on the runner.",
+      "event_id": "2026-12-10-ios-ci-3364511-runner-repair",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-11-09-ios-ci-job-3283802-ruby-prism-architecture.md#approved-december-repair",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-10T09:17:11.500768+00:00",
+      "cause": "",
+      "event_id": "2026-12-10-selectel-s3-endpoint-mrs",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "YouDo content and call-masking endpoint work log: selected scope, byte-for-byte review, offline Nomad and JSON checks, then exact GitLab verification for !66 and !10.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -258,7 +280,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-09T12:21:34.990835+00:00",
+  "updated": "2026-12-10T09:17:11.500768+00:00",
   "version": 1
 }
 ```

@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-09
+checked: 2026-12-10
 tags: [agents, learning]
 ---
 # Agent learning: preserve-unrelated-checkout-changes
@@ -113,6 +113,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-101-nomad-port-failure",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-10T13:11:06.193821+00:00",
+      "cause": "",
+      "event_id": "2026-12-10-devops-941-monolith-publication",
+      "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-10-nexus-request-limit-93956044.md#devops-941-publication",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
@@ -137,7 +148,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-09T11:41:45.731505+00:00",
+  "updated": "2026-12-10T13:11:06.193821+00:00",
   "version": 1
 }
 ```

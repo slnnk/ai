@@ -66,3 +66,46 @@ On 2026-11-09 the user reported `job теперь работает` after the ru
 
 ## Portable lesson
 none
+
+## Recurrence on December 10
+
+[Build beta ad-hoc job 3364511](https://gitlab.youdo.sg/team-youdo-ios/YouDoApp/-/jobs/3364511) on runner `idcn-10` failed at `gem install bundler` under Ruby 3.2.2. The RDoc/RBS load chain reached Prism 2.2.0 and failed with `have 'arm64', need 'x86_64'`. RubyGems reported Bundler 4.1.2 installed, but the command returned exit status 1 before Fastlane. The November repair was for Prism 2.1.0. December evidence comes from GitLab metadata and trace. The installation history of Prism 2.2.0 remains unverified. The initial request was diagnostic.
+
+### Approved December repair
+
+The user requested a fix and then approved the described runner change with `Да`. Read-only SSH confirmed the local Ruby 3.2.2 executable was x86_64 and the installed Prism 2.2.0 bundle was arm64. Backed up the original bundle to `/tmp/prism-3364511.8Ov8Xk8w/prism.bundle` on the runner. Reinstalled Prism 2.2.0 with the explicit compiler and linker flags from the November repair, substituting only the gem version.
+
+Verified the repaired bundle is x86_64 and Ruby loads Prism 2.2.0. The original `gem install bundler` completed with documentation and exit 0. Combined RDoc, RBS and Prism imports passed and `bundle --version` reported 4.1.2. The SSH session finished. GitLab job 3364511 was not retried. The scope was the runner repair and RubyGems verification. Future Prism versions have not been tested.
+
+### December update history and installing job
+
+Read-only checks on `idcn-10` confirmed macOS 27.2 (26B123), selected Xcode 27.2 (27B52) and CLT 27.2. `softwareupdate --history` and `system_profiler SPInstallHistoryDataType` place the latest recorded macOS, Rosetta, Xcode and CLT installations on November 9. Subsequent Apple entries through November 21 are security data updates. There was no later toolchain update in the recorded history. Current default `clang -dumpmachine` reports `arm64-apple-darwin27.2.0`.
+
+The cache file `prism-2.2.0.gem` dates to December 10 at 03:51:54 MSK. The backed-up ARM bundle has an mtime of 03:52:07 MSK, while the repaired 2.1.0 bundle still has its November 9 timestamp. GitLab runner 93 reports one overlapping job, [Unit tests 3364483](https://gitlab.youdo.sg/team-youdo-ios/YouDoApp/-/jobs/3364483#L66), started 03:51:23 MSK. Its trace shows `gem install bundler` passed before `bundle install` fetched Prism 2.2.0 and installed it with native extensions. The trace and filesystem timestamps identify that job as the source of the new gem. The later ad-hoc job failed when RubyGems documentation loaded it in x86_64 Ruby. The December trace does not show the actual compiler invocation.
+
+### Why Bundler selected Prism 2.2.0
+
+The GitLab job used commit `bbbad57ee0da5c2ff942e3bd8cb39ad22ac36b34`. At that revision `Gemfile.lock` is absent from Git and explicitly ignored. The restored CI cache contains Xcode SourcePackages paths. The unit test trace shows a new dependency resolution against RubyGems, and its resulting [Gemfile.lock artifact](https://gitlab.youdo.sg/team-youdo-ios/YouDoApp/-/jobs/3364483/artifacts/file/Gemfile.lock) records Prism 2.2.0. Fastlane 2.240.0 brings IRB 1.19.0, which requires Prism >= 1.3.0 and brings RDoc 8.1.0, which requires Prism >= 1.6.0. ActiveSupport 7.0.8 also brings Minitest 6.1.0, which allows Prism >= 1.5 and < 3. RubyGems [version metadata](https://rubygems.org/api/v2/rubygems/prism/versions/2.2.0.json) dates release 2.2.0 to December 8 at 18:10 UTC. Unit tests publishes the generated lock as a pipeline artifact. It is not a lockfile input to that dependency resolution.
+
+## Task metrics: ios-ci-3364511-runner-repair
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "ios-ci-3364511-runner-repair",
+  "created": "2026-12-10T10:52:36.585545+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "ops",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Explicit runner repair approval. Prism 2.2.0 x86_64 loaded, original gem install bundler completed and RDoc/RBS imports passed.",
+  "updated": "2026-12-10T10:52:36.585637+03:00"
+}
+```

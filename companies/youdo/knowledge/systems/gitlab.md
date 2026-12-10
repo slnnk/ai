@@ -116,3 +116,7 @@ User-requested `registry.youdo.sg/sysadmins/devops-tools/gear:feature-readme` al
 ## iOS API-key release acceptance (2026-10-20)
 
 YouDoApp DevOps-880 release authentication is verified: successful `1 Build release` job 3230246 for `v4.233.0` used an App Store Connect API key and uploaded its binary. Current CI/Fastfile no longer reference Apple-ID/session variables. The user confirmed `APPLE_DEVELOPER_USER` should remain; its removal is unnecessary. The local DevOps-880 backlog item is closed. Project `FASTLANE_SESSION` is absent; inherited/runner environment was not inspected and is not remaining work for this task. [Evidence and limits](../log/2026-09-14-ios-ci-fastlane-spaceauth-service-key.md).
+
+## Business test queue on runner 108 (2026-12-10)
+
+DevOps-942 confirmed that the project's sole matching `tests` runner can delay MR pipelines by over 80 minutes before execution. The live host had 4 vCPU and a shared four-job limit, with CPU PSI near 98% during inspection. [Job timings, runner overlap and scope](../log/2026-12-10-youdo-business-devops-942-runner-queue.md).

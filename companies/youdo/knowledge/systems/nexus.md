@@ -82,6 +82,10 @@ Notification routing check: Zabbix action `Report problems to Infrastructure` (8
 
 The user declined the multi-channel notification proposal after discussing OnCall routing and direct Zabbix-to-Mattermost delivery. Closed without configuration changes.
 
+## Request-limit incident (2026-12-10)
+
+Zabbix event 93956044 opened at 14:05 MSK with 93,394 requests. At 15:05 the item reached 104,407, matching the prior 24 hours of repository access logs at the 15:00 boundary. The five-hour increase over December 9 was 41,136 requests. Seven monolith builds accounted for 17,622 additional legacy NuGet/npm requests, .NET SDK workload checks from NuGet 6.11.2 added 9,282, Business image paths added 7,341, and Node 26/npm 12 traffic matching Business gates added 3,120. Business rose from 117 to 281 jobs in the matched period. Nexus rejected 23 Docker layer upload requests, with quota errors confirmed in Business pipeline 145241. [Incident and job attribution](../log/2026-12-10-nexus-request-limit-93956044.md).
+
 ## Request-limit check (2026-11-25)
 
 DevOps-904: November 16–24 Moscow gives nine complete calendar days below both the 100,000 rolling 24-hour limit and the provisional 80,000 target. Maximum 65,109 on November 20 at 12:41:56, leaving 34,891 of headroom. Total through November 25 02:00:30: 339,802. NuGet accounts for 174,026 including 102,065 background workload checks. Docker accounts for 111,739. Nine monolith build windows cover 8,316 legacy npm and 15,411 legacy NuGet requests in the peak, with cache extraction verified for all nine. API reports 14,802 current components and a November high water of 15,078 against 40,000. No HTTP 402/429/5xx in the observed logs. Observed-period limit check complete; existing remediation and source-specific verification remain open. [Table, attribution and limits](../log/2026-11-25-nexus-nov16-25-devops-904-requests.md).
