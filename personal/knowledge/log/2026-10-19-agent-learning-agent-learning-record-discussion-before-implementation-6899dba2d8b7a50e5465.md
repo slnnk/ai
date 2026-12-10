@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-08
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -344,6 +344,50 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "Read-only Cudy and client DNS diagnosis. Evidence in personal/knowledge/log/2026-12-08-home-network-cudy-linkedin-client-dns.md.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-08T23:10:36.177871+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-zabbix-trigger-20927-advice",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Zabbix trigger 20927 advice: read-only trigger.get, event.get and history.get, then local replay. No Zabbix configuration writes during discussion.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-08T23:15:25.109719+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-devops-940-plan",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-940 planning request: read-only YouTrack and repository inspection; no service, CI or production changes.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-09T11:38:04.534072+00:00",
+      "cause": "Checked allocation and release tag and rendered a preview in memory without editing the project checkout or deploying.",
+      "event_id": "2026-12-09-call-masking-nomad-port-diagnosis",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-101-nomad-port-failure",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-09T11:51:42.808643+00:00",
+      "cause": "Verified release source, live allocation logs and working template references, then parsed a preview without project or infrastructure writes.",
+      "event_id": "2026-12-09-call-masking-rabbitmq-uri-diagnosis",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-102-worker-rabbitmq-uri-failure",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -368,7 +412,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-08T09:06:22.394774+00:00",
+  "updated": "2026-12-09T11:51:42.808643+00:00",
   "version": 1
 }
 ```

@@ -6,7 +6,7 @@ tags: [nomad, consul, terraform, vk-cloud, recovery]
 ---
 # Nomad test platform and VK recovery
 
-On 2026-12-08, public-test Business API task creation failed at Elasticsearch indexing because the allocation resolver timed out for `vk-test.consul`. DevOps manually switched the three dnsmasq forwarders to Consul port 8600 on public-test-linux. After restarting dnsmasq, the existing allocation resolved Elasticsearch through its ordinary resolver and received HTTP 200. The inventory has not yet been updated. [Incident evidence](../log/2026-12-08-nomad-test-business-api-public-test-es-dns.md).
+On 2026-12-08, public-test Business API task creation failed at Elasticsearch indexing because the allocation resolver timed out for `vk-test.consul`. DevOps manually switched the three dnsmasq forwarders to Consul port 8600 on public-test-linux. After restarting dnsmasq, the existing allocation resolved Elasticsearch through its ordinary resolver and received HTTP 200. The inventory correction merged in MR !1411, and the user confirmed successful Business API task creation on 2026-12-09. [Incident evidence](../log/2026-12-08-nomad-test-business-api-public-test-es-dns.md).
 
 2026-10-22 CSI test1: Jenkins5895/5897 claim-release timeout follows cloud409detach rejection. VM vk-ms1-nomad-agent-test-07 remains Nomadready but cloudERROR/faultMessagingTimeout since11:38:39UTC; completed ES allocation retains writer claim. CSI8/8healthy; test5deploy5896SUCCESS. Project-wide follow-up:40VMs/36ACTIVE/4ERROR, allMessagingTimeout500 at11:38–11:41UTC: Nomadtest-05/test-07, elastic-b2b-test01, pg-b2b-test. Shared provider incident suspected, unverified. At the time, the test2 and test13 disks were also attached and could have hit the same detach error. The user confirmed successful test1 redeployment after VK fixes on 2026-10-23, then confirmed everything was working and closed the item on 2026-11-19. No fresh per-VM cloud verification or runtime changes during closure. [Evidence](../log/2026-10-22-nomad-test-csi-test1-vm-error.md).
 
@@ -623,3 +623,9 @@ The user then approved the same one-time exception history cleanup for test7. Ve
 ## Agent 01 root filesystem, 2026-12-07
 
 Read-only checks on vk-ms1-nomad-agent-test-01 found 16.66 GiB available on root (82% used in df) and 60.44 GiB in containerd. Three running MSSQL containers matched all sqlservr process groups. YouDoLogsExceptions MDF sizes on test5, test14 and test15 were 776, 768 and 264 MiB respectively. The three data files together exceed three 256 MiB files by 1,040 MiB. No cleanup was requested for this check.
+
+## VK test client pool, 2026-12-09
+
+DevOps-932 placement analysis selected client `08`. Nomad records drain completion on December 3 at 23:25:48 MSK. On December 9 the cluster had seven ready and eligible clients. Client `08` remained ready and ineligible with no allocations. [Assessment and verification](../log/2026-12-09-nomad-test-devops-932-client-scale-down.md).
+
+Later on December 9, VK Cloud Terraform MR !18 was merged and applied. The apply trace confirms deletion of `vk-ms1-nomad-agent-test-08`, its boot volume, network port and Ansible host entry. [Terraform rollout](../log/2026-12-09-nomad-test-devops-932-client-scale-down.md#terraform-mr-for-client-08).

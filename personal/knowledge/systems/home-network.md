@@ -8,6 +8,10 @@ tags: [home, router, openwrt, trusttunnel]
 
 ## Summary
 
+- SammyGuru on 2026-12-09: added `sammyguru.com` to Cudy Podkop after a direct-path stall. The One UI rollout tracker downloaded fully from a LAN client via FakeIP and TrustTunnel. [Details](../log/2026-12-09-home-network-sammyguru-podkop.md).
+
+- Samsung Galaxy M55 OTA on 2026-12-09: added `secakln-fota-dn.samsungdm.com` to Cudy Podkop. FakeIP and the active TrustTunnel outbound were verified. The phone started downloading over its own tunnel before the router change. [Details](../log/2026-12-09-home-network-samsung-ota-podkop.md).
+
 - Cudy Podkop restored after controlled retry on 2026-11-26. All 78 custom domains are active. The VPN health probe now uses a fixed HTTPS address via tun0, so a DNS lookup failure alone cannot force a direct fallback. User confirmed ChatGPT, YouTube and Telegram on phone Wi-Fi. After the user stopped PC TrustTunnel, ordinary PC HTTPS requests to ChatGPT, YouTube, Telegram web and TMDB all returned HTTP 200 via Cudy. [Controlled retry](../log/2026-11-26-home-network-cudy-podkop-restore.md#controlled-retry).
 
 - VIDAA firmware HTTP retest 2026-11-19: both OTA hostnames routed via Podkop, package delivery confirmed and user confirmed update installed. Resident Evil 4K HEVC static HTTP replay completed all three stages in MSX with no non-seek waits, media errors or dropped frames. The original MKV was removed earlier. Ordinary Lampa startup was restored on request and verified over LAN. [Retest](../log/2026-11-19-home-network-vidaa-firmware-http-retest.md#post-update-msx-playback-passed-on-resident-evil).

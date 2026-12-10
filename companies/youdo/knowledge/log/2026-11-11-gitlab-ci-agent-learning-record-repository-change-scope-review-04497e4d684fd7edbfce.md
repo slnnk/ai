@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-08
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: repository-change-scope-review
@@ -47,6 +47,61 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-08-gitlab-ci-call-masking-mr-5-ffmpeg.md",
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-08T22:14:23.452256+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-devops-932-vkcloud-tf",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-nomad-test-devops-932-client-scale-down.md",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-09T11:44:07.339244+00:00",
+      "cause": "Both approvals preceded their actions. The full staged diff and published commit matched the reviewed single-file Nomad port mapping change.",
+      "event_id": "2026-12-09-call-masking-nomad-ports-mr-6",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-101-nomad-port-failure",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-09T11:53:41.706379+00:00",
+      "cause": "Local preparation and publication followed their respective approvals, and the complete staged diff and published commit matched the reviewed one-line HCL change.",
+      "event_id": "2026-12-09-call-masking-rabbitmq-url-mr-7",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-102-worker-rabbitmq-uri-failure",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-09T12:24:00.063903+00:00",
+      "cause": "Local preparation and publication followed their respective approvals, and the staged diff and published commit contained only the approved service tags.",
+      "event_id": "2026-12-09-call-masking-traefik-route-mr-8",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-internal-traefik-route-missing",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-09T13:31:31.569890+00:00",
+      "cause": "Local preparation and publication followed their respective approvals, and the complete staged diff and published commit matched the approved one-line worker change.",
+      "event_id": "2026-12-09-call-masking-worker-exolve-forwarding-url-mr-9",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#worker-exolve-forwarding-url",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
     }
   ],
   "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
@@ -71,7 +126,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md",
   "task_id": "",
-  "updated": "2026-12-08T12:29:53.864427+00:00",
+  "updated": "2026-12-09T13:31:31.569890+00:00",
   "version": 1
 }
 ```

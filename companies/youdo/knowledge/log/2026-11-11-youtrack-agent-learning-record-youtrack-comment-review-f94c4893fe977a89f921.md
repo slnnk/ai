@@ -1,7 +1,7 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-12-07
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: youtrack-comment-review
@@ -80,6 +80,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-936 comment 74-125938. Checked existing comments and evidence, supplied a concise draft, removed the first-alert timestamp at user request, posted only after explicit approval and verified exact API readback.",
       "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-08T23:05:50.879933+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-devops-939-youtrack-comment-first",
+      "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-939 approved draft and verified comment 74-125999: concise Russian Markdown covers the three confirmed public-test problems, leaves out checks as requested, links MR !1411, and was posted after exact text approval.",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
     }
   ],
   "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
@@ -104,7 +115,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "youtrack",
   "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md",
   "task_id": "",
-  "updated": "2026-12-07T16:08:27.184105+00:00",
+  "updated": "2026-12-08T23:05:50.879933+00:00",
   "version": 1
 }
 ```

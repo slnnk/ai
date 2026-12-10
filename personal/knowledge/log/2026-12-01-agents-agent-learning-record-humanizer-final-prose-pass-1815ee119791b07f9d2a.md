@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-01
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: humanizer-final-prose-pass
@@ -56,6 +56,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "Final prose review for the Matt Pocock skills assessment. Removed generic setup commentary and retained the ordinary-entry-point example and the limits of Codex verification.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-08T22:41:21.917900+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-rp-sprint-205-first-report",
+      "expected": "After drafting a substantial response or other substantial prose, run a separate Humanizer pass before delivery. Preserve facts, citations, technical terms, tone, and format.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "Re-read the daily and sprint reports after drafting; removed formulaic punctuation and verified dates, links and sprint counters. Artifacts: ~/ai-data/rp/weekly/2026-W50-devops-sprint-205.md.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "After drafting a substantial response or other substantial prose, run a separate Humanizer pass before delivery. Preserve facts, citations, technical terms, tone, and format.",
@@ -80,7 +91,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-01T20:26:33.932153+00:00",
+  "updated": "2026-12-08T22:41:21.917900+00:00",
   "version": 1
 }
 ```

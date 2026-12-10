@@ -130,3 +130,9 @@ User deferred expansion pending tester feedback on sql-test. If the pilot causes
 ## Windows Time on sql-test6 and sql-test1, 2026-12-07
 
 User requested the same service start on both guests. After the WinRM start command, a direct passive agent read from the poller confirmed W32Time running on both. Initial clock offsets were +10800 s on sql-test6 (10.18.26.123) and +10799 s on sql-test1 (10.18.26.125). The next sample showed 0 s on both. The base VM role remains deferred.
+
+## SQL CPU trigger hysteresis, 2026-12-09
+
+The user confirmed that the load on `sql-test1` came from running tests and approved changing the shared `MS SQL 2012` template so the rule is identical across its SQL hosts. [Event 10266](http://zabbix-test.youdo.corp/tr_events.php?triggerid=20927&eventid=10266) was the eighth PROBLEM in the 00:19–02:09 MSK sample window. Replaying the 10-sample average with 90% PROBLEM and 75% OK produced one PROBLEM and one recovery for that window.
+
+On `zabbix-test.youdo.corp`, `trigger.update` changed template trigger `20851` (`Processor % Processor Time`) to `avg(/MS SQL 2012/system.cpu.util[],#10)>90` with `recovery_mode=1` and `avg(/MS SQL 2012/system.cpu.util[],#10)<=75`. Before the update the trigger used `>70` with expression-based recovery. Read-back confirmed the new expressions and the enabled, error-free state for the template and its three inherited triggers: `sql-test` (`20882`), `sql-test1` (`20927`), and `sql-test6` (`21009`). All three hosts were already OK before the update. A new high-load test cycle was outside this change.

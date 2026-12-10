@@ -145,7 +145,7 @@ Published work and superseded proposals are recorded in the source note. The fol
 
 - [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
 
-- [ ] DevOps-931 proposal: switch shared-service consumers and autotests to dev Kubernetes, then retire verified idle Nomad jobs after rollout approval (2026-12-03) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md)
+- [ ] DevOps-931: switch shared-service consumers and autotests to dev Kubernetes without waiting for Tinkoff; deploy all youdo dependencies before one combined monolith rollout; then retire verified idle Nomad jobs after rollout approval (2026-12-09) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#batch-the-youdo-configuration-changes-2026-12-09)
 
 - [x] DevOps-884 (closed by user, YouTrack Fixed 2026-12-03): continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
 
@@ -186,9 +186,11 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### nomad-test / Consul (VK test and historical Yandex)
 
-- [ ] Persist the verified public-test Consul DNS forwarding ports in automation-services after repo approval (2026-12-08) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md)
+- [x] DevOps-932: Publish the Terraform MR to remove Nomad test client 08 (2026-12-09; MR !18, commit 488b375; merged and applied, four resources destroyed) — [src](current/knowledge/log/2026-12-09-nomad-test-devops-932-client-scale-down.md#terraform-mr-for-client-08)
 
-- [ ] Confirm that creating a civil-contract task through Business API succeeds after public-test DNS recovery (2026-12-08) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md)
+- [x] DevOps-939: Persist public-test Consul DNS forwarding on port 8600 in automation-services (2026-12-09; MR !1411 merged, YouTrack Fixed) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md#devops-939-ansible-persistence-proposal-2026-12-09)
+
+- [x] Confirm that creating a civil-contract task through Business API succeeds after public-test DNS recovery (confirmed by the user on 2026-12-09) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md#business-api-task-creation-confirmed-2026-12-09)
 
 - [x] DevOps-916: Publish prepared CallMasking HTTP scheme MR after second supervised approval (2026-11-11; completed as MR132, commit 5ef9e2a) — [src](current/knowledge/log/2026-11-10-nomad-test-devops-916-call-masking-config.md)
 
@@ -326,6 +328,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### selectel
 
+- [ ] Добавить внутренний маршрут Traefik для Call Masking (2026-12-09) — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-internal-traefik-route-missing)
 
 ### ios-ci
 
@@ -768,6 +771,11 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Done
+
+- [x] Исправлен RabbitMQ URL воркера Call Masking. В релизе 1.0.3 шина запускается, воркер здоров. done 2026-12-09 — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-recovery)
+- [x] Исправлены сетевые блоки Nomad для Call Masking. В релизе 1.0.2 обе web-аллокации здоровы, контейнер worker доходит до старта приложения. done 2026-12-09 — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-102-worker-rabbitmq-uri-failure)
+
+- [x] DevOps-940: Подготовлен production-деплой Call Masking. Задача закрыта пользователем, YouTrack Fixed; релизы и проверка были переданы разработчикам. done 2026-12-09 — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#task-closure)
 
 - [x] Investigate cause of Cerberus2 production API HTTP hang after release1.0.10: user API restart at01:04:45 restored /v1/sources HTTP200/~0.17s, threads859before/69after; source has synchronous retry-forever Orleans client initialization, suspected but unproven; no code/config repair authorized (2026-10-20) — [src](current/knowledge/log/2026-10-20-cerberus2-devops-902-production-verification.md) — Closed by user 2026-10-20: further diagnosis not required; API recovered after user restart, root cause not established.
 

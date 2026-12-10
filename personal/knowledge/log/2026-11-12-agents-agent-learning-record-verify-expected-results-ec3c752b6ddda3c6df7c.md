@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-26
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -212,6 +212,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "RP sprint 203: checked four dated daily reports, weekly rollup, source links, YouTrack closure and target counts, and redaction in retained exports.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-09T11:41:45.602847+00:00",
+      "cause": "Offline parsed job asserted both mappings and unchanged remaining job configuration. Production runtime remains pending.",
+      "event_id": "2026-12-09-call-masking-nomad-local-patch",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-101-nomad-port-failure",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-09T12:21:34.990835+00:00",
+      "cause": "Initial release preparation knew the exact internal proxy Host and verified Nomad and nginx independently, but did not check that the service job would register the Traefik Host route used by both clients. Production reproduced the missing route.",
+      "event_id": "2026-12-09-call-masking-initial-production-route-preflight",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "fail",
+      "revision": 1,
+      "rule_loaded": "unknown",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-internal-traefik-route-missing",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -236,7 +258,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-11-26T16:13:40.308271+00:00",
+  "updated": "2026-12-09T12:21:34.990835+00:00",
   "version": 1
 }
 ```

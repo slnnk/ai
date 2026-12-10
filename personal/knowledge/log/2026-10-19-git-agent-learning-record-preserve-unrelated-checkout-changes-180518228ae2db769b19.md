@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-11-18
+checked: 2026-12-09
 tags: [agents, learning]
 ---
 # Agent learning: preserve-unrelated-checkout-changes
@@ -91,6 +91,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "/home/slnnk/ai/current/knowledge/log/2026-11-18-automation-services-devops-926-nginx-aasa.md",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-08T23:02:46.348846+00:00",
+      "cause": "",
+      "event_id": "2026-12-09-devops-939-automation-services-preserve-unrelated",
+      "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-939 work log and MR !1411: used the existing automation-services checkout; lb-certificate.yml retained its checksum through branch switch and publication; committed only the three inventory changes.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-09T11:41:45.731505+00:00",
+      "cause": "Used the existing clean checkout from the approved base and confirmed only the one approved HCL file changed.",
+      "event_id": "2026-12-09-call-masking-nomad-local-patch",
+      "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-101-nomad-port-failure",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
@@ -115,7 +137,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-18T16:41:34.155211+00:00",
+  "updated": "2026-12-09T11:41:45.731505+00:00",
   "version": 1
 }
 ```
