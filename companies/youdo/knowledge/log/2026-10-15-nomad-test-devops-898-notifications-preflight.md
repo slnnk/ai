@@ -46,3 +46,7 @@ Subsequent user-approved ordinary deployment completed all6GitLab SUCCESS/Nomad 
 ## Portable lesson
 
 none
+
+## Production and release verification on 2026-12-11
+
+GitLab reports `success` for [parent pipeline 141003](https://gitlab.youdo.sg/youdo/microservices/youdo.notifications/-/pipelines/141003), [production pipeline 141004](https://gitlab.youdo.sg/youdo/microservices/youdo.notifications/-/pipelines/141004), and [release job 3229644](https://gitlab.youdo.sg/youdo/microservices/youdo.notifications/-/jobs/3229644). All jobs in the production child succeeded. Verification used GitLab API reads.

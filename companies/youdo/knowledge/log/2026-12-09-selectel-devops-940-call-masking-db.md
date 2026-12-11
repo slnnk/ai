@@ -236,6 +236,10 @@ The user requested MR publication after the local change proposal. Created `fix/
 
 The user confirmed publication (`Да`). The saved snapshot matched, the complete index showed only the two Traefik tags, and commit `2ca67715b16a8ce5654f6c78ecfd45ae6e69bf67` matched the expected base and content. Pushed the new branch and created [MR !8](https://gitlab.youdo.sg/youdo/microservices/youdo-call-masking/-/merge_requests/8) as Ready. Read-back confirmed the title, description, source, target, assignee, and commit. [Pipeline 145119](https://gitlab.youdo.sg/youdo/microservices/youdo-call-masking/-/pipelines/145119) was running. Live route verification after rollout remains open.
 
+## Internal Traefik route verified
+
+On 2026-12-11 GitLab confirmed that [MR !8](https://gitlab.youdo.sg/youdo/microservices/youdo-call-masking/-/merge_requests/8) merged on 2026-12-09. Tag `1.0.4` points to the merge commit `7ca6419a`. The [production deployment's start-services job](https://gitlab.youdo.sg/youdo/microservices/youdo-call-masking/-/jobs/3362018) succeeded. A direct GET to `http://youdo-call-masking-web.proxy.youdo.local/_/healthcheck` returned HTTP 200 on 2026-12-11. The route item is complete.
+
 ## Worker Exolve forwarding URL
 
 The user requested adding `Exolve__ForwardingUrl` to the worker and confirmed the local branch proposal. On `DevOps-940-worker-exolve-forwarding-url` from verified master `7ca6419`, added one line to the existing worker Vault template in `devops/production.hcl`. It uses the same callback URL and `exolve_webhook_token` field as web. Offline Nomad parsing confirmed one identical setting in each group's environment template, and `git diff --check` passed. The change is local and unstaged.

@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-10
+checked: 2026-12-11
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -410,6 +410,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-942 hypothesis investigated with GitLab and YouTrack reads and host observations. Runner and CI configuration were left untouched.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-11T14:06:27.276322+00:00",
+      "cause": "",
+      "event_id": "2026-12-11-zabbix-loop-flapping-read-only",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11: Loop and Zabbix API reads, read-only host inspection, proposals only.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -434,7 +445,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-10T14:09:16.268848+00:00",
+  "updated": "2026-12-11T14:06:27.276322+00:00",
   "version": 1
 }
 ```

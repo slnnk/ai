@@ -136,3 +136,75 @@ User requested the same service start on both guests. After the WinRM start comm
 The user confirmed that the load on `sql-test1` came from running tests and approved changing the shared `MS SQL 2012` template so the rule is identical across its SQL hosts. [Event 10266](http://zabbix-test.youdo.corp/tr_events.php?triggerid=20927&eventid=10266) was the eighth PROBLEM in the 00:19–02:09 MSK sample window. Replaying the 10-sample average with 90% PROBLEM and 75% OK produced one PROBLEM and one recovery for that window.
 
 On `zabbix-test.youdo.corp`, `trigger.update` changed template trigger `20851` (`Processor % Processor Time`) to `avg(/MS SQL 2012/system.cpu.util[],#10)>90` with `recovery_mode=1` and `avg(/MS SQL 2012/system.cpu.util[],#10)<=75`. Before the update the trigger used `>70` with expression-based recovery. Read-back confirmed the new expressions and the enabled, error-free state for the template and its three inherited triggers: `sql-test` (`20882`), `sql-test1` (`20927`), and `sql-test6` (`21009`). All three hosts were already OK before the update. A new high-load test cycle was outside this change.
+
+## Current flapping, 2026-12-11
+
+The rolling seven-day [Loop channel](https://youdo.loop.ru/youdo/channels/alert-infra-test) sample ended at about 17:01 MSK. Of 183 posts, 182 linked to Zabbix test events. On `nomad-agent-test-05`, memory accounted for 32 PROBLEM/OK pairs, root disk warning for 31 pairs, and root disk critical for four pairs. These 134 posts were 74% of Zabbix deliveries. The Zabbix API confirmed the same event IDs and recovery times. Since the December 9 CPU update, sql-test1 generated one additional pair on December 10 and zero on December 11 as of the cutoff.
+
+- Memory trigger `39626` opens at `min(vm.memory.utilization,5m)>90` and recovers when that condition clears. A replay using actual event starts and minute history merged the 32 events into four episodes with recovery after five consecutive minutes below 88%. Agent 06 still had three episodes in this replay. Trigger `18135` is part of the shared `Linux by Zabbix agent` template, so scope a pilot to test Nomad before applying it.
+- Disk warning `39819` requires more than 80% used and either less than 10 GiB free or `timeleft(...,1h,100)<1d`. The forecast was required for 21 of 31 openings, and 27 recoveries occurred with utilization still above 80%. All four critical openings required the forecast. On December 11 several warnings also crossed the measured 10 GiB boundary. Root utilization reached 94.16% during the week. Keep the low-space critical signal and assess sustained thresholds with separate recovery and treatment of the forecast. Disk warnings and criticals derive from filesystem discovery prototypes.
+- Read-only SSH confirmed root usage at 86% (13 GiB available) and 8.9 GiB available memory out of 62 GiB at approximately 17:04 MSK. Java and SQL Server were among the largest individual resident processes at that moment. This snapshot cannot attribute the historical memory peaks to a specific allocation. The containerd root occupied 68 GiB (54 GiB overlay snapshots and 14 GiB content store). Snapshot 12372 contained a 6.75 GiB `YouDoLogsExceptions.mdf`. Process mountinfo and the Docker Nomad job label tied it to running `mssql-test11`. The [December 6 cleanup](2026-12-06-nomad-test-agent05-exceptions-cleanup.md) had reduced that database file to 256 MiB. Current table occupancy and the reason for regrowth remain unverified.
+
+Investigation complete. No Zabbix or host configuration changes. Proposed follow-up is tracked under [Zabbix in TODO](../../../../TODO.md#zabbix).
+
+## Task metrics: 2026-12-11-zabbix-loop-flapping
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "2026-12-11-zabbix-loop-flapping",
+  "created": "2026-12-11T17:05:42.855308+03:00",
+  "first_result": "unknown",
+  "final_result": "unknown",
+  "state": "closed",
+  "kind": "investigation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Loop event IDs, read-only Zabbix event and history queries, and SSH observations in Current flapping, 2026-12-11.",
+  "updated": "2026-12-11T17:05:42.855366+03:00"
+}
+```
+
+## Nomad test memory hysteresis rollout, 2026-12-11
+
+The user requested and explicitly approved local replacement triggers on all nine `nomad-agent-test-01` through `nomad-agent-test-09` records in Zabbix test. The requested 30-minute windows supersede the five-minute pilot proposal. The new expressions are `min(/<host>/vm.memory.utilization,30m)>90` for PROBLEM and `max(/<host>/vm.memory.utilization,30m)<88` for the additional recovery condition. The shared Linux templates keep their existing expressions. Each trigger retains the inherited severity and dependency on the host's available-memory trigger.
+
+Created triggers `41172`–`41180` in host order while disabled, then switched the old and new statuses in one `trigger.update`. Read-back confirmed all nine new triggers enabled and error-free with recovery mode 1, both expressions as requested, and all nine inherited host triggers disabled. Hosts 01–07 were monitored and had fresh samples at 17:11–17:12 MSK. Hosts 08–09 remained disabled. The new triggers were OK at verification, so a live PROBLEM/OK delivery pair has yet to occur.
+
+The user also approved a one-time purge and shrink on mssql-test11. SQL and filesystem verification are in the [cleanup record](2026-12-06-nomad-test-agent05-exceptions-cleanup.md#december-11-mssql-test11-cleanup). The disk warning recovery proposal remains open in [TODO](../../../../TODO.md#zabbix).
+
+## Sentry post routed by n8n, 2026-12-11
+
+The single Sentry post in `alert-infra-test` after the December 3 change was posted at 15:36:32.574 MSK on December 11. Its attachment identifies `ssr-node` and [Sentry issue 74562](https://sentry.youdo.com/organizations/sentry/issues/74562/events/80a8e8665cf248ce8f6598bdbce24282/). The issue belongs to production. [Loop post](https://youdo.loop.ru/youdo/pl/haxwaafympfhjqt3fz7zifx1ky).
+
+The current Sentry database and taskworker return `slack:channel = #errors-c2c`, as configured on December 3. The active [Sentry to Loop workflow](https://n8n.youdo.com/workflow/ECIg1wE6HbVHlFz1) independently sets the outgoing payload channel. In its published version `20fcc2d3-728c-41b4-a8a8-4309ed8fe201`, `Format for Loop` sets `channel: channels[project]` and maps `ssr-node` to `alert-infra-test`. The n8n delivery table recorded success there at 15:36:32.668 MSK, 94 ms after post creation. The same incoming webhook also delivered jivo-bot posts to `errors-c2c`.
+
+This supersedes the earlier channel-routing attribution. The legacy Sentry project option does not control this workflow. Investigation used reads only. The proposed n8n route correction is tracked under [Sentry in TODO](../../../../TODO.md#sentry).
+
+## Task metrics: 2026-12-11-sentry-loop-routing
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "2026-12-11-sentry-loop-routing",
+  "created": "2026-12-11T17:20:23.046344+03:00",
+  "first_result": "unknown",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "investigation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Matched Loop and n8n delivery timestamps and inspected the published workflow channel map.",
+  "updated": "2026-12-11T17:20:23.046473+03:00"
+}
+```

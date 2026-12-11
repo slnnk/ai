@@ -46,3 +46,7 @@ Subsequent user-approved ordinary parallel deployment completed: jobs3229673–3
 ## Portable lesson
 
 none
+
+## Production and release verification on 2026-12-11
+
+GitLab reports `success` for [parent pipeline 141005](https://gitlab.youdo.sg/youdo/microservices/youdo.kitcut/-/pipelines/141005), [production pipeline 141006](https://gitlab.youdo.sg/youdo/microservices/youdo.kitcut/-/pipelines/141006), and [release job 3229683](https://gitlab.youdo.sg/youdo/microservices/youdo.kitcut/-/jobs/3229683). All jobs in the production child succeeded. Verification used GitLab API reads.

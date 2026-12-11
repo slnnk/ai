@@ -33,3 +33,7 @@ No application/integration checks claimed. Parent production/release outcome rem
 ## Portable lesson
 
 none
+
+## Production and release verification on 2026-12-11
+
+GitLab reports `success` for [parent pipeline 141010](https://gitlab.youdo.sg/youdo/microservices/youdo-business-billing-service/-/pipelines/141010), [production pipeline 141014](https://gitlab.youdo.sg/youdo/microservices/youdo-business-billing-service/-/pipelines/141014), and [release job 3229992](https://gitlab.youdo.sg/youdo/microservices/youdo-business-billing-service/-/jobs/3229992). All jobs in the production child succeeded. Verification used GitLab API reads.

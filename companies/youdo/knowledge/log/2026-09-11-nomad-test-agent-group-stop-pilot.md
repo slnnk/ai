@@ -46,7 +46,9 @@ client VMs was stopped manually. This is the runtime snapshot of the pilot plann
 - CLI: `nomad node status -verbose`, `nomad status`.
 - DNS: `dig @10.16.26.11 proxy.service.yandex-test.consul A` and `nomad.service.yandex-test.consul A`.
 
-## Open items: next control snapshot after power-on
+## Post-power-on verification cancelled
+
+On 2026-12-11 the user cancelled the post-power-on verification. The planned checks below are historical.
 
 1. Make sure all 9 VMs of the group are running and Nomad shows 9/9 nodes `ready` and `eligible`.
 2. Check Nomad Autopilot and leader/quorum; separately check Consul quorum when suitable ACL access is available.

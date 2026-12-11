@@ -8,6 +8,8 @@ tags: [b2b, ephemeral-dev, jenkins, gitlab-ci, helm, kubernetes, yandex-dev, roa
 
 ## Summary
 
+On 2026-12-11, a live Kubernetes read in VK confirmed all 18 DevOps-884 application releases in `dev-single`. All 23 Deployments and five StatefulSets reported their desired Ready replicas. This covers Kubernetes readiness. The consumer cutover remains tracked in [DevOps-931](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#batch-the-youdo-configuration-changes-2026-12-09).
+
 [DevOps-885 C2C catalog proposal](../../log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md) uses the live VK Nomad inventory for test through test7. The proposal includes fifteen C2C applications and reuses four entries in the upstream B2B Jenkins catalog.
 
 DevOps-884 now plans 18 shared applications in permanent namespace `dev-single`. On November 26 the generator ran as one Ready replica in `dev-single`. Jenkins build 214 used the shared endpoint and its B2B namespace contained no generator workload. All three cutover MRs merged. End-to-end document generation was waived. [Stand verification](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md#business-mr-dev-deployment-observed), [merge verification](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md#youtrack-doc-generator-cutover-proposal). Fifteen shared releases were Ready on 2026-11-24 after daily-compilations became the first Data rollout. `ai-qa` remains in `dev-ai-qa`; MR !4 moved image publication to Nexus, and master deployment of `master-41` was verified on 2026-11-26. [Current assessment](../../log/2026-11-19-dev-deployment-devops-884-all-services-plan.md).

@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-10
+checked: 2026-12-11
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -256,6 +256,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "YouDo content and call-masking endpoint work log: selected scope, byte-for-byte review, offline Nomad and JSON checks, then exact GitLab verification for !66 and !10.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T14:12:46.652093+00:00",
+      "cause": "",
+      "event_id": "2026-12-11-nomad-zabbix-sql-readback",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Company log 2026-12-03-zabbix-alert-infra-test-noise.md, December 11 rollout, and 2026-12-06-nomad-test-agent05-exceptions-cleanup.md, December 11 verification. SQL size and rows and filesystem bytes verified. Both Zabbix expressions and status of new and old triggers read back.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -280,7 +291,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-10T09:17:11.500768+00:00",
+  "updated": "2026-12-11T14:12:46.652093+00:00",
   "version": 1
 }
 ```

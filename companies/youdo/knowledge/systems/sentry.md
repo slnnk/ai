@@ -41,7 +41,7 @@ On December 7 the web and taskworker runtimes returned an empty `system.url-pref
 ## Projects
 - `sentry/business-frontend` (id 45): LK UL frontend; sourcemaps uploaded as artifact bundles by `@sentry/vite-plugin` in job `build-business-web` of the `youdo.business` master pipeline, CI var `SENTRY_AUTH_TOKEN` (protected, masked, org token). Working since pipeline `140035` (2026-10-02). See [log](../log/2026-10-02-sentry-business-frontend-sourcemaps-blockers.md).
 
-On December 3, 2026, five ssr-node issues accounted for 202 notifications in the test infrastructure channel over ten days. [Channel analysis](../log/2026-12-03-zabbix-alert-infra-test-noise.md). The ssr-node project now routes its Slack webhook notifications to errors-c2c (verified December 3).
+On December 3, 2026, five ssr-node issues accounted for 202 notifications in the test infrastructure channel over ten days. [Channel analysis](../log/2026-12-03-zabbix-alert-infra-test-noise.md). The December 3 change set the ssr-node project option to errors-c2c. A December 11 delivery established that the published n8n workflow explicitly routes ssr-node to alert-infra-test. [Routing verification](../log/2026-12-03-zabbix-alert-infra-test-noise.md#sentry-post-routed-by-n8n-2026-12-11).
 
 ## VK test integration inventory
 

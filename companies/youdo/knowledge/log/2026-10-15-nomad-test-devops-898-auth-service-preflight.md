@@ -47,3 +47,7 @@ Subsequent approved deployment hit B2B PG connection exhaustion. User-authorized
 ## Portable lesson
 
 none
+
+## Production and release verification on 2026-12-11
+
+GitLab reports `success` for [parent pipeline 141000](https://gitlab.youdo.sg/youdo/microservices/youdo-business-auth-service/-/pipelines/141000), [production pipeline 141002](https://gitlab.youdo.sg/youdo/microservices/youdo-business-auth-service/-/pipelines/141002), and [release job 3229601](https://gitlab.youdo.sg/youdo/microservices/youdo-business-auth-service/-/jobs/3229601). All jobs in the production child succeeded. Verification used GitLab API reads.

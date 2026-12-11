@@ -233,17 +233,17 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 - [x] DevOps-898 Billing: user-deployed master-707/pipeline141010 ordinary test10–test15 jobs all SUCCESS/Nomad all6running/healthy/restarts0, read-only verified20:31UTC (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-billing-user-rollout.md)
 
-- [ ] DevOps-898 Billing production/release: parent141010 last running; verify independent production/release outcome separately, stand rollout accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-billing-user-rollout.md)
+- [x] DevOps-898 Billing production/release: parent141010 last running; verify independent production/release outcome separately, stand rollout accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-billing-user-rollout.md) — Verified on 2026-12-11. Parent 141010, production 141014, and release job 3229992 all succeeded.
 
 - [x] DevOps-898 Mobile ID: user-deployed master-58/pipeline141008, ordinary jobs3229736–3229741 all SUCCESS/Nomad test10–test15 running/healthy/restarts0; read-only verified (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-mobile-id-user-rollout.md)
 
 - [x] DevOps-898 notifications: master-190 ordinary parallel deploy test10–test15 with DB recreation, jobs3229634–3229639 all SUCCESS/Nomad healthy/restarts0 (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-notifications-b2b-rollout.md)
 
-- [ ] DevOps-898 notifications production/release: downstream141004 last running, check final outcome separately; stand deployment accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-notifications-preflight.md)
+- [x] DevOps-898 notifications production/release: downstream141004 last running, check final outcome separately; stand deployment accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-notifications-preflight.md) — Verified on 2026-12-11. Parent 141003, production 141004, and release job 3229644 all succeeded.
 
 - [x] DevOps-898 auth-service: master-168 accepted on test10–test15 after B2BPG/PgBouncer1000 capacity fix and approved parallel ordinary retries, all6GitLab SUCCESS/Nomad healthy/restarts0 (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-auth-service-b2b-rollout.md)
 
-- [ ] DevOps-898 auth-service auto production downstream141002 last scheduled; check final production/release status separately, stand rollout already accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-auth-service-preflight.md)
+- [x] DevOps-898 auth-service auto production downstream141002 last scheduled; check final production/release status separately, stand rollout already accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-auth-service-preflight.md) — Verified on 2026-12-11. Parent 141000, production 141002, and release job 3229601 all succeeded.
 
 - [x] DevOps-898 SMS: master-191 deployed in parallel to test10–test15 using ordinary jobs with DB recreation; all6GitLab SUCCESS/Nomad healthy, all14target stands latest/healthy (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-sms-b2b-rollout.md)
 
@@ -257,7 +257,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 - [x] DevOps-898 Kitcut: master-103 ordinary parallel jobs3229673–3229678 test10–test15 SUCCESS/Nomad running/healthy/restarts0, recreate_db=false preserved, no source edits (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-kitcut-b2b-rollout.md)
 
-- [ ] DevOps-898 Kitcut production/release: child141006 last running; check final outcome separately, stand rollout accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-kitcut-preflight.md)
+- [x] DevOps-898 Kitcut production/release: child141006 last running; check final outcome separately, stand rollout accepted (2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-kitcut-preflight.md) — Verified on 2026-12-11. Parent 141005, production 141006, and release job 3229683 all succeeded.
 
 - [x] DevOps-898 DocValidation: master-757 ordinary parallel deploy test10–test15 with DB recreation, jobs3227436–3227441 SUCCESS/Nomad healthy; latest release accepted on all14target stands (done2026-10-15) — [src](current/knowledge/log/2026-10-15-nomad-test-devops-898-docvalidation-b2b-rollout.md)
 
@@ -270,8 +270,8 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 - [ ] moderation-bert: proposal to restore VK Vault `secret/ds/moderation-bert` fields or correct the template path; repair/deployment require separate approval (2026-11-16) — [src](current/knowledge/log/2026-11-16-nomad-test-moderation-bert-missing-vault-secret.md)
 - [ ] agent-test-01: remove dnsmasq `log-queries` or log to a separate rotated file; size-based syslog rotation; check filesystem alerts before 100% (2026-09-22) — [src](companies/youdo/knowledge/log/2026-09-22-nomad-test-agent-test-01-disk-full.md)
-- [ ] Night shutdown: collect Nomad/Consul versions, job `disconnect`/`reschedule` settings, host/CSI volumes, morning recovery window, cost of the 9 client VMs (2026-09-09) — [src](companies/youdo/knowledge/log/2026-09-09-nomad-test-night-shutdown-cost.md)
-- [ ] After the next agent-group power-on: 9/9 nodes ready, quorum, blocked evals -> 0, `proxy.service` DNS vs nginx upstreams, CSI and periodic jobs (2026-09-11) — [src](companies/youdo/knowledge/log/2026-09-11-nomad-test-agent-group-stop-pilot.md)
+- [x] Night shutdown: collect Nomad/Consul versions, job `disconnect`/`reschedule` settings, host/CSI volumes, morning recovery window, cost of the 9 client VMs (2026-09-09) — [src](companies/youdo/knowledge/log/2026-09-09-nomad-test-night-shutdown-cost.md) — Cancelled by the user on 2026-12-11.
+- [x] After the next agent-group power-on: 9/9 nodes ready, quorum, blocked evals -> 0, `proxy.service` DNS vs nginx upstreams, CSI and periodic jobs (2026-09-11) — [src](companies/youdo/knowledge/log/2026-09-11-nomad-test-agent-group-stop-pilot.md) — Cancelled by the user on 2026-12-11.
 - [ ] Follow up `http-headers-viewer` port conflict, `similar-tasks/indexer` prestart failure, stale `spb2` child of `jaeger-index-cleaner`; do not scale below 7 clients without reconciling reservations (2026-09-13) — [src](companies/youdo/knowledge/log/2026-09-13-nomad-test-agent-scale-down.md)
 - [ ] Resource optimization: next iteration with pooled cross-stand soft reservation and global peak hard max; monitor OOM/restarts after lowered reservations (2026-09-13) — [src](companies/youdo/knowledge/log/2026-09-13-nomad-test-resource-optimization.md), [src](companies/youdo/knowledge/log/2026-09-09-nomad-test-automation-test-yandex-nomad-memory.md)
 - [ ] Upgrade Nomad from `1.5.3` (all 7 clients and 3 servers on Yandex test, API 2026-09-30), fix `KillMode=process` (still in `automation-test-yandex` `deprecated/roles/nomad-client/templates/nomad.systemd.j2:10`); clean stale `/var/lib/nomad/alloc` on agent-test-02 (2026-07-21) — [src](companies/youdo/knowledge/log/2026-07-21-nomad-test-agent-test-02-crash-loop.md)
@@ -301,7 +301,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [ ] Yandex test nginx: dynamic upstream refresh for `proxy.service.yandex-test.consul` (or consul-template reload); drain procedure before removing a proxy client (2026-09-11) — [src](companies/youdo/knowledge/log/2026-09-11-automation-services-yandex-test-nginx-stale-nomad-proxy.md)
 - [ ] Nexus nginx: fix client temp storage/buffering for large PUT uploads (HTTP 413/500) (2026-08-04) — [src](companies/youdo/knowledge/log/2026-08-04-android-farm-avd-template-transfer.md)
 - [ ] prod_yandex GitLab runners: persist or roll back runtime-only `concurrent = 2`/`overlay2` on `10.16.24.173`; decide `docker builder prune`; review untracked host_vars in the worktree (2026-06-03); kept by the user 2026-09-30: runner host_vars moved to `deprecated/` in automation-services (AP-2228, `d3d6133c`), `10.16.24.173`/`concurrent = 2` not in the repo — [src](companies/youdo/knowledge/log/2026-06-03-gitlab-ci-prod-yandex-docker-3-dind-nexus.md)
-- [ ] Apply the gitlab-runner playbook to the Selectel docker3 host (2026-06-04); kept by the user 2026-09-30: vars now in `deprecated/inventories/prod_selectel/host_vars/gitlab-runner-docker-3.yml` (`d13d56fd`), live host `gitlab-runner-dind03` — [src](companies/youdo/knowledge/log/2026-06-04-automation-services-prod-selectel-gitlab-runner-docker3-b2b.md)
+- [x] Apply the gitlab-runner playbook to the Selectel docker3 host (2026-06-04). Kept on 2026-09-30, when `gitlab-runner-dind03` was live and its host vars were under `deprecated/inventories/prod_selectel/host_vars/gitlab-runner-docker-3.yml` (`d13d56fd`). Cancelled on 2026-12-11 after the user confirmed the team had dropped Selectel docker3 — [src](companies/youdo/knowledge/log/2026-06-04-automation-services-prod-selectel-gitlab-runner-docker3-b2b.md#status)
 
 ### yandex-cloud / Terraform
 
@@ -328,7 +328,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### selectel
 
-- [ ] Добавить внутренний маршрут Traefik для Call Masking (2026-12-09) — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#release-103-internal-traefik-route-missing)
+- [x] Добавлен внутренний маршрут Traefik для Call Masking: MR !8, production-релиз 1.0.4 от 2026-12-09, внутренний healthcheck вернул HTTP 200 при проверке 2026-12-11 — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#internal-traefik-route-verified)
 
 ### ios-ci
 
@@ -339,6 +339,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 ### Sentry
 
 - [x] DevOps-936: configure the external Sentry URL and verify SAML login and Loop alert delivery to errors-ydb (2026-12-07) — [src](current/knowledge/log/2026-12-03-sentry-saml-login-url-prefix.md) — Applied in prod. The user confirmed SAML login, and Loop and n8n confirmed a fresh delivery at 19:05:57 MSK.
+- [ ] Proposed: route ssr-node to errors-c2c in the published Sentry to Loop n8n workflow and verify delivery (2026-12-11) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sentry-post-routed-by-n8n-2026-12-11)
 
 ### Zabbix
 
@@ -347,6 +348,9 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [ ] Deferred: review rabbitmq-test01 load and nomad-agent-test-01 memory alerts during the move to Kubernetes (2026-12-04) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md)
 - [x] DevOps-897: reconcile stale Zabbix agent interfaces for the recreated SQL stands, confirm monitoring scope for disabled sql-test6, and verify fresh passive data (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sql-passive-monitoring-after-recreation-2026-12-07) — Addresses updated, sql-test6 enabled, fresh passive values verified on all three 2026-12-07.
 - [ ] Deferred: revisit W32Time in the MSSQL base VM Ansible role after the stand rollout (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#windows-time-on-sql-test6-and-sql-test1-2026-12-07)
+- [ ] Proposed: replay disk warning recovery and reduce root filesystem flapping on nomad-agent-test-05 (2026-12-11) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11)
+- [x] Apply 30-minute memory trigger hysteresis on nomad-agent-test-01 through 09 (2026-12-11) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#nomad-test-memory-hysteresis-rollout-2026-12-11) — Verified same day, supersedes the five-minute pilot.
+- [x] Purge test11 exception history and shrink the MDF to 256 MiB (2026-12-11) — [src](current/knowledge/log/2026-12-06-nomad-test-agent05-exceptions-cleanup.md#december-11-mssql-test11-cleanup) — Verified zero rows after truncate and a 256 MiB MDF.
 
 ### web-autotests / Selenium
 

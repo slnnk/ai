@@ -99,7 +99,9 @@ data must be considered disposable, or snapshots/external storage must exist.
 6. Only after a successful pilot automate the schedule with preflight, a block on night CI
    runs, timeout, alert and an emergency manual command.
 
-## Open items: data still to collect
+## Data collection cancelled
+
+On 2026-12-11 the user cancelled the collection of parameters and costs for the night shutdown. The original data requirements are preserved below for historical reference.
 
 - The actual Nomad/Consul version and agent configuration.
 - The real list of jobs by type and their `disconnect`, `restart`, `reschedule`,

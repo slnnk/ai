@@ -624,6 +624,12 @@ The user then approved the same one-time exception history cleanup for test7. Ve
 
 Read-only checks on vk-ms1-nomad-agent-test-01 found 16.66 GiB available on root (82% used in df) and 60.44 GiB in containerd. Three running MSSQL containers matched all sqlservr process groups. YouDoLogsExceptions MDF sizes on test5, test14 and test15 were 776, 768 and 264 MiB respectively. The three data files together exceed three 256 MiB files by 1,040 MiB. No cleanup was requested for this check.
 
+## Agent 05 resource alert flapping, 2026-12-11
+
+Agent 05 generated 74% of test Zabbix deliveries to Loop in the seven-day sample. The root filesystem reached 94.16% used. Disk warnings followed the one-hour space forecast and the 10 GiB free-space boundary. Memory replay merged 32 events into four episodes with a five-minute recovery below 88%. [Channel and trigger evidence](../log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11).
+
+The same day, the operator approved and verified a one-time test11 exception-history cleanup (6.50 GiB MDF reduction) and host-specific 30-minute memory hysteresis on Nomad agents 01–09 in test Zabbix. [Rollout and read-back](../log/2026-12-03-zabbix-alert-infra-test-noise.md#nomad-test-memory-hysteresis-rollout-2026-12-11).
+
 ## VK test client pool, 2026-12-09
 
 DevOps-932 placement analysis selected client `08`. Nomad records drain completion on December 3 at 23:25:48 MSK. On December 9 the cluster had seven ready and eligible clients. Client `08` remained ready and ineligible with no allocations. [Assessment and verification](../log/2026-12-09-nomad-test-devops-932-client-scale-down.md).

@@ -25,9 +25,6 @@ Add b2b GitLab Runner configuration for gitlab-runner-docker3 in prod_selectel i
 - Validation: ansible-inventory with static `inventories/prod_selectel/hosts` works when `ANSIBLE_LOCAL_TEMP` is redirected to /tmp; static hosts use `gitlab-runner-dind03.youdo.corp`, while host_vars config file is `gitlab-runner-docker-3.yml` as requested/existing convention.
 - Security: secrets/tokens were not recorded here; refer to the repository inventory/secret storage workflow for actual values.
 
-Next steps:
-- Apply relevant gitlab-runner playbook against the docker3 host/terraform inventory when ready.
-
 ### 2026-06-04 gitlab-runner docker clean cron
 
 - Context: automation-services, role `roles/gitlab-runner`.
@@ -78,9 +75,9 @@ Next steps:
 - Validation: old S3 credential strings no longer present in config.toml; AccessKey/SecretKey line counts match on each host; gitlab-runner service is active on all three hosts.
 - Security: no secret values recorded.
 
-## Open items
+## Status
 
-- Apply the gitlab-runner playbook against the docker3 host/terraform inventory when ready.
+The playbook run on Selectel docker3 stayed open after the 2026-09-30 review. On 2026-12-11, the user confirmed the team had dropped Selectel docker3, so the backlog item was closed as cancelled.
 
 ## Portable lesson
 

@@ -21,3 +21,30 @@ Root available space increased from 9,205,526,528 to 24,934,825,984 bytes (91% t
 ## December 7 follow-up
 
 At 00:12 MSK root had 22.61 GiB available. The only active Zabbix problem was memory utilization (event 8700). MDF sizes on test12, test11 and test3 were 256, 512 and 512 MiB respectively. Read-only inspection.
+
+## December 11 mssql-test11 cleanup
+
+The user approved only the test11 SQL cleanup in this round. The running container's Nomad job label was `mssql-test11`. Before cleanup, SQL reported 444,337 rows in `YouDoLogsExceptions.dbo.Exceptions` and 6,646.47 MiB reserved for its base table. MDF file ID 1 was 6,912 MiB with 6,747.81 MiB used. Truncated the table and ran `DBCC SHRINKFILE (1, 256)`. In-transaction row count was zero. SQL reported a 256 MiB data file with 3.75 MiB used, and filesystem stat independently reported 268,435,456 bytes in snapshot 12372. The file decreased by 6.50 GiB. Root was 80% used with 19,753,603,072 bytes available at verification. This completes the one-time cleanup.
+
+## Task metrics: 2026-12-11-test11-cleanup-nomad-memory-hysteresis
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "2026-12-11-test11-cleanup-nomad-memory-hysteresis",
+  "created": "2026-12-11T17:12:36.501265+03:00",
+  "first_result": "unknown",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "implementation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": 0,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Explicit approval then SQL and filesystem read-back plus nine Zabbix trigger read-backs.",
+  "updated": "2026-12-11T17:12:36.501310+03:00"
+}
+```
