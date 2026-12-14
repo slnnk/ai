@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-12
+checked: 2026-12-14
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -457,6 +457,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md Findings and Changes. Read source and local client configuration without running DSH, activating skills from it or changing instructions.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-14T13:51:55.738222+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "ios-ci-3378362-approval",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "December 14 ios-ci job 3378362. Diagnosed with read-only checks, obtained explicit five-gem repair decision before runner changes, left persistent settings and CI untouched.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -481,7 +495,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-11T23:13:36.656515+00:00",
+  "updated": "2026-12-14T13:51:55.738222+00:00",
   "version": 1
 }
 ```

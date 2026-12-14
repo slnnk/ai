@@ -332,6 +332,8 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### ios-ci
 
+- [x] DevOps-944: published and verified [YouDoApp MR !3298](https://gitlab.youdo.sg/team-youdo-ios/YouDoApp/-/merge_requests/3298) into develop for native gem compilation. CI success optional, merge outside scope (2026-12-14) — [src](current/knowledge/log/2026-12-14-ios-ci-devops-944-native-gem-architecture.md)
+- [x] Isolated Prism 2.3.0 build on idcn-10 (2026-12-14): reproduced arm64 load failure without override and verified x86_64 import and parsing with CONFIGURE_ARGS — [src](current/knowledge/log/2026-11-09-ios-ci-job-3283802-ruby-prism-architecture.md#isolated-bundler-comparison-on-december-14)
 - [x] DevOps-911: idcn-10 CLT27.2 installed, brew update completed successfully and automatically rebuilt pkgconf3.0.10; pkgconf formula test and ARM SwiftLint0.65.1 stdin lint passed; developer mode restored off; job subsequently succeeded and user closed DevOps-911 on 2026-11-09 (agent did not retry CI) — [src](companies/youdo/knowledge/log/2026-11-09-ios-ci-job-3284126-swiftlint-sourcekit-architecture.md)
 - [x] Restore DNS reachability for `idcn-10`: user-approved Ethernet DNS `172.28.0.200` applied; default GitLab resolution/HTTPS pass, runner 93 online confirmed by GitLab GET at 21:32 MSK (2026-10-12) — [src](companies/youdo/knowledge/log/2026-10-12-ios-ci-runner-offline-dns-unreachable.md)
 - [x] DevOps-880: release/TestFlight API-key auth verified by successful job 3230246 (v4.233.0); user confirmed APPLE_DEVELOPER_USER may remain and removal is unnecessary. Cleanup cancelled; local backlog item closed, external ticket unchanged (2026-10-20) — [src](current/knowledge/log/2026-09-14-ios-ci-fastlane-spaceauth-service-key.md)

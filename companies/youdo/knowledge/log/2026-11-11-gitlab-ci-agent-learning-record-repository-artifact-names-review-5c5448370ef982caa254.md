@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-11-12
+checked: 2026-12-14
 tags: [agents, learning]
 ---
 # Agent learning: repository-artifact-names-review
@@ -36,6 +36,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "/home/slnnk/ai/current/knowledge/log/2026-11-12-android-farm-devops-922-wait-source-job.md",
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
+    },
+    {
+      "at": "2026-12-14T14:56:41.047940+00:00",
+      "cause": "Proposed the general branch format before checking how Fastlane consumes the branch. The user retained the original name after learning the CI impact.",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "devops-944-youdoapp-names",
+      "expected": "Apply canonical project/company naming and MR-text conventions, retain original/final proposals and user corrections, and evaluate subsequent applicable first attempts without treating approval alone as success.",
+      "outcome": "fail",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-944 work log: initial suffix conflicts with full branch YouTrack lookup. Proposed exact issue ID before editing. User declined and explicitly made CI optional. Original and final source recorded.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
     }
   ],
   "expected": "Apply canonical project/company naming and MR-text conventions, retain original/final proposals and user corrections, and evaluate subsequent applicable first attempts without treating approval alone as success.",
@@ -60,7 +74,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md",
   "task_id": "",
-  "updated": "2026-11-12T17:10:58.332683+00:00",
+  "updated": "2026-12-14T14:56:41.047940+00:00",
   "version": 1
 }
 ```

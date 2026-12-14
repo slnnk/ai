@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-10
+checked: 2026-12-14
 tags: [agents, learning]
 ---
 # Agent learning: repository-change-scope-review
@@ -113,6 +113,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-942 MR !4023 and task note: reviewed one tag change, two approvals, scoped staged diff and independently verified commit and MR.",
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-14T14:56:40.915910+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "devops-944-youdoapp-scope",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-944 preparation: compared clean 605f044f base and actual diff. Only six added lines in the approved Ruby setup. Snapshot matched and publication kept separate.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
     }
   ],
   "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
@@ -137,7 +151,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md",
   "task_id": "",
-  "updated": "2026-12-10T14:24:53.904630+00:00",
+  "updated": "2026-12-14T14:56:40.915910+00:00",
   "version": 1
 }
 ```

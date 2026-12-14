@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-12
+checked: 2026-12-14
 tags: [agents, learning]
 ---
 # Agent learning: proactive-cross-task-patterns
@@ -52,6 +52,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md Findings. Compared the C01 missed inspection, unnecessary reread and opt-in incident with prior closed decisions and the current search results.",
       "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md"
+    },
+    {
+      "at": "2026-12-14T13:51:55.604965+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "ios-ci-3378362-recurring",
+      "expected": "Compare related decisions and artifacts proactively. Tag reusable manual procedures in task metrics, review repeated errors and operations against prior solutions, propose the smallest justified scoped change and check its effect after acceptance. Preserve task isolation and keep inferred rules inactive until confirmed.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "ios-ci 3378362: compared jobs 3283802 and 3364511, found five affected gems beyond previous single Prism repairs. Recorded scoped build prevention proposal and operation key.",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md"
     }
   ],
   "exception": "A repeat alone cannot justify a change. Reuse an existing helper or honor a declined proposal unless new evidence changes the decision.",
@@ -77,7 +91,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md",
   "task_id": "",
-  "updated": "2026-12-11T23:25:33.856538+00:00",
+  "updated": "2026-12-14T13:51:55.604965+00:00",
   "version": 1,
   "when": "A manual procedure may recur, repeated evidence surfaces or a related task exposes a reusable improvement."
 }

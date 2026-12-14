@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-12
+checked: 2026-12-14
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -342,6 +342,34 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md#research-procedure-update. Checked the requested broad case and targeted counterexample against pinned evidence and verified the client entrypoint and procedure links.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-14T13:51:55.469828+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "ios-ci-3378362-verified",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "ios-ci job 3378362 December 14 repair. Defined imports, RDoc and Fastlane checks before repair, then tested the five exact versions, documentation hook and project Fastlane without running a release.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-14T14:57:55.746517+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "devops-944-youdoapp-checks",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-944 verification: exact runner shell step, platform tests, YAML comparison, approved diff digest, remote SHA, title and MR body verified. Pipeline reported separately.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -366,7 +394,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-11T23:29:07.454245+00:00",
+  "updated": "2026-12-14T14:57:55.746517+00:00",
   "version": 1
 }
 ```
