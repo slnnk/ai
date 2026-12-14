@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-25
+checked: 2026-12-12
 tags: [agents, learning]
 ---
 # Agent learning: scoped-startup-resumption
@@ -12,8 +12,21 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
+  "counterexample": "After one source changes, recompute its derived result and check dependents while retaining independently validated outputs.",
   "created": "2026-11-13T22:53:49.425699+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-11T23:15:46.581442+00:00",
+      "counterexample": "After one source changes, recompute its derived result and check dependents while retaining independently validated outputs.",
+      "decision": "adopted",
+      "exception": "Fresh operational checks and fresh dependencies remain required where applicable. A hash covers only declared inputs.",
+      "expected": "Read detailed instructions at task and action triggers, reuse available current text, retain sync, scoped queries and permissions, and keep a compact checkpoint in the existing long-task record. On local retry check hashes and preserve verified independent steps while fixing affected outputs.",
+      "revision": 2,
+      "source": "User requested hashed result reuse and preserving verified work on retry, items 4 and 5 on 2026-12-12. See personal/knowledge/log/2026-12-12-knowledge-base-six-learning-improvements.md",
+      "target": "/home/slnnk/ai/general/knowledge/README.md",
+      "when": "Selecting context, resuming work or retrying a local step."
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-13T22:59:54.596879+00:00",
@@ -38,7 +51,8 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
-  "expected": "Read detailed instructions at their task/action triggers; reuse fully available current rule text; retain sync, scoped learning queries and permissions; keep goal, scope, approvals, decisions, checks and next step in an existing long-task record.",
+  "exception": "Fresh operational checks and fresh dependencies remain required where applicable. A hash covers only declared inputs.",
+  "expected": "Read detailed instructions at task and action triggers, reuse available current text, retain sync, scoped queries and permissions, and keep a compact checkpoint in the existing long-task record. On local retry check hashes and preserve verified independent steps while fixing affected outputs.",
   "key": "scoped-startup-resumption",
   "kind": "explicit",
   "layer": "personal",
@@ -54,14 +68,15 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "global",
   "summary": "User approved task-scoped startup reading and compact state in existing long-task records after a concrete proposal.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-11-24T22:48:55.758553+00:00",
-  "version": 1
+  "updated": "2026-12-11T23:15:46.581442+00:00",
+  "version": 1,
+  "when": "Selecting context, resuming work or retrying a local step."
 }
 ```
 

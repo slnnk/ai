@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-12
+checked: 2026-12-12
 tags: [agents, learning]
 ---
 # Agent learning: proactive-cross-task-patterns
@@ -12,8 +12,21 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
+  "counterexample": "Two tasks use the same release vocabulary but one checks a checksum and one decides policy. Do not generate a common script from that match.",
   "created": "2026-11-11T18:01:49.746720+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-11T23:25:33.856538+00:00",
+      "counterexample": "Two tasks use the same release vocabulary but one checks a checksum and one decides policy. Do not generate a common script from that match.",
+      "decision": "adopted",
+      "exception": "A repeat alone cannot justify a change. Reuse an existing helper or honor a declined proposal unless new evidence changes the decision.",
+      "expected": "Compare related decisions and artifacts proactively. Tag reusable manual procedures in task metrics, review repeated errors and operations against prior solutions, propose the smallest justified scoped change and check its effect after acceptance. Preserve task isolation and keep inferred rules inactive until confirmed.",
+      "revision": 2,
+      "source": "personal/knowledge/log/2026-12-12-knowledge-base-recurring-operations.md#task. User requested implementation of the proposed workflow for recurring work in the DeepSeek Harness discussion.",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md",
+      "when": "A manual procedure may recur, repeated evidence surfaces or a related task exposes a reusable improvement."
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-12T08:21:35.257381+00:00",
@@ -25,9 +38,24 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "/home/slnnk/ai/personal/knowledge/log/2026-11-12-knowledge-base-karpathy-guidelines-review.md",
       "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md"
+    },
+    {
+      "at": "2026-12-11T23:13:47.415567+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-12-deepseek-harness-cases",
+      "expected": "Proactively compare relevant discussions and artifacts across tasks, identify recurring or independently visible problems, and propose evidence-backed scoped generalizations for confirmation; preserve task isolation and keep inferred rules inactive until confirmed.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md Findings. Compared the C01 missed inspection, unnecessary reread and opt-in incident with prior closed decisions and the current search results.",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md"
     }
   ],
-  "expected": "Proactively compare relevant discussions and artifacts across tasks, identify recurring or independently visible problems, and propose evidence-backed scoped generalizations for confirmation; preserve task isolation and keep inferred rules inactive until confirmed.",
+  "exception": "A repeat alone cannot justify a change. Reuse an existing helper or honor a declined proposal unless new evidence changes the decision.",
+  "expected": "Compare related decisions and artifacts proactively. Tag reusable manual procedures in task metrics, review repeated errors and operations against prior solutions, propose the smallest justified scoped change and check its effect after acceptance. Preserve task isolation and keep inferred rules inactive until confirmed.",
   "key": "proactive-cross-task-patterns",
   "kind": "explicit",
   "layer": "personal",
@@ -43,13 +71,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "global",
   "summary": "User clarified agents must detect common problems across tasks without requiring the user to identify their general scope.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/SKILL.md",
   "task_id": "",
-  "updated": "2026-11-12T08:21:35.257381+00:00",
-  "version": 1
+  "updated": "2026-12-11T23:25:33.856538+00:00",
+  "version": 1,
+  "when": "A manual procedure may recur, repeated evidence surfaces or a related task exposes a reusable improvement."
 }
 ```

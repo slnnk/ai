@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-11
+checked: 2026-12-12
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -267,6 +267,81 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "Company log 2026-12-03-zabbix-alert-infra-test-noise.md, December 11 rollout, and 2026-12-06-nomad-test-agent05-exceptions-cleanup.md, December 11 verification. SQL size and rows and filesystem bytes verified. Both Zabbix expressions and status of new and old triggers read back.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T22:17:19.240153+00:00",
+      "cause": "",
+      "event_id": "2026-12-12-harness2-official-demo",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Harness2 official demo 6868817: verified 39 source blob hashes, fresh two-mode report with 2 tasks and 0 failures, baseline and chosen output recomputed from CSV, and first-task experience copied into second-task context in both modes.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T22:39:43.697298+00:00",
+      "cause": "",
+      "event_id": "2026-12-12-harness2-ci-cases",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-harness2-gitlab-ci-pilot.md: checked five positive and negative controls before 40 CLI sessions, verified 30 checks per arm, model inputs, time, usage and empty library.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T23:03:43.955867+00:00",
+      "cause": "",
+      "event_id": "2026-12-12-query-examples-pilot-check",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-knowledge-base-decision-search-and-pilot-check.md: reproduced failures, checked result ranks and example anchors through local CLIs, compared all 72 KB conditions against committed inputs.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T23:16:45.776003+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "Defined three scoring checks per case before collecting responses, then reproduced a missing exception and verified the negative control.",
+      "effect": "unknown",
+      "event_id": "2026-12-12-six-learning-comparison",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-knowledge-base-six-learning-improvements.md: fixed behavioral checks, control, archived outputs, retest of one corrupted stage",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T23:25:34.117482+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "kb-20261212-recurring-operations-checks",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-knowledge-base-recurring-operations.md#findings. Verified a repeat across two task IDs, idempotent retry, separate layers, current revision and prior interval behavior.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T23:29:07.454245+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "kb-20261212-research-source-coverage-checks",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md#research-procedure-update. Checked the requested broad case and targeted counterexample against pinned evidence and verified the client entrypoint and procedure links.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -291,7 +366,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-11T14:12:46.652093+00:00",
+  "updated": "2026-12-11T23:29:07.454245+00:00",
   "version": 1
 }
 ```

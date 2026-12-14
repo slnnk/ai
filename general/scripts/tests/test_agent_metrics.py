@@ -1,4 +1,6 @@
 import argparse
+import contextlib
+import io
 import datetime as dt
 import json
 from pathlib import Path
@@ -42,6 +44,57 @@ class MetricsTests(unittest.TestCase):
                              + 'No task evidence yet; the empty sample proves no quality result. ' * 4
                              + '\n## Actions\n\nCollect task outcomes.\n\n## Limits\n\nCoverage unknown.\n')
 
+    def step(self, name='report', context='v1', verified=None, expected=2):
+        args = ['--root', str(self.root), '--data-dir', str(self.data), 'step',
+                '--task-id', 'task', '--step', name, '--context', context,
+                '--input', str(self.note), '--rule', str(self.root/'rule.md'),
+                '--output', str(self.root/name)]
+        if verified:
+            args.extend(['--verified', verified])
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = m.main(args)
+        self.assertEqual(result, expected, output.getvalue())
+        return output.getvalue().strip().split()[-1]
+
+    def test_receipt_requires_verified_output_and_identical_inputs(self):
+        rule = self.root / 'rule.md'
+        rule.write_text('rule')
+        token = self.step()
+        self.assertFalse(self.data.exists())
+        self.step(verified=token, expected=1)
+        output = self.root / 'report'
+        output.write_text('validated')
+        self.step(verified=token, expected=0)
+        self.step(expected=0)
+        self.step(context='v2')
+        rule.write_text('changed')
+        self.step()
+        self.step(verified=token, expected=1)
+        rule.write_text('rule')
+        self.step(expected=0)
+        self.note.write_text('new input')
+        self.step()
+        self.note.write_text('# Task\n\nEvidence for the fixture.\n')
+        output.write_text('changed')
+        self.step()
+        output.unlink()
+        self.step()
+        rule.unlink()
+        self.step(expected=1)
+
+    def test_retry_reuses_independent_outputs_until_shared_policy_changes(self):
+        (self.root/'rule.md').write_text('rule')
+        for name in ('one', 'two'):
+            token = self.step(name)
+            (self.root/name).write_text('result')
+            self.step(name, verified=token, expected=0)
+        (self.root/'two').write_text('broken')
+        self.step('two')
+        self.step('one', expected=0)
+        (self.root/'AGENTS.md').write_text('new policy')
+        self.step('one')
+
     def test_idempotent_update_is_one_task_and_preserves_first_failure(self):
         self.record(first_result='fail', corrections=2)
         before = self.note.read_text()
@@ -58,6 +111,70 @@ class MetricsTests(unittest.TestCase):
         report = m.snapshot(self.root, dt.date(2000, 1, 1), dt.date(2100, 1, 1))
         self.assertEqual(report['summary']['first_result'], {'unknown': 1})
         self.assertEqual(report['summary']['counts']['corrections'], dict(total=None, assessed=0, eligible=1))
+
+    def test_repeat_from_distinct_tasks_surfaces_once_and_keeps_source_pointers(self):
+        command = ['--root', str(self.root), 'record', '--state', 'closed', '--source', str(self.note),
+                   '--evidence', 'manual comparison', '--operation', 'build-compare', '--operation', 'build-compare']
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), patch.object(m, 'stamp', return_value='2026-11-11T12:00:00'):
+            self.assertEqual(m.main(command + ['--task-id', 'first']), 0)
+            self.assertEqual(m.main(command + ['--task-id', 'first']), 0)
+        self.assertNotIn('review repeated work', output.getvalue())
+        with contextlib.redirect_stdout(output), patch.object(m, 'stamp', return_value='2026-11-13T12:00:00'):
+            self.assertEqual(m.main(command + ['--task-id', 'next', '--operation', 'other']), 0)
+            self.assertEqual(m.main(command + ['--task-id', 'next', '--corrections', '1']), 0)
+        self.assertEqual(output.getvalue().count('review repeated work'), 1)
+        pending = self.prepare()
+        signal, = json.loads(Path(pending['snapshot']).read_text())['recurrences']
+        self.assertEqual((signal['key'], signal['count']), ('build-compare', 2))
+        self.assertEqual([e['task_id'] for e in signal['examples']], ['next', 'first'])
+        self.assertEqual(signal['examples'][0]['source'], 'personal/knowledge/log/task.md')
+        with patch.object(m, 'stamp', return_value='2026-11-14T12:00:00'):
+            self.record(task_id='next', evidence='reviewed again', operation=['build-compare'])
+        for day in (12, 14):
+            report = m.snapshot(self.root, dt.date(2026, 11, day), dt.date(2026, 11, day + 1))
+            self.assertEqual(report['recurrences'], [])
+
+    def test_recurrences_respect_layer_and_read_only_report(self):
+        other = self.root / 'current/knowledge/log/job.md'
+        other.write_text('# Job')
+        self.record(state='closed', operation=['manual-check'])
+        self.record(source=str(other), task_id='job', state='closed', operation=['manual-check'])
+        self.assertEqual(m.recurrences(self.root, m.tasks(self.root), []), [])
+        self.record(source=str(other), task_id='job-two', state='closed', operation=['manual-check'])
+        before = other.read_bytes()
+        for layer, expected in [('personal', 0), ('current', 1)]:
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(m.main(['--root', str(self.root), 'recurrences', '--layer', layer]), 0)
+            self.assertEqual(len(json.loads(output.getvalue())), expected)
+        self.assertEqual(before, other.read_bytes())
+        self.assertFalse(self.data.exists())
+
+    def test_invalid_operation_cannot_change_note(self):
+        before = self.note.read_bytes()
+        for state, value in [('open', 'manual'), ('closed', 'raw shell command'), ('closed', 'x'*81),
+                             ('closed', 'token=not-real-secret')]:
+            with self.assertRaises(m.learning.Invalid):
+                self.record(state=state, operation=[value])
+        self.assertEqual(before, self.note.read_bytes())
+
+    def test_rule_signals_require_two_failures_of_one_active_revision(self):
+        def event(day, outcome='fail', revision=2):
+            return dict(event_id=str(day), at=f'2026-11-{day}T12:00:00', outcome=outcome, revision=revision)
+        rule = dict(task_id='', layer='personal', scope='global', kind='explicit', key='verify',
+                    target='policy.md', decisions=[], revision=2,
+                    evaluations=[event(10, revision=1), event(11), event(12, 'pass'), event(13)])
+        def signals(day, **updates):
+            return m.recurrences(self.root, {}, [(self.note, dict(rule, **updates))],
+                                 dt.date(2026, 11, day), dt.date(2026, 11, day + 1))
+        self.assertEqual(signals(12), [])
+        self.assertEqual(signals(13)[0]['event_ids'], ['13', '11'])
+        self.assertEqual(signals(14), [])
+        self.assertEqual(signals(13, task_id='private', kind='task'), [])
+        self.assertEqual(signals(13, kind='inferred'), [])
+        for decision in ('rejected', 'superseded'):
+            self.assertEqual(signals(13, decisions=[dict(decision=decision)]), [])
 
     def test_interval_excludes_current_day_and_includes_changed_old_tasks(self):
         with patch.object(m, 'stamp', return_value='2026-11-13T15:00:00+03:00'):

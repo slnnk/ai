@@ -5,7 +5,7 @@ No model calls, scheduling, transcript copying or automatic policy edits.
 record updates one stable task ID; prepare does not mean reviewed.
 """
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import datetime as dt
 import hashlib
 import json
@@ -58,6 +58,13 @@ def validate(data):
             raise learning.Invalid('invalid counter: ' + key)
     for key in ('created', 'updated'):
         dt.datetime.fromisoformat(data[key])
+    operations = data.get('operations', {})
+    if not isinstance(operations, dict):
+        raise learning.Invalid('operations must map names to observation dates')
+    for name, observed in operations.items():
+        if not learning.SLUG.fullmatch(name) or len(name) > 80:
+            raise learning.Invalid('use a short lowercase kebab-case operation name')
+        dt.datetime.fromisoformat(observed)
     if not data.get('evidence'):
         raise learning.Invalid('evidence reference required, including for unknown outcomes')
     learning.reject_secrets(data)
@@ -99,6 +106,11 @@ def record(root, args):
         value = getattr(args, key)
         if value is not None:
             data[key] = value
+    added = set(getattr(args, 'operation', None) or ()) - data.get('operations', {}).keys()
+    for name in sorted(added):
+        if data['state'] != 'closed':
+            raise learning.Invalid('record manual operations at task closure')
+        data.setdefault('operations', {})[name] = stamp()
     if old and old['first_result'] != 'unknown' and data['first_result'] == 'unknown':
         raise learning.Invalid('do not erase an evidenced first-attempt result')
     if old and old['first_result'] == 'fail' and data['first_result'] != 'fail':
@@ -116,10 +128,53 @@ def record(root, args):
         text = text.rstrip() + '\n\n## Task metrics: ' + args.task_id + '\n\n' + payload + '\n'
     learning.atomic_write(path, text)
     print('agent-metrics: recorded task ' + args.task_id)
+    if added:
+        # Reuse the validated inventory. note_path resolves the current-layer symlink.
+        layer = 'personal' if path.parent == (root / 'personal/knowledge/log').resolve() else 'current'
+        inventory[args.task_id] = (root / layer / 'knowledge/log' / path.name, data)
+        for signal in recurrences(root, inventory, []):
+            if signal['layer'] == layer and signal['key'] in added:
+                print('agent-metrics: review repeated work: ' + json.dumps(signal))
+
+
+def local_time(value):
+    return dt.datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone()
 
 
 def local_day(value):
-    return dt.datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone().date()
+    return local_time(value).date()
+
+
+def recurrences(root, inventory, rules, start=dt.date.min, end=dt.date.max):
+    """Review pointers only. Keep the two newest examples and require fresh evidence."""
+    signals = []
+    manual = defaultdict(list)
+    for task_id, (path, task) in inventory.items():
+        if task['state'] != 'closed':
+            continue
+        source = path.relative_to(root)
+        for key, observed in task.get('operations', {}).items():
+            when = local_time(observed)
+            if when.date() < end:
+                manual[source.parts[0], key].append((when, task_id, str(source)))
+    for (layer, key), cases in sorted(manual.items()):
+        cases.sort(reverse=True)
+        if len(cases) >= 2 and cases[0][0].date() >= start:
+            signals.append(dict(kind='manual-operation', layer=layer, key=key, count=len(cases),
+                                examples=[dict(task_id=t, source=p) for _, t, p in cases[:2]]))
+    for path, rule in rules:
+        if rule['task_id'] or learning.state(rule) != 'active':
+            continue
+        failures = [event for event in rule['evaluations']
+                    if event['revision'] == rule['revision'] and event['outcome'] == 'fail'
+                    and local_day(event['at']) < end]
+        failures.sort(key=lambda e: local_time(e['at']), reverse=True)
+        if len(failures) >= 2 and local_day(failures[0]['at']) >= start:
+            signals.append(dict(kind='rule-failure', layer=rule['layer'], scope=rule['scope'],
+                                key=rule['key'], revision=rule['revision'], count=len(failures),
+                                record=str(path.relative_to(root)),
+                                event_ids=[e['event_id'] for e in failures[:2]]))
+    return signals
 
 
 def snapshot(root, start, end):
@@ -128,12 +183,15 @@ def snapshot(root, start, end):
                 if start <= local_day(d['updated']) < end]
     closed = [d for d in selected if d['state'] == 'closed']
     events = []
-    for path, rule in learning.records(root):
+    rules = learning.records(root)
+    for path, rule in rules:
         for event in rule['evaluations']:
             if start <= local_day(event['at']) < end:
                 events.append(dict(key=rule['key'], outcome=event['outcome'], at=event['at'],
                                    source=event['source'], rule_loaded=event['rule_loaded'],
                                    cause=event.get('cause', ''), record=str(path.relative_to(root)),
+                                   decision_point=event.get('decision_point', ''),
+                                   effect=event.get('effect', 'unknown'), contrast=event.get('contrast', ''),
                                    current_revision=event['revision'] == rule['revision']))
     counts = {}
     for key in COUNTS:
@@ -141,6 +199,7 @@ def snapshot(root, start, end):
         counts[key] = dict(total=sum(known) if known else None, assessed=len(known), eligible=len(closed))
     return dict(version=1, generated=stamp(), start=str(start), end_exclusive=str(end),
                 tasks=selected, rule_evaluations=events,
+                recurrences=recurrences(root, inventory, rules, start, end),
                 summary=dict(recorded_tasks=len(inventory), changed_tasks=len(selected), closed_tasks=len(closed),
                              first_result=dict(Counter(d['first_result'] for d in closed)),
                              final_result=dict(Counter(d['final_result'] for d in closed)), counts=counts),
@@ -152,7 +211,56 @@ def snapshot(root, start, end):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def file_identity(path):
+    path = path.expanduser().absolute()
+    if not path.is_file():
+        raise learning.Invalid(f'expected a readable regular file: {path}')
+    return (str(path), str(path.resolve(strict=True)), digest(path))
+
+
+def step(root, data_dir, args):
+    """Keep one verified receipt per independent, reproducible local step."""
+    if not all(value.strip() for value in (args.task_id, args.step, args.context)):
+        raise learning.Invalid('task ID, step and context must be nonempty')
+    job = fingerprint([str(root.resolve()), args.task_id, args.step])
+    receipt = data_dir / 'steps' / (job + '.json')
+    shared = [root / name for name in ('AGENTS.md', 'general/knowledge/README.md',
+                                      'general/skills/agent-learning/SKILL.md',
+                                      'general/skills/agent-learning/references/operations.md')]
+    rules = [file_identity(path) if path.exists() else None for path in shared]
+    rules.extend(file_identity(path) for path in args.rule)
+    inputs = [file_identity(path) for path in args.input]
+    outputs = [path.expanduser().absolute() for path in args.output]
+    key = fingerprint([job, args.context, inputs, rules, list(map(str, outputs))])
+    if args.verified is not None and args.verified != key:
+        raise learning.Invalid('step inputs changed since the check; verify again')
+    result = None
+    if all(path.is_file() for path in outputs):
+        result = fingerprint([file_identity(path) for path in outputs])
+    if args.verified is not None:
+        if not result:
+            raise learning.Invalid('cannot save incomplete outputs')
+        receipt.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        learning.atomic_write(receipt, json.dumps(dict(inputs=key, result=result)) + '\n')
+        print('step verified')
+        return 0
+    previous = read_json(receipt, {})
+    if result and previous == dict(inputs=key, result=result):
+        print('step reusable')
+        return 0
+    print(f'step needs work; input hash: {key}')
+    return 2
 
 
 def read_json(path, default=None):
@@ -221,12 +329,23 @@ def main(argv=None):
     for key in ('task-id', 'source', 'evidence'):
         rec.add_argument('--' + key, required=True)
     rec.add_argument('--state', choices=('open', 'closed'))
+    rec.add_argument('--operation', action='append', metavar='KEY',
+                     help='manual work worth checking for reuse at closure (repeatable, lowercase kebab-case)')
     rec.add_argument('--first-result', choices=OUTCOMES)
     rec.add_argument('--final-result', choices=(*OUTCOMES, 'partial'))
     for key in ('kind', 'model', 'session-id'):
         rec.add_argument('--' + key)
     for key in COUNTS:
         rec.add_argument('--' + key.replace('_', '-'), type=int)
+    check = sub.add_parser('step', help='check a local step or save it after verification')
+    for key in ('task-id', 'step', 'context'):
+        check.add_argument('--' + key, required=True)
+    check.add_argument('--input', type=Path, action='append', required=True)
+    check.add_argument('--rule', type=Path, action='append', default=[])
+    check.add_argument('--output', type=Path, action='append', required=True)
+    check.add_argument('--verified', metavar='INPUT_HASH', help='save checked outputs for the prior input hash')
+    repeats = sub.add_parser('recurrences', help='show repeat evidence in one layer, without writing')
+    repeats.add_argument('--layer', choices=('personal', 'current'), required=True)
     sub.add_parser('prepare')
     sub.add_parser('status')
     done = sub.add_parser('complete')
@@ -237,11 +356,17 @@ def main(argv=None):
                     else root.parent / (root.name + '-metrics'))
     data_dir = args.data_dir or default_data
     try:
+        if args.command == 'recurrences':
+            signals = recurrences(root, tasks(root), learning.records(root))
+            print(json.dumps([s for s in signals if s['layer'] == args.layer], indent=2))
+            return 0
         if args.command == 'status':
             print(json.dumps(dict(state=read_json(data_dir / 'state.json'),
                                   pending=read_json(data_dir / 'pending.json')), indent=2))
             return 0
         with learning.locked(root):
+            if args.command == 'step':
+                return step(root, data_dir, args)
             if args.command == 'record':
                 record(root, args)
             elif args.command == 'prepare':

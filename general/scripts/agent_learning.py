@@ -4,6 +4,8 @@
 Examples:
   agent_learning.py record --key respect-discussion --event-id session-1-msg-4 \\
     --scope global --system agents --kind explicit --summary 'Respect discussion mode' \\
+    --when 'A user asks for a plan' --exception 'Implementation is already requested' \\
+    --counterexample 'When asked to carry out the plan, do the authorized work' \\
     --expected 'Wait for implementation authorization' --source 'session:1/message:4'
   agent_learning.py query --scope global discussion
   agent_learning.py report
@@ -12,6 +14,7 @@ Canonical targets are references only: this tool never edits policy or executes 
 Queries default to global records, plus exact repo records when --repo is supplied.
 Explicit --scope current/personal includes that scope, matching repo layer, and globals.
 Active global rules bypass keyword/system filters; candidates follow keywords.
+Current wording and local decision examples rank above matches requiring history.
 resolve records actual user decisions; its --source must identify that authorization.
 Secret detection rejects basic obvious patterns; it is not exhaustive.
 Writer locks persist in the OS temporary directory, keyed by user and resolved KB root;
@@ -30,10 +33,15 @@ import re
 import stat
 import sys
 import tempfile
+from collections import Counter
+
+from kb_find import markdown_headings
 
 SLUG = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 SECRET = re.compile(r'(?i)bearer\s+[a-z0-9._~+/=-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:password|passwd|token|secret)\s*[=:]\s*[\"\']?(?!\$|<)[^\s\"\']{6,}|glpat-[a-z0-9_-]{15,}|gh[pousr]_[a-z0-9]{30,}')
 MARKER = '```agent-learning-json\n'
+CONDITIONS = ('when', 'exception', 'counterexample')
+EFFECTS = ('helped', 'hurt', 'unchanged', 'confounded', 'unknown')
 
 
 class Invalid(ValueError):
@@ -63,6 +71,26 @@ def identity(data):
     return tuple(data[k] for k in ('layer', 'key', 'scope', 'repo', 'task_id'))
 
 
+def validate_conditions(fields):
+    if not all(isinstance(fields.get(k), str) and fields[k].strip() for k in CONDITIONS):
+        raise Invalid('provide --when, --exception and --counterexample together for reusable rules')
+
+
+def validate_effect(event):
+    effect = event.get('effect', 'unknown')
+    if effect not in EFFECTS:
+        raise Invalid('invalid rule effect')
+    if not isinstance(event.get('contrast', ''), str):
+        raise Invalid('invalid comparison evidence')
+    if effect != 'unknown':
+        if event['outcome'] == 'not-applicable' or event['rule_loaded'] == 'no':
+            raise Invalid('cannot attribute an effect to an inapplicable or unloaded rule')
+        if not event.get('contrast', '').strip():
+            raise Invalid('a measured effect requires --contrast describing the comparison')
+        if effect in ('helped', 'hurt') and event['rule_loaded'] != 'yes':
+            raise Invalid('a directional effect requires evidence that the rule was loaded')
+
+
 def validate(d, check_target=True):
     required = {'version', 'key', 'scope', 'layer', 'repo', 'system', 'kind', 'summary',
                 'expected', 'task_id', 'target', 'occurrences', 'evaluations', 'created', 'updated', 'decisions', 'revision'}
@@ -90,6 +118,8 @@ def validate(d, check_target=True):
         raise Invalid('repo must be a resolved absolute path')
     if (d['kind'] == 'task') != bool(d['task_id']):
         raise Invalid('task kind requires task-id; other kinds forbid task-id')
+    if any(key in d for key in CONDITIONS):
+        validate_conditions(d)
     if d['target']:
         if not isinstance(d['target'], str):
             raise Invalid('invalid canonical target')
@@ -114,6 +144,10 @@ def validate(d, check_target=True):
                 raise Invalid('invalid evaluation revision snapshot')
             if collection == 'evaluations' and (event.get('outcome') not in ('pass', 'fail', 'not-applicable') or event.get('rule_loaded') not in ('yes', 'no', 'unknown')):
                 raise Invalid('invalid evaluation')
+            if 'decision_point' in event and not isinstance(event['decision_point'], str):
+                raise Invalid('invalid decision point')
+            if collection == 'evaluations':
+                validate_effect(event)
     if not isinstance(d['revision'], int) or d['revision'] < 1 or not isinstance(d['decisions'], list):
         raise Invalid('invalid lifecycle schema')
     for decision in d['decisions']:
@@ -135,7 +169,8 @@ def render(d):
             f'{MARKER}{body}\n```\n')
 
 
-def records(root, repair=None):
+def records(root, repair=None, *, notes=None):
+    """Optionally retain the Markdown after each record for the scoped query."""
     result, seen = [], set()
     for layer in ('personal', 'current'):
         folder = root / layer / 'knowledge' / 'log'
@@ -144,7 +179,7 @@ def records(root, repair=None):
                 text = path.read_text(encoding='utf-8')
                 if text.count(MARKER) != 1:
                     raise Invalid('missing or duplicate data block')
-                payload, end, _ = text.split(MARKER, 1)[1].partition('\n```')
+                payload, end, tail = text.split(MARKER, 1)[1].partition('\n```')
                 if not end:
                     raise Invalid('unterminated data block')
                 data = json.loads(payload)
@@ -172,6 +207,8 @@ def records(root, repair=None):
                     raise Invalid('duplicate record identity')
                 seen.add(ident)
                 result.append((path, data))
+                if notes is not None:
+                    notes[path] = tail
             except (ValueError, OSError, TypeError, KeyError) as error:
                 raise Invalid(f'corrupted store: {path}: {error}') from error
     return result
@@ -227,6 +264,9 @@ def locked(root):
 def mutate(root, a):
     items = records(root, repair=a if a.command in ('link-rule', 'resolve') else None)
     stamp = now()
+    conditions = {key: getattr(a, key) for key in CONDITIONS if getattr(a, key, None) is not None}
+    if conditions:
+        validate_conditions(conditions)
     if a.command == 'record':
         if not SLUG.fullmatch(a.key) or not SLUG.fullmatch(a.system):
             raise Invalid('key and system must be lowercase kebab-case')
@@ -245,24 +285,32 @@ def mutate(root, a):
             path, d = existing[0]
             same = [e for e in d['occurrences'] if e['event_id'] == a.event_id]
             if same:
-                if any(same[0].get(k) != v for k, v in [('source', a.source), ('summary', a.summary), ('expected', a.expected), ('cause', a.cause)]):
+                fields = dict(source=a.source, summary=a.summary, expected=a.expected, cause=a.cause,
+                              decision_point=a.decision_point, **conditions)
+                if any(same[0].get(k, '') != v for k, v in fields.items()):
                     raise Invalid('event id already has different content')
                 print('unchanged: event already recorded')
                 return
             if d['summary'] != a.summary or d['expected'] != a.expected:
                 raise Invalid('correction wording changed; use resolve with summary/expected first')
+            if any(d.get(k) != v for k, v in conditions.items()):
+                raise Invalid('use resolve to change rule conditions')
             if any(d[k] != v for k, v in [('kind', a.kind), ('system', a.system), ('task_id', a.task_id)]):
                 raise Invalid('existing identity has different kind/system/task; use another key')
             if target and d['target'] != target:
                 raise Invalid('use link-rule to change canonical target')
         else:
+            if a.kind in ('explicit', 'inferred'):
+                validate_conditions(conditions)
             d = dict(version=1, key=a.key, scope=a.scope, layer=layer, repo=repo,
                      system=a.system, kind=a.kind, summary=a.summary, expected=a.expected,
-                     task_id=a.task_id, target=target, occurrences=[], evaluations=[], decisions=[], revision=1, created=stamp, updated=stamp)
+                     task_id=a.task_id, target=target, occurrences=[], evaluations=[], decisions=[],
+                     revision=1, created=stamp, updated=stamp, **conditions)
             digest = hashlib.sha256(json.dumps(ident).encode()).hexdigest()[:20]
             path = root / layer / 'knowledge' / 'log' / f'{stamp[:10]}-{a.system}-agent-learning-record-{a.key}-{digest}.md'
         d['occurrences'].append(dict(event_id=a.event_id, source=a.source, agent=a.agent,
-                                     summary=a.summary, expected=a.expected, cause=a.cause, at=stamp))
+                                     summary=a.summary, expected=a.expected, cause=a.cause,
+                                     decision_point=a.decision_point, at=stamp, **conditions))
     else:
         path, d = select(items, a)
         if a.command == 'resolve':
@@ -275,21 +323,26 @@ def mutate(root, a):
                 d['summary'] = a.summary
             if a.expected:
                 d['expected'] = a.expected
-            d['decisions'].append(dict(decision=a.decision, source=a.source, at=stamp, revision=d['revision'], target=d['target'], expected=d['expected']))
+            d.update(conditions)
+            d['decisions'].append(dict(decision=a.decision, source=a.source, at=stamp,
+                                       revision=d['revision'], target=d['target'], expected=d['expected'],
+                                       **{k: d[k] for k in CONDITIONS if k in d}))
         elif a.command == 'link-rule':
             new_target = target_ref(a.target)
             if d['target'] != new_target:
                 d['revision'] += 1
             d['target'] = new_target
         else:
+            fields = dict(outcome=a.outcome, source=a.source, rule_loaded=a.rule_loaded, cause=a.cause,
+                          decision_point=a.decision_point, effect=a.effect, contrast=a.contrast)
             existing = [e for e in d['evaluations'] if e['event_id'] == a.event_id]
             if existing:
-                if any(existing[0].get(k) != v for k, v in [('outcome', a.outcome), ('source', a.source), ('rule_loaded', a.rule_loaded), ('cause', a.cause)]):
+                if any(existing[0].get(k, 'unknown' if k == 'effect' else '') != v for k, v in fields.items()):
                     raise Invalid('evaluation id already has another outcome or source')
                 print('unchanged: evaluation already recorded')
                 return
-            d['evaluations'].append(dict(event_id=a.event_id, source=a.source, outcome=a.outcome,
-                                          rule_loaded=a.rule_loaded, cause=a.cause, at=stamp, revision=d['revision'], target=d['target'], expected=d['expected']))
+            d['evaluations'].append(dict(event_id=a.event_id, at=stamp, revision=d['revision'],
+                                         target=d['target'], expected=d['expected'], **fields))
     d['updated'] = stamp
     validate(d)
     if not a.dry_run:
@@ -312,6 +365,51 @@ def state(d):
     return 'active' if d['target'] and (d['kind'] == 'explicit' or decision == 'adopted') else 'linked' if d['target'] else 'recorded'
 
 
+def decision_examples(notes):
+    """Index local example text and link labels without opening referenced files."""
+    lines = notes.splitlines()
+    headings = list(markdown_headings(lines))
+    for pos, (start, level, title, anchor) in enumerate(headings):
+        if title.casefold() != 'decision example':
+            continue
+        end = next((i for i, depth, _, _ in headings[pos + 1:] if depth <= level), len(lines))
+        body = ' '.join(lines[start + 1:end])
+        body = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', body)
+        yield anchor, ' '.join(body.casefold().split())
+
+
+def query_match(d, notes, terms):
+    """Classify a scoped hit by the evidence needed to satisfy every term."""
+    fields = ('key', 'system', 'summary', 'expected', 'scope', 'layer', 'repo', 'task_id', 'kind', 'target')
+    current = '\n'.join(d.get(key) or '' for key in fields + CONDITIONS).casefold()
+    examples = list(decision_examples(notes))
+    anchor = examples[0][0] if examples else ''
+    missing = [term for term in terms if term not in current]
+    if not missing:
+        return 'topical', 'current rule', anchor
+    def matching_example(words):
+        return next((ref for ref, body in examples if all(word in body for word in words)), '')
+
+    example = matching_example(missing)
+    if example:
+        return 'topical', 'decision example', example
+
+    # A query may combine current wording, a local example and an old event.
+    history = []
+    unmatched = set(missing)
+    for field in ('occurrences', 'evaluations', 'decisions'):
+        evidence = '\n'.join(str(value) for event in d[field] for value in event.values()).casefold()
+        found = {term for term in missing if term in evidence}
+        if found:
+            history.append(field)
+            unmatched -= found
+    if history:
+        example = matching_example(unmatched) if unmatched else anchor
+        if not unmatched or example:
+            return 'history only', 'history only (' + ', '.join(history) + ')', example
+    return 'background globals', 'global obligation', anchor
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--root', type=Path, default=Path.home() / 'ai')
@@ -327,6 +425,9 @@ def main(argv=None):
     rec.add_argument('--agent', default='unknown')
     rec.add_argument('--target')
     rec.add_argument('--cause', default='')
+    rec.add_argument('--decision-point', default='', help='observable choice and the evidence available then')
+    for field in CONDITIONS:
+        rec.add_argument('--' + field, help='required for new explicit or inferred rules')
     rec.add_argument('--dry-run', action='store_true')
     for name in ('link-rule', 'verify', 'resolve'):
         p = sub.add_parser(name)
@@ -342,6 +443,8 @@ def main(argv=None):
             p.add_argument('--target')
             p.add_argument('--summary')
             p.add_argument('--expected')
+            for field in CONDITIONS:
+                p.add_argument('--' + field)
         elif name == 'link-rule':
             p.add_argument('--target', required=True)
         else:
@@ -350,6 +453,9 @@ def main(argv=None):
             p.add_argument('--outcome', choices=['pass', 'fail', 'not-applicable'], required=True)
             p.add_argument('--rule-loaded', choices=['yes', 'no', 'unknown'], default='unknown')
             p.add_argument('--cause', default='')
+            p.add_argument('--decision-point', default='', help='first observable choice that changed the result')
+            p.add_argument('--effect', choices=EFFECTS, default='unknown')
+            p.add_argument('--contrast', default='', help='comparison supporting the effect of this revision')
     q = sub.add_parser('query', help='read scoped evidence; no writes')
     q.add_argument('--scope', choices=['global', 'current', 'personal', 'repo'])
     q.add_argument('--system')
@@ -359,7 +465,12 @@ def main(argv=None):
     q.add_argument('--limit', type=int, default=8)
     q.add_argument('--offset', type=int, default=0)
     q.add_argument('keywords', nargs='*')
-    sub.add_parser('report', help='count evidence and actual evaluations; no writes')
+    report = sub.add_parser('report', help='count evidence and actual evaluations; no writes')
+    report.add_argument('--key', help='include revision-level evidence for one rule')
+    report.add_argument('--scope', choices=['global', 'current', 'personal', 'repo'])
+    report.add_argument('--repo')
+    report.add_argument('--layer', choices=['current', 'personal'])
+    report.add_argument('--task-id', default='')
     sub.add_parser('check', help='validate store and canonical references; no writes')
     a = ap.parse_args(argv)
     root = a.root.expanduser().resolve()
@@ -372,11 +483,14 @@ def main(argv=None):
                 with locked(root):
                     mutate(root, a)
             return 0
-        items = records(root)
+        notes = {} if a.command == 'query' else None
+        items = records(root, notes=notes)
         if a.command == 'query':
             if a.limit < 1 or a.offset < 0:
                 raise Invalid('limit must be positive and offset nonnegative')
+            terms = [word.casefold() for word in a.keywords]
             matches = []
+            counts = Counter()
             for path, d in items:
                 if disposition(d) in ('rejected', 'superseded') and not a.include_history:
                     continue
@@ -394,26 +508,31 @@ def main(argv=None):
                     continue
                 if d['task_id'] and d['task_id'] != a.task_id:
                     continue
-                hay = json.dumps(d, ensure_ascii=False).casefold()
-                if not (d['scope'] == 'global' and state(d) == 'active') and not all(word.casefold() in hay for word in a.keywords):
+                group, reason, anchor = query_match(d, notes[path], terms)
+                if group == 'background globals' and not (d['scope'] == 'global' and state(d) == 'active'):
                     continue
-                matches.append((path, d))
-            def relevance(item):
-                _, d = item
-                exact = d['key'].casefold() in [w.casefold() for w in a.keywords]
-                topical = all(w.casefold() in json.dumps(d, ensure_ascii=False).casefold() for w in a.keywords)
+                counts[group] += 1
                 specific = (bool(d['task_id']), d['scope'] == 'repo', d['scope'] != 'global')
-                return (exact, topical, specific, state(d) == 'active', d['updated'], d['key'])
+                rank = (d['key'].casefold() in terms, group == 'topical', group == 'history only',
+                        specific, state(d) == 'active', d['updated'], d['key'])
+                matches.append((rank, path, d, reason, anchor))
 
-            matches.sort(key=relevance, reverse=True)
+            matches.sort(key=lambda item: item[0], reverse=True)
             page = matches[a.offset:a.offset + a.limit]
-            for path, d in page:
+            for _, path, d, reason, anchor in page:
                 print(f'{d["key"]} [{state(d)}; {d["kind"]}; {d["scope"]}; {d["system"]}] {d["summary"]}')
                 print(f'  expected: {d["expected"]}; applicability: {d["repo"] or d["scope"]}' + (f'; task: {d["task_id"]}' if d['task_id'] else ''))
+                if 'when' in d:
+                    for field in CONDITIONS:
+                        print(f'  {field}: {d[field]}')
                 print(f'  canonical: {d["target"] or "none"}; evidence: {path}; occurrences: {len(d["occurrences"])}')
+                if terms and reason != 'global obligation':
+                    print(f'  match: {reason}')
+                if anchor:
+                    print(f'  example: {path}#{anchor}')
             if matches:
-                topical = sum(all(w.casefold() in json.dumps(d, ensure_ascii=False).casefold() for w in a.keywords) for _, d in matches)
-                print(f'coverage: topical: {topical}; background globals: {len(matches) - topical}')
+                print(f'coverage: topical: {counts["topical"]}; history only: {counts["history only"]}; '
+                      f'background globals: {counts["background globals"]}')
                 print(f'showing {len(page)} of {len(matches)}; offset {a.offset}')
                 if a.offset + len(page) < len(matches):
                     command = [sys.executable, str(Path(__file__).resolve()), '--root', str(root), 'query']
@@ -429,6 +548,21 @@ def main(argv=None):
         elif a.command == 'check':
             print(f'valid: {len(items)} records' if items else 'store missing or empty (no records)')
         else:
+            if a.key:
+                path, rule = select(items, a)
+                items = [(path, rule)]
+                print(f'{rule["key"]} [{state(rule)}] revision {rule["revision"]}: {path}')
+                for event in rule['occurrences']:
+                    if event.get('decision_point'):
+                        print(f'  {event["event_id"]}: {event["decision_point"]} ({event["source"]})')
+                for event in rule['evaluations']:
+                    print(f'  r{event["revision"]} {event["event_id"]}: {event["outcome"]}, '
+                          f'effect={event.get("effect", "unknown")}; {event["source"]}')
+                    for field in ('decision_point', 'contrast'):
+                        if event.get(field):
+                            print(f'    {field}: {event[field]}')
+            elif any((a.scope, a.repo, a.layer, a.task_id)):
+                raise Invalid('report filters require --key')
             historical = [e for _, d in items for e in d['evaluations'] if e.get('revision') != d['revision'] or disposition(d) in ('rejected', 'superseded')]
             evaluated = [e for _, d in items for e in d['evaluations'] if e.get('revision') == d['revision'] and disposition(d) not in ('rejected', 'superseded')]
             tested = [e for e in evaluated if e['outcome'] in ('pass', 'fail')]
@@ -437,6 +571,8 @@ def main(argv=None):
             print(f'evaluated: {len(evaluated)}; applicable tested: {len(tested)}; pass: {passed}; fail: {len(tested)-passed}; not-applicable: {len(evaluated)-len(tested)}')
             print(f'historical evaluations (excluded): {len(historical)}')
             print('success rate: ' + (f'{passed}/{len(tested)}' if tested else 'unknown (no applicable tests)'))
+            effects = Counter(e.get('effect', 'unknown') for e in tested)
+            print('current rule effects: ' + ', '.join(f'{name}={effects[name]}' for name in EFFECTS))
         return 0
     except (Invalid, OSError) as error:
         print(f'agent-learning: {error}', file=sys.stderr)

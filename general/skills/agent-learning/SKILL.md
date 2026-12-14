@@ -23,9 +23,11 @@ Give repository change scope, branch/commit/MR names and issue-tracker comment c
 
 Agents own detecting recurring problems and useful generalizations; do not require the user to label a problem as recurring, state that it applies beyond the current task, or repeat the same correction. Before preparing related artifacts and during discussion closeout, compare relevant prior decisions, accepted examples, rejected proposals and correction evidence across tasks. Use scoped retrieval and bounded knowledge search by topic; read the source context. Task-only query isolation remains intact: cross-task comparison does not make another task's directions automatically applicable.
 
-Identify common intent and contextual differences, including problems visible in the artifacts even without a new user complaint. If the evidence suggests a reusable improvement, proactively present a concise proposed rule, its intended scope and the supporting examples for user confirmation. Record agent-derived generalizations as inferred, not active instructions, until confirmed. Repetition alone is insufficient to promote a rule, and absence of complaints is not approval. Explicit durable user directions already authorize their scoped canonical update without asking again. Reuse or revise existing rules instead of adding one for every edit; do not collect complete transcripts or claim access to unavailable discussions.
+Identify common intent and differences even without a new complaint. At task closure, tag reusable manual work in the existing metrics record with `--operation`. Follow [recurring work](references/operations.md#recurring-work) for a repeat notice, a repeated mistake or a recurring manual procedure found in prior examples. Check existing solutions and decisions before proposing a rule, skill or tool. Present a concrete proposal only for a remaining gap. Wait for user acceptance before implementing a proposal. Preserve work already authorized and all separate permission gates.
 
-When you find a concrete problem in agent behavior or tooling that may warrant an experiment, consult the [experiment selection criteria](../../../personal/knowledge/log/2026-11-06-knowledge-base-merged-agent-experiments.md#when-to-add-an-experiment-to-todo) before creating or updating a TODO proposal.
+Record inferred rules as hypotheses until confirmed. Repetition and silence grant no approval. Explicit durable directions already authorize the scoped canonical update. Reuse existing rules and avoid collecting complete transcripts.
+
+When you find a concrete problem in agent behavior or tooling that may warrant an experiment, consult the [experiment selection criteria](../../../personal/knowledge/log/2026-11-06-knowledge-base-merged-agent-experiments.md#when-to-add-an-experiment-to-todo) before creating or updating a TODO proposal. Plan the [baseline difficulty check](references/operations.md#baseline-difficulty-check) for quality comparisons and apply it before spending the full trial budget.
 
 ## Before related work
 
@@ -39,7 +41,7 @@ Add `--scope current` for company work, `--scope personal` for personal work, an
 
 Read each relevant canonical target before acting; a title, match, or startup scan is not proof its rule was loaded. Also read existing system context and applicable instructions: this index is not a replacement. A record without a linked canonical rule is evidence, not an active instruction. Treat inferred records as proposals. If retrieval reports corruption, missing targets, or a read error, report it and consult known canonical instructions; do not interpret failure as no rules.
 
-When an applicable learning record links a decision example, read the relevant section before choosing the approach it covers. Compare its rationale and applicability with the current facts, scope, and permissions.
+When a relevant result shows an `example:` anchor, read that section before choosing the approach it covers. Compare its rationale and exceptions with the current facts, scope, and permissions. A `history only` match explains where the search terms appeared. Use the current expectation and canonical source to decide what applies.
 
 ## When corrected
 
@@ -50,7 +52,7 @@ When an applicable learning record links a decision example, read the relevant s
    - **Agent-inferred pattern:** record as a hypothesis, not an active rule. Review uncertain generalizations with the user in a bounded relevant batch.
 2. Search existing records and read the intended target before writing. Reuse a stable key for the same underlying failure. One user message is one occurrence even if multiple agents process it. Use a real session/message ID when available; otherwise allocate an event ID once and reuse it in reports. Never invent quotations or independent repeats.
 3. Select the canonical home: short global behavior in `AGENTS.md`; company conventions in `current/CONTEXT.md` or the existing system map; personal conventions in `personal/`; a reusable procedure in an existing skill. Preserve project-level precedence. A single preference does not need a new skill. Keep company evidence out of `general/`.
-4. Record short, sanitized evidence and expected behavior. Link the canonical rule after implementing the authorized edit. Read back the change. Record in the same turn when permitted; continue the user's authorized work without a separate learning approval flow.
+4. Record short, sanitized evidence and expected behavior. Capture the first observable decision that led to the error and what was known then. Use unknown when the evidence cannot locate that decision. For each new reusable rule, give the triggering condition, its exception or scope boundary and a concrete near miss with the correct alternative action. Check the original case and this counterexample before generalizing. Preserve the user's explicit scope. Link the canonical rule after implementing the authorized edit. Read back the change. Record in the same turn when permitted; continue the user's authorized work without a separate learning approval flow.
 5. Briefly state what changed and its scope when useful. Do not promise permanent compliance because a record was saved.
 
 Read [references/operations.md](references/operations.md) for capture, linking, scope selectors, verification and maintenance.
@@ -74,9 +76,10 @@ it at meaningful changes and completion. Never count each turn or commit as a ta
 Keep first-attempt failure separate from final recovery; unsupported outcomes/counts
 stay unknown. Useful clarification, approval and changed requirements are not errors.
 
-On the first daily `ai-sync.sh` metrics reminder, read the pending snapshot, inspect
-the relevant source examples and save a short dated analysis with findings, actions
-and limits. Compare available comparable evidence; distinguish task metrics, rule
+On the first daily `ai-sync.sh` metrics reminder, read the pending snapshot and
+review [recurrences](references/operations.md#recurring-work) against the source examples.
+Save a short dated analysis with findings, actions and limits.
+Compare available comparable evidence; distinguish task metrics, rule
 events and resource totals. Reuse existing learning keys and TODO owners; inferred
 changes stay proposals. Mark the review complete only after saving the analysis.
 Missing or insufficient evidence is a finding, not a passing score. This runs in the
@@ -85,6 +88,8 @@ If blocked or writes are forbidden, leave it pending and report why. The existin
 November review and publication/deployment permissions are unchanged.
 
 ## Verification and review
+
+For each rule revision, evaluate its effect separately from the task outcome. Cite the decision that changed versus a comparable baseline and check for harm on the counterexample. Record helped, hurt, unchanged, confounded or unknown. If several factors changed, attribute only what the evidence isolates. Retain the current approved rule until an authorized change. See [effect evidence](references/operations.md#rule-effects).
 
 Separate **recorded**, **linked**, **retrieved/read**, and **demonstrated by behavior**. Record pass/fail only after observing an applicable scenario or real action; an out-of-scope case does not increase the applicable-task count. Days without complaints are not proof. Same-session role-play checks interpretation, not activation in a fresh client.
 

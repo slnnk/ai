@@ -92,6 +92,11 @@ no runtime agent used an experimental model configuration for this planning task
 
 ## Common proposed protocol
 
+On December 12 the user adopted the [baseline difficulty check](../../../general/skills/agent-learning/references/operations.md#baseline-difficulty-check)
+for quality comparisons. Include it when proposing an experiment and apply it before
+the full comparison. Record the baseline failure, counterexample, decision to proceed
+or stop, and evidence for the effect of the change separately from task success.
+
 The starting setup should be small and shared across selected experiments:
 
 - Use representative sanitized cases and identical initial fixtures in each arm;

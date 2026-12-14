@@ -371,7 +371,7 @@ Add a dependency only for a concrete need that the existing options cannot meet.
 | `general/scripts/new_note.py log\|system\|recipe ...` | create a note with correct path, name and frontmatter |
 | `general/scripts/kb_find.py <keywords>` | compact search: path, system, status, checked, title and matching lines per note |
 | `general/scripts/agent_learning.py --help` | record, retrieve and check scoped correction-learning evidence; workflow in `general/skills/agent-learning/SKILL.md` |
-| `general/scripts/agent_metrics.py --help` | record task outcomes in existing notes; prepare daily evidence and acknowledge a saved analysis, without model calls |
+| `general/scripts/agent_metrics.py --help` | record task outcomes and manual operations, [review recurrences](../skills/agent-learning/references/operations.md#recurring-work), verify local steps and manage daily evidence |
 | `general/scripts/agent_lint.py [--force] [paths ...]` | report-only agnix for changed instructions/skills/settings; successful input hashes and sanitized report in `~/ai-data/agnix/`; sync fallback runs before same-day Git skip |
 | `general/scripts/agnix_update.py [--force]` | daily official stable agnix check and verified local update; machine-local state in `~/ai-data/agnix/` |
 | `general/scripts/token_usage.py [--days N] [--kb] [--brief]` | token totals of Claude Code and Codex sessions per project/model, top sessions; `--kb` counts requested knowledge-base reads (kb_find, search, INDEX, full vs partial); Codex nested shell calls use static Node.js/Acorn parsing with explicit coverage; full KiB estimates current note sizes, not tokens; run weekly by `ai-sync.sh` into `personal/usage/` |
@@ -401,6 +401,13 @@ Prompts for recurring jobs live in `general/prompts/` (`normalize-notes.md`,
   they provide it.
 
 ## Task resumption
+
+For retryable local work, split independent outputs into steps. Before reusing a result,
+compare the hashes of its inputs, rules, task conditions and output using the
+[step check](../skills/agent-learning/references/operations.md#verified-local-steps).
+Keep verified independent work. On failure, take the last candidate and the exact
+validation error, correct the affected part and recheck it and its dependents.
+Revalidate a missing or stale receipt before reuse. Recheck live state independently.
 
 For a long task, keep a compact current checkpoint in its existing task record at
 meaningful state changes and before an interruption or handoff when possible. Record:

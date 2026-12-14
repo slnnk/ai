@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-08
+checked: 2026-12-12
 tags: [agents, learning]
 ---
 # Agent learning: simplest-sufficient-solution
@@ -47,6 +47,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-08-gitlab-ci-business-ui-autotest-autostart.md; removed only local UI play block and checked matching API smoke and manual UI jobs",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-11T23:13:36.787299+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-12-deepseek-harness-simplicity",
+      "expected": "Prefer the simplest solution meeting the request and verified constraints; add conditions, exceptions, configuration or abstractions only for concrete needs; remove unnecessary complications while preserving required behavior and safeguards.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md Findings. Checked existing lookup examples, skill policy, and plugin state before deciding against a new runtime or hook.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Prefer the simplest solution meeting the request and verified constraints; add conditions, exceptions, configuration or abstractions only for concrete needs; remove unnecessary complications while preserving required behavior and safeguards.",
@@ -71,7 +85,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-08T12:37:25.188184+00:00",
+  "updated": "2026-12-11T23:13:36.787299+00:00",
   "version": 1
 }
 ```

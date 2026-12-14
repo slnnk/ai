@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-11
+checked: 2026-12-12
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -421,6 +421,42 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11: Loop and Zabbix API reads, read-only host inspection, proposals only.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-11T22:11:01.469857+00:00",
+      "cause": "",
+      "event_id": "2026-12-12-harness2-setup-discussion",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Harness2 setup discussion on 2026-12-12: inspected upstream docs and source, delivered setup instructions within the requested how-to scope.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-11T22:54:11.606678+00:00",
+      "cause": "",
+      "event_id": "2026-12-12-harness2-review",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-harness2-implementation-review.md: inspected sources and prior traces, recorded two proposals for decision within research scope.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-11T23:13:36.656515+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-12-deepseek-harness-review",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-12-agents-deepseek-harness.md Findings and Changes. Read source and local client configuration without running DSH, activating skills from it or changing instructions.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -445,7 +481,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-11T14:06:27.276322+00:00",
+  "updated": "2026-12-11T23:13:36.656515+00:00",
   "version": 1
 }
 ```
