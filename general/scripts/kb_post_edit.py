@@ -28,14 +28,16 @@ def touched_paths(jcode):
     return (cwd / name for name in PATCH_PATH.findall(patch))
 
 
-def kb_notes(paths):
+def kb_notes(paths, *, include_todo=False):
     notes = set()
     for name in paths:
         path = Path(name).resolve()
         if ROOT not in path.parents or path.suffix != ".md" or not path.is_file():
             continue
         parts = path.relative_to(ROOT).parts
-        if path == ROOT / "AGENTS.md" or parts[0] in {"general", "personal", "companies"} and ".git" not in parts:
+        if (path == ROOT / "AGENTS.md"
+                or (include_todo and path == ROOT / "TODO.md")
+                or (parts[0] in {"general", "personal", "companies"} and ".git" not in parts)):
             notes.add(path)
     return sorted(notes)
 
@@ -53,7 +55,7 @@ def feedback(text, jcode):
 def main():
     jcode = "JCODE_HOOK_TOOL_NAME" in os.environ
     try:
-        notes = kb_notes(touched_paths(jcode))
+        notes = kb_notes(touched_paths(jcode), include_todo=not jcode)
         if not notes:
             return
         result = subprocess.run(

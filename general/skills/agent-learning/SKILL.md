@@ -29,6 +29,11 @@ Record inferred rules as hypotheses until confirmed. Repetition and silence gran
 
 When you find a concrete problem in agent behavior or tooling that may warrant an experiment, consult the [experiment selection criteria](../../../personal/knowledge/log/2026-11-06-knowledge-base-merged-agent-experiments.md#when-to-add-an-experiment-to-todo) before creating or updating a TODO proposal. Plan the [baseline difficulty check](references/operations.md#baseline-difficulty-check) for quality comparisons and apply it before spending the full trial budget.
 
+Before either model call in a comparison experiment, run the mandatory
+[pair preflight](references/operations.md#pair-preflight) on the final inputs.
+Declare the intended difference or an intentional repeat. Stop on failure.
+Ordinary requests and offline analysis of completed runs skip this check.
+
 ## Before related work
 
 At the start of a task, and before a consequential action of a new type, retrieve applicable rules:
@@ -76,8 +81,12 @@ it at meaningful changes and completion. Never count each turn or commit as a ta
 Keep first-attempt failure separate from final recovery; unsupported outcomes/counts
 stay unknown. Useful clarification, approval and changed requirements are not errors.
 
-On the first daily `ai-sync.sh` metrics reminder, read the pending snapshot and
+On a daily metrics reminder from the active hook or fallback, read the pending snapshot and
 review [recurrences](references/operations.md#recurring-work) against the source examples.
+Check [instruction scope and unnecessary work](references/operations.md#daily-improvement-checks)
+without waiting for a user report. Verify the impact, propose a specific remedy for
+confirmed problems and check its effect after approved implementation. Detection
+does not authorize changes.
 Save a short dated analysis with findings, actions and limits.
 Compare available comparable evidence; distinguish task metrics, rule
 events and resource totals. Reuse existing learning keys and TODO owners; inferred
@@ -87,7 +96,34 @@ current agent, without a timer/background model; do not promise analysis on idle
 If blocked or writes are forbidden, leave it pending and report why. The existing
 November review and publication/deployment permissions are unchanged.
 
+When a snapshot includes `fact_observations`, follow the local
+[observation pilot](references/fact-observation.md). Before relying on an enrolled
+fact that conflicts with current evidence, verify its scope and primary source.
+Observation alone cannot change a note, instruction or permission.
+
+## Practice reviews
+
+In the daily review, turn a confirmed recurring gap into a short search topic
+with a source pointer in that review's Actions. Check local solutions first.
+For weekly or monthly practice reminders from normal sync, follow
+[Practice reviews](references/practice-reviews.md). Process daily
+evidence first. Reading the queue does not complete a review. Keep adoption,
+experiments and external changes subject to separate approvals.
+When the user decides on a weekly recommendation or its implementation
+changes, [record the decision and result](references/practice-reviews.md#record-decisions-and-results)
+in the monitor and reconcile the central TODO.
+
 ## Verification and review
+
+Before claiming tests passed, check the latest attempt, selected suite, counts
+and relevant edits. For authorized local unittest and pytest runs use
+[test evidence](references/operations.md#test-evidence) to run and verify the
+exact command. Report partial coverage, skips and missing evidence explicitly.
+Keep unrelated bookkeeping outside the test inputs.
+
+For aligned recorded runs or fixed plan regression fixtures, use the
+[offline replay checks](references/replay.md). Never apply the fixture
+matcher to live prose. An observed action difference alone proves no failure.
 
 For each rule revision, evaluate its effect separately from the task outcome. Cite the decision that changed versus a comparable baseline and check for harm on the counterexample. Record helped, hurt, unchanged, confounded or unknown. If several factors changed, attribute only what the evidence isolates. Retain the current approved rule until an authorized change. See [effect evidence](references/operations.md#rule-effects).
 

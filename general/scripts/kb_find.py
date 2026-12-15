@@ -273,7 +273,16 @@ def main():
             # Density replaces raw frequency so repeated log lines cannot dominate.
             relative_parts = f.relative_to(AI_ROOT.resolve()).parts
             canonical = 'systems' in relative_parts or (relative_parts[0] == 'general' and 'log' not in relative_parts)
-            score = (head_hits + int(canonical), canonical, head_hits,
+            # A validated scope and summary may supply one missing title term.
+            credit = 0
+            if not args.regex and len(pats) > 1 and meta.get("decision_state"):
+                fields = meta.get("decision_scope", "") + " " + meta.get("decision_summary", "")
+                extra = {term.casefold() for term, pat in zip(args.keywords, pats)
+                         if not pat.search(head) and pat.search(fields)}
+                if len(extra) >= 2 and decision(meta, f):
+                    credit = 1
+            adjusted = head_hits + credit
+            score = (adjusted + int(canonical), canonical, adjusted,
                      len(hits) / max(1, len(lines) - body_start))
             results.append((score, len(hits), f, meta, title, lines, body_start, len(text.encode())))
         results.sort(key=lambda r: (tuple(-x for x in r[0]), str(r[2])))

@@ -76,7 +76,7 @@ def preview(root):
             # repr avoids ambiguous multiline filenames and terminal control chars.
             print('  {}\t{}'.format(status, repr(path)))
         print('ai-sync: indexes rebuilt in memory; working files, staging, objects and sync state unchanged')
-        print('ai-sync: weekly usage reports and monthly TODO updates are not generated in this preview')
+        print('ai-sync: weekly usage reports and review TODO updates are not generated in this preview')
         return 0
 
 

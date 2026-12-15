@@ -109,7 +109,8 @@ def discover(root, runtime_home, extra):
                     add(resource, lint=False)
     add(root / '.agnix.toml', lint=False)
     add(root / 'general/knowledge/README.md', lint=False)
-    for name in ['agent_lint.py', 'agnix_update.py', 'ai-sync.sh']:
+    for name in ['agent_lint.py', 'agnix_update.py', 'ai-sync.sh', 'ai_git_sync.sh',
+                 'codex_maintenance.py', 'kb_post_edit.py']:
         add(root / 'general/scripts' / name, lint=False)
     for item in extra:
         path = Path(item).expanduser().absolute()
@@ -292,7 +293,12 @@ def check(args):
 def check_kb_links(root, home, client):
     runtime = home / ('.' + client)
     instruction = 'AGENTS.md' if client == 'codex' else 'prompt-overlay.md'
-    links = {runtime / instruction: root / 'AGENTS.md'}
+    # This skill has a documented direct entry point, even when it is unregistered.
+    direct_source = root / 'general/skills/knowledge-review/SKILL.md'
+    links = {
+        runtime / instruction: root / 'AGENTS.md',
+        runtime / 'skills/knowledge-review/SKILL.md': direct_source,
+    }
     current = root / 'current'
     if current.is_symlink() and not current.is_dir():
         print(f'FAIL {current}: broken company layer link')
@@ -302,13 +308,14 @@ def check_kb_links(root, home, client):
         if not skills.exists() and not skills.is_symlink():
             continue
         for skill in sorted(skills.iterdir()):
-            if skill.name.startswith('.') or not (skill / 'SKILL.md').is_file():
+            source = skill / 'SKILL.md'
+            if skill.name.startswith('.') or source == direct_source or not source.is_file():
                 continue
             destination = runtime / 'skills' / skill.name / 'SKILL.md'
             if destination in links:
                 print('agent-links: ambiguous shared skill: ' + skill.name)
                 return 1
-            links[destination] = skill / 'SKILL.md'
+            links[destination] = source
 
     failures = 0
     for destination, source in links.items():
@@ -318,6 +325,9 @@ def check_kb_links(root, home, client):
         elif link.is_symlink() and not destination.is_file():
             status = 'broken link'
         elif not link.exists():
+            if source == direct_source:
+                print(f'OK {source}: direct access (optional link absent)')
+                continue
             status = 'missing link'
         elif not link.is_symlink():
             status = 'local copy, expected symlink'

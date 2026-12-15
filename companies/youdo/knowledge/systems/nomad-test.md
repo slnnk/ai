@@ -50,6 +50,8 @@ Moderation BERT2026-11-16: VK deployment blocked before application startup by m
 
 ## Summary
 
+[December 15 check](../log/2026-12-15-knowledge-base-todo-relevance.md). The seven visible VK clients report Nomad 1.5.3. The main moderation-bert task has run since November 19 without restarts. AWX exposes the three ES templates with no enabled weekly ES schedule visible.
+
 Houston replacement confirmed2026-11-17: all12running monolith stands route both HoustonClassifierV2BaseUrl and HoustonHubV2Baseurl to stand-specific HoustonV2Mock URLs. Real Hub/classifier absence is not a demonstrated missing dependency for these test consumers. Current DevOps-884 inventory retains mock and excludes real Hub/classifier; historical deployment remains recorded. [Evidence](../log/2026-11-17-nomad-test-devops-884-shared-service-inventory.md#houston-replacement-clarification-november17).
 
 DevOps-884 live comparison2026-11-17:14of16historicallylisted shared apps running; real houston-hub/classifier jobs absent, HoustonV2Mock present. Four additional shared jobs running: escrow-tinkoff-router, moderation-bert, taskqualitycontrol, userinsurance-gotenberg. Mailer21allocations/pechkin3; shared deployment does not imply count1. All listed running groups match desired allocation counts; application health not checked. [Comparison evidence](../log/2026-11-17-nomad-test-devops-884-shared-service-inventory.md#live-nomad-comparison-november17-184953-utc).

@@ -76,6 +76,50 @@ class LanguageTests(unittest.TestCase):
         self.assertNotIn("frontmatter", result.stdout)
 
 
+class ReferenceTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = pathlib.Path(temporary.name)
+        self.note = self.root / "general/knowledge/README.md"
+        self.note.parent.mkdir(parents=True)
+        self.code = self.root / "general/scripts/tool.py"
+        self.code.parent.mkdir()
+        self.code.write_text("raise RuntimeError('must never execute')\n"
+                             "ap.add_argument('--valid')\ndef action(): pass\n")
+
+    def check_note(self, text, *flags):
+        self.note.write_text(text)
+        r = subprocess.run([sys.executable, "-B", str(SCRIPT), *flags, "--paths", str(self.note)],
+                           env=dict(os.environ, AI_ROOT=str(self.root)), capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        return r.stdout
+
+    def test_supported_and_unsupported_references(self):
+        good = ("## Known heading\n[heading](#known-heading)\n"
+                "[func](../scripts/tool.py#action)\n`tool.py --valid`\n"
+                "[remote](https://example.org/x.py#something)\n"
+                "~~~md\n[example](#missing)\ntool.py --typo\n~~~\n")
+        self.assertIn("0 warnings", self.check_note(good))
+        bad = good.replace("#known-heading", "#missing").replace("#action", "#gone").replace("--valid", "--missing")
+        report = self.check_note(bad)
+        self.assertIn("3 warnings", report)
+        self.assertIn("line 4: check CLI option", report)
+        codes = self.check_note(bad, "--codes-only")
+        self.assertNotIn("missing", codes)
+        self.assertEqual(codes.count("W reference"), 3)
+
+    def test_history_and_dynamic_examples_are_not_linted_as_current_commands(self):
+        self.assertIn("0 warnings", self.check_note("External example.py --demo\n"))
+        self.note = self.note.parent / "log/2026-10-20-example-demo.md"
+        self.note.parent.mkdir()
+        self.assertIn("0 warnings", self.check_note(HEADER + "`tool.py --old`\n"))
+
+    def test_unparseable_target_only_warns(self):
+        self.code.write_text("def syntax_error(\n")
+        self.assertIn("cannot verify", self.check_note("tool.py --valid\n"))
+
+
 class StagedSecretsTests(unittest.TestCase):
     def setUp(self):
         repo = tempfile.TemporaryDirectory()
@@ -93,6 +137,22 @@ class StagedSecretsTests(unittest.TestCase):
     def lint(self):
         return subprocess.run([sys.executable, str(SCRIPT), "--staged"], capture_output=True,
                               text=True, env=self.env)
+
+    def test_advisory_uses_index_not_worktree(self):
+        note = self.root / "general/knowledge/README.md"
+        note.parent.mkdir(parents=True)
+        code = self.root / "general/scripts/tool.py"
+        code.parent.mkdir()
+        note.write_text("tool.py --valid\n")
+        code.write_text("ap.add_argument('--old')\n")
+        self.git("add", "--", "general")
+        code.write_text("ap.add_argument('--valid')\n")
+        result = self.lint()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("W reference", result.stdout)
+        self.git("add", "--", "general")
+        code.write_text("ap.add_argument('--old')\n")
+        self.assertIn("0 warnings", self.lint().stdout)
 
     def test_full_staged_blobs_including_nonmarkdown_and_non_utf8(self):
         for name in ("a script.py", "config\nfile.yml", "old.bak"):

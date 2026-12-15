@@ -1,7 +1,7 @@
 ---
 system: gitlab
 status: verified
-checked: 2026-12-14
+checked: 2026-12-15
 tags: [gitlab, recovery, registry]
 ---
 # GitLab server and recovery state
@@ -9,6 +9,8 @@ tags: [gitlab, recovery, registry]
 On December 7 the public sign-in page returned HTTP 200 and the public `/-/health` probe returned 404. The recovery log distinguishes public monitoring access from the local health check. Version and internal component checks below are dated October evidence. [Recovery verification](../log/2026-10-11-gitlab-restored-server-verification.md).
 
 ## Summary
+
+[December 15 check](../log/2026-12-15-knowledge-base-todo-relevance.md). A strict domain SSH read passed on this workstation. The last three December 14 deliveries per hook returned HTTP 404 for 56, 401 for 72 and 204 for 109. Migration 332 reports active.
 
 - GitLab CE 17.9.8 at `https://gitlab.youdo.sg`, recovered on `138.16.203.174`; root SSH available. Core services, health endpoints, API, repository HTTP reads and main checks pass on 2026-10-11.
 - Registry recovered after explicit approval; DNS/JWT/authentication verified. Inspected image recovery complete2026-10-12: base-images56successful tags/3seeds/1excluded placeholder, nofailed/blocked/active entries. Final reconciliation passed69/69registry targets. Nomad, Ansible, AWX, Fastlane and Android Gradle extra-project releases also digest-verified. Last nomad-n-tools1.1/latest release and pulled runtime verified. DevOps-891 closed by the user after the recovery handoff comment was published. See [final recovery result](../log/2026-10-12-gitlab-devops-891-final-nomad-tools.md); earlier batch sections are historical.
@@ -41,7 +43,7 @@ Runtime audit2026-10-14: four non-cleaner periodic parents show post-restoration
 
 On December 14, `idcn-10` used Intel Ruby 3.2.2 with an ARM compiler default. Five [native gems were rebuilt](../log/2026-11-09-ios-ci-job-3283802-ruby-prism-architecture.md#december-14-native-gem-repair) for x86_64. New versions can still pick up the compiler default. Verify exact gem versions and both installed copies before retrying CI.
 
-[DevOps-944](../log/2026-12-14-ios-ci-devops-944-native-gem-architecture.md) proposes a job-level architecture flag in YouDoApp MR !3298. Fastlane uses the full MR branch name for YouTrack lookups. The change is pending merge and does not change runner defaults.
+[DevOps-944](../log/2026-12-14-ios-ci-devops-944-native-gem-architecture.md) added a job-level architecture flag in YouDoApp MR !3298. Fastlane uses the full MR branch name for YouTrack lookups. Merged into `develop` on December 14. Job 3378658 passed with the setting. Runner defaults remain unchanged.
 
 ## iOS runner DNS reachability
 

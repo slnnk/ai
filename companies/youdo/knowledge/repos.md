@@ -76,6 +76,7 @@ Current branch is not a property of the repository; do not record it.
 | `/home/slnnk/git/nexus-cleaner` | `ssh://gitlab.youdo.sg/sysadmins/devops-tools/nexus-cleaner.git` | Go service for expiring Docker tags and manifests in Nexus, deployed as a Nomad periodic batch job. | nexus | 2026-11-25 |
 | `/home/slnnk/git/youdo-call-masking` | `git@gitlab.youdo.sg:youdo/microservices/youdo-call-masking.git` | Call masking service, test endpoints and Nomad deployment | automation-services | 2026-12-04 |
 | `/home/slnnk/git/vkcloud-tf` | `git@gitlab.youdo.sg:sysadmins/vkcloud-tf.git` | VK Cloud infrastructure. `test` manages test Nomad client VMs in `terraform/vkcloud-test`. `test-k8s` manages `vk-ms1-k8s-test` in `terraform/vk-ms1-k8s-test`. GitLab project 625 uses `TF_VAR_username`, `TF_VAR_password` and `TF_VAR_project_id`. | nomad-test | 2026-12-09 |
+| `/home/slnnk/git/youdo.webautotests` | `git@gitlab.youdo.sg:youdo/Test/youdo.webautotests.git` | C2C Web autotests and their environment profiles | dev-deployment | 2026-12-15 |
 
 ## Relationships
 
@@ -172,7 +173,6 @@ For B2B ephemeral development deployment, `gitlab-ci-templates` triggers `jenkin
 | Repository | Purpose | Checked |
 | --- | --- | --- |
 | [team-youdo-testers/youdo-swagger-api-tests](https://gitlab.youdo.sg/team-youdo-testers/youdo-swagger-api-tests) | QA suite or tooling for youdo-swagger-api-tests. | 2026-12-03 |
-| [youdo/Test/youdo.webautotests](https://gitlab.youdo.sg/youdo/Test/youdo.webautotests) | QA suite or tooling for youdo.webautotests. | 2026-12-03 |
 | [youdo/Test/k6_load-testing](https://gitlab.youdo.sg/youdo/Test/k6_load-testing) | QA suite or tooling for k6_load-testing. | 2026-12-03 |
 | [youdo/Test/youdo-ios-autotests](https://gitlab.youdo.sg/youdo/Test/youdo-ios-autotests) | QA suite or tooling for youdo-ios-autotests. | 2026-12-03 |
 

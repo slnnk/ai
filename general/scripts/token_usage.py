@@ -30,6 +30,8 @@ calls are reported as incomplete coverage, never guessed as reads.
 Counts are requested static reads, not confirmed output or token savings.
 "full KiB" uses current note file sizes, not historical returned bytes.
 Claude tool classification retains its existing heuristics.
+--kb also reports advisory repeat groups and large returned command results.
+Only matched, successful full reads with complete identical content count as repeats.
 
 No prices: multiply by the current price list yourself if a cost is needed.
 Record expensive sessions and why in the knowledge-base log (see ~/ai/TODO.md).
@@ -43,6 +45,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from token_usage_kb import extract_shell_calls, classify_command, classification_status
+from token_usage_signals import Signals, report as report_signals
 
 HOME = Path.home()
 CLAUDE = Path(os.environ.get("CLAUDE_PROJECTS", HOME / ".claude/projects"))
@@ -132,32 +135,54 @@ KB_NOTE_RE = re.compile(r"(?:general|personal|current|companies/[\w.-]+)/knowled
 KB_DIR_RE = re.compile(r"(?:~/ai\b|/ai/(?:general|personal|current|companies)\b|\b(?:general|personal|current|companies/[\w.-]+)/knowledge\b)")
 
 
-def claude_tool_calls(since):
+def claude_tool_calls(since, signals=None):
     """Yield (session_id, tool_name, input dict) for Claude tool_use blocks."""
     for f in CLAUDE.rglob("*.jsonl"):
         if datetime.fromtimestamp(f.stat().st_mtime, timezone.utc) < since:
             continue
         seen = set()
+        if signals:
+            signals.boundary()
         with f.open(errors="replace") as fh:
             for line in fh:
-                if '"tool_use"' not in line:
+                if not signals and '"tool_use"' not in line:
                     continue
                 try:
                     d = json.loads(line)
                 except ValueError:
+                    if signals:
+                        signals.boundary()
                     continue
                 if not d.get("timestamp") or ts(d["timestamp"]) < since:
                     continue
                 content = (d.get("message") or {}).get("content")
+                if signals and (d.get('subtype') == 'compact_boundary' or
+                                (d.get('type') == 'user' and (not isinstance(content, list) or
+                                 any(isinstance(c, dict) and c.get('type') == 'text' for c in content)))):
+                    signals.boundary()
                 if not isinstance(content, list):
                     continue
                 for c in content:
+                    if signals and isinstance(c, dict) and c.get('type') == 'tool_result':
+                        signals.output(c.get('tool_use_id'), c.get('content'), not c.get('is_error'))
                     if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("id") not in seen:
                         seen.add(c.get("id"))
+                        if signals:
+                            inp = c.get('input') or {}
+                            if c.get('name') == 'Read':
+                                path = inp.get('file_path')
+                                kind, _ = classify('Read', inp)
+                                signals.start(c.get('id'), path if kind == 'full' else None, d['timestamp'], shell=False)
+                            elif c.get('name') == 'Bash':
+                                signals.start(c.get('id'), signals.target(inp.get('command'), d.get('cwd')), d['timestamp'])
+                            else:
+                                signals.boundary()
                         yield d.get("sessionId") or f.stem, c.get("name"), c.get("input") or {}
+    if signals:
+        signals.finish()
 
 
-def codex_tool_calls(since, coverage=None):
+def codex_tool_calls(since, coverage=None, signals=None):
     """Yield extracted shell calls; never execute code from the transcripts.
 
     JS wrappers are parsed in batches. Direct shell calls are decoded separately;
@@ -167,12 +192,19 @@ def codex_tool_calls(since, coverage=None):
     pending = []
 
     def flush():
-        sources = [source for _, _, source in pending]
-        for (sid, cwd, _), result in zip(pending, extract_shell_calls(sources)):
+        sources = [source for _, _, source, _ in pending]
+        for (sid, cwd, _, ref), result in zip(pending, extract_shell_calls(sources)):
             coverage["wrappers"] += 1
             for key in ("exec_nodes", "unresolved", "parse_error", "unavailable"):
                 coverage[key] += result[key]
             coverage["static"] += len(result["calls"])
+            if signals:
+                if result["exec_nodes"] == 1 and len(result["calls"]) == 1:
+                    call = result["calls"][0]
+                    ref.target = signals.target(call['cmd'], call.get('workdir') or cwd)
+                    ref.shell = True
+                elif result["exec_nodes"] > 1:
+                    signals.stats['ambiguous'] += 1
             for call in result["calls"]:
                 yield sid, "shell", {"command": call["cmd"],
                                      "cwd": call.get("workdir") or cwd}
@@ -191,13 +223,20 @@ def codex_tool_calls(since, coverage=None):
                 continue
             cwd = str(HOME)
             seen_calls = set()
+            if signals:
+                signals.boundary()
             with f.open(errors="replace") as fh:
                 for line in fh:
                     try:
                         d = json.loads(line)
                     except ValueError:
+                        if signals:
+                            signals.boundary()
                         continue
                     p = d.get("payload") or {}
+                    if signals and (d.get('type') == 'compacted' or
+                                    (d.get('type') == 'event_msg' and p.get('type') in ('user_message', 'turn_aborted'))):
+                        signals.boundary()
                     if d.get("type") in ("session_meta", "turn_context"):
                         cwd = p.get("cwd") or cwd
                         continue
@@ -206,6 +245,10 @@ def codex_tool_calls(since, coverage=None):
                     if ts(d["timestamp"]) < since:
                         continue
                     typ = p.get("type")
+                    if signals and typ == 'message' and p.get('role') == 'user':
+                        signals.boundary()
+                    if signals and typ in ('function_call_output', 'custom_tool_call_output', 'local_shell_call_output'):
+                        signals.output(p.get('call_id') or p.get('id'), p.get('output'))
                     if typ not in ("custom_tool_call", "function_call", "local_shell_call"):
                         continue
                     cid = p.get("call_id") or p.get("id")
@@ -218,11 +261,14 @@ def codex_tool_calls(since, coverage=None):
                     if name in ("functions.exec", "exec") and typ == "custom_tool_call":
                         source = p.get("input")
                         if isinstance(source, str):
-                            pending.append((sid, cwd, source))
+                            ref = signals.start(cid, None, d['timestamp'], shell=False) if signals else None
+                            pending.append((sid, cwd, source, ref))
                             if len(pending) >= 400:
                                 yield from flush()
                         else:
                             coverage["invalid_calls"] += 1
+                            if signals:
+                                signals.boundary()
                         continue
                     if typ == "local_shell_call":
                         args = p.get("action") or {}
@@ -232,11 +278,17 @@ def codex_tool_calls(since, coverage=None):
                             args = json.loads(args) if isinstance(args, str) else args
                         except ValueError:
                             coverage["invalid_calls"] += 1
+                            if signals:
+                                signals.boundary()
                             continue
                     else:
+                        if signals:
+                            signals.boundary()
                         continue
                     if not isinstance(args, dict):
                         coverage["invalid_calls"] += 1
+                        if signals:
+                            signals.boundary()
                         continue
                     cmd = args.get("cmd", args.get("command"))
                     if isinstance(cmd, list):
@@ -248,11 +300,18 @@ def codex_tool_calls(since, coverage=None):
                             cmd = shlex.join(cmd) if all(isinstance(x, str) for x in cmd) else None
                     if not isinstance(cmd, str):
                         coverage["invalid_calls"] += 1
+                        if signals:
+                            signals.boundary()
                         continue
                     coverage["direct"] += 1
-                    yield sid, "shell", {"command": cmd, "cwd": args.get("workdir") or args.get("cwd") or cwd}
+                    workdir = args.get("workdir") or args.get("cwd") or cwd
+                    if signals:
+                        signals.start(cid, signals.target(cmd, workdir), d['timestamp'])
+                    yield sid, "shell", {"command": cmd, "cwd": workdir}
     if pending:
         yield from flush()
+    if signals:
+        signals.finish()
 
 
 def classify(name, inp):
@@ -300,8 +359,8 @@ def kb_report(since):
     sessions = defaultdict(set)
     full_notes = defaultdict(int)
     coverage = defaultdict(int)
-    for agent, calls in (("claude", claude_tool_calls(since)),
-                         ("codex", codex_tool_calls(since, coverage))):
+    for agent, calls in (("claude", claude_tool_calls(since, Signals(stats['claude'], AI_ROOT, HOME))),
+                         ("codex", codex_tool_calls(since, coverage, Signals(stats['codex'], AI_ROOT, HOME)))):
         for sid, name, inp in calls:
             if agent == "codex":
                 if not classification_status(inp["command"]):
@@ -334,6 +393,7 @@ def kb_report(since):
         print("Codex coverage is incomplete; excluded calls are not treated as zero KB access.")
     print("KB counts describe static requested reads; full KiB is a current-file-size estimate, not token usage.")
     print("Shell parsing is heuristic: dynamic paths, custom readers and runtime control flow may be missed.")
+    report_signals(stats)
     if full_notes:
         print("Most read in full:")
         for n, c in sorted(full_notes.items(), key=lambda kv: -kv[1])[:5]:

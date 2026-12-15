@@ -65,6 +65,21 @@ raise SystemExit(1 if mode=='error' else 0)
     def calls(self):
         return len(self.marker.read_text().splitlines()) if self.marker.exists() else 0
 
+    def create_direct_review_skill(self):
+        skill = self.root / 'general/skills/knowledge-review'
+        skill.mkdir()
+        (skill / 'SKILL.md').write_text('# Knowledge review\n')
+        return skill
+
+    def setup_check_links(self, client):
+        runtime = self.runtime / ('.' + client)
+        skills = runtime / 'skills'
+        skills.mkdir(parents=True)
+        instruction = 'AGENTS.md' if client == 'codex' else 'prompt-overlay.md'
+        (runtime / instruction).symlink_to(self.instructions)
+        (skills / 'example').symlink_to(self.skill)
+        return skills
+
     def run_lint_in_process(self):
         argv = ['agent_lint.py', '--root', str(self.root), '--runtime-home', str(self.runtime),
                 '--state-dir', str(self.state), '--agnix', str(self.agnix), '--force']
@@ -265,6 +280,7 @@ raise SystemExit(1 if mode=='error' else 0)
         self.run_lint(); self.assertEqual(self.calls(),3)
 
     def test_check_links_detects_copies_broken_links_and_old_company(self):
+        self.create_direct_review_skill()
         current = self.root / 'current'
         company_a = self.root / 'companies/a'
         company_b = self.root / 'companies/b'
@@ -284,7 +300,7 @@ raise SystemExit(1 if mode=='error' else 0)
         company_link.symlink_to(company_a / 'skills/company-skill')
         result = self.run_lint('--check-links', 'jcode')
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn('3/3 valid', result.stdout)
+        self.assertIn('4/4 valid', result.stdout)
 
         current.unlink()
         current.symlink_to(company_b)
@@ -307,6 +323,7 @@ raise SystemExit(1 if mode=='error' else 0)
         self.assertFalse(self.state.exists())
 
     def test_check_links_selects_codex_instruction_entry_point(self):
+        self.create_direct_review_skill()
         runtime = self.runtime / '.codex'
         (runtime / 'skills').mkdir(parents=True)
         (runtime / 'AGENTS.md').symlink_to(self.instructions)
@@ -314,6 +331,76 @@ raise SystemExit(1 if mode=='error' else 0)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f'OK {runtime / "AGENTS.md"}', result.stdout)
         self.assertIn('example: missing link', result.stdout)
+
+    def test_check_links_accepts_unregistered_direct_skill_and_validates_any_registration(self):
+        direct = self.create_direct_review_skill()
+        for client in ('codex', 'jcode'):
+            with self.subTest(client=client):
+                skills = self.setup_check_links(client)
+                link = skills / direct.name
+                result = self.run_lint('--check-links', client)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                self.assertIn(f'OK {direct / "SKILL.md"}: direct access (optional link absent)', result.stdout)
+                self.assertIn('3/3 valid', result.stdout)
+                self.assertFalse(link.exists())
+
+                link.symlink_to(direct)
+                result = self.run_lint('--check-links', client)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                self.assertIn(f'OK {link}', result.stdout)
+                self.assertNotIn('direct access', result.stdout)
+                link.unlink()
+
+                empty_target = self.base / f'{client}-empty-skill'
+                empty_target.mkdir()
+                for target, expected in ((self.base / 'missing', 'broken link'),
+                                         (empty_target, 'broken link'),
+                                         (self.skill, 'wrong target')):
+                    link.symlink_to(target)
+                    result = self.run_lint('--check-links', client)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f'{link}: {expected}', result.stdout)
+                    self.assertIn('2/3 valid', result.stdout)
+                    link.unlink()
+
+                link.write_text('Not a skill directory\n')
+                result = self.run_lint('--check-links', client)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f'{link}: local copy', result.stdout)
+                link.unlink()
+
+                link.mkdir()
+                result = self.run_lint('--check-links', client)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f'{link}: local copy', result.stdout)
+        self.assertEqual(self.calls(), 0)
+        self.assertFalse(self.state.exists())
+
+    def test_check_links_requires_direct_skill_source_with_or_without_directory(self):
+        direct = self.create_direct_review_skill()
+        (direct / 'SKILL.md').unlink()
+        for client in ('codex', 'jcode'):
+            self.setup_check_links(client)
+        for directory_exists in (True, False):
+            if not directory_exists:
+                direct.rmdir()
+            for client in ('codex', 'jcode'):
+                with self.subTest(client=client, directory_exists=directory_exists):
+                    result = self.run_lint('--check-links', client)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f'knowledge-review: source missing (expected {direct})', result.stdout)
+
+    def test_check_links_reports_company_skill_collision_with_direct_access(self):
+        self.create_direct_review_skill()
+        company_skill = self.root / 'current/skills/knowledge-review'
+        company_skill.mkdir(parents=True)
+        (company_skill / 'SKILL.md').write_text('# Company skill\n')
+        for client in ('codex', 'jcode'):
+            with self.subTest(client=client):
+                self.setup_check_links(client)
+                result = self.run_lint('--check-links', client)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn('ambiguous shared skill: knowledge-review', result.stdout)
 
     def test_instruction_aliases_keep_tool_specific_filenames(self):
         for directory,name in [('.codex','AGENTS.md'),('.claude','CLAUDE.md')]:
@@ -337,6 +424,7 @@ raise SystemExit(1 if mode=='error' else 0)
         for name in ['agent_lint.py','ai-sync.sh']:
             shutil.copyfile(SCRIPTS/name,scripts/name)
         (scripts/'agent_metrics.py').write_text('raise SystemExit(0)\n')
+        (scripts/'practice_monitor.py').write_text('raise SystemExit(0)\n')
         update_marker = self.base / 'update-calls'
         (scripts/'agnix_update.py').write_text(
             'from pathlib import Path\np=Path(' + repr(str(update_marker)) + ')\n'

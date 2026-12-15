@@ -37,6 +37,26 @@ def corpus():
             if p.name not in {"INDEX.md", "README.md"}}
 
 
+def compare_inputs(baseline, manifest):
+    """Report differences in recorded inputs separately from result regressions."""
+    path = baseline.with_name("manifest.json")
+    if baseline.name != "results.json" or not path.is_file():
+        return {"status": "unavailable", "reason": "no paired baseline manifest"}
+    prior = json.loads(path.read_text())
+    fields = ("cases_sha256", "script_sha256", "lines", "repeats", "python")
+    if (not isinstance(prior, dict) or prior.get("schema_version") != 2
+            or not isinstance(prior.get("corpus"), dict) or any(k not in prior for k in fields)):
+        raise ValueError("invalid baseline manifest")
+    old, new = prior["corpus"], manifest["corpus"]
+    counts = {"added": len(new.keys() - old.keys()),
+              "removed": len(old.keys() - new.keys()),
+              "modified": sum(old[k] != new[k] for k in old.keys() & new.keys())}
+    changed = [key for key in fields if prior[key] != manifest[key]]
+    if any(counts.values()):
+        changed.append("corpus")
+    return {"status": "changed" if changed else "matched", "changed": changed, "corpus": counts}
+
+
 def load_cases(path):
     suite = json.loads(path.read_text())
     if not isinstance(suite, dict) or suite.get("schema_version") != 2:
@@ -94,7 +114,7 @@ def main():
     ap.add_argument("--search-script", type=Path, default=Path(__file__).with_name("kb_find.py"))
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--lines", type=int, default=5)
-    ap.add_argument("--baseline", type=Path, help="previous results.json for per-condition regression checks")
+    ap.add_argument("--baseline", type=Path, help="previous results.json and adjacent manifest.json for input comparison")
     ap.add_argument("--enforce", action="store_true", help="require configured checks on scoped operational queries")
     args = ap.parse_args()
     if args.repeats < 1 or args.lines < 0:
@@ -180,10 +200,13 @@ def main():
                     "script": str(args.search_script), "corpus": before, "python": sys.version,
                     "lines": args.lines, "repeats": args.repeats, "corpus_unchanged": True,
                     "scope": "Constructed queries; no spontaneous agent query preparation evaluated."}
+        summary = {"groups": groups, "regressions": regressions}
+        if args.baseline:
+            summary["baseline_inputs"] = compare_inputs(args.baseline, manifest)
         for filename, value in (("manifest.json", manifest), ("results.json", rows),
-                                ("summary.json", {"groups": groups, "regressions": regressions}), ("cases.json", suite)):
+                                ("summary.json", summary), ("cases.json", suite)):
             (args.output_dir / filename).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
-        print(json.dumps({"conditions": len(rows), "groups": groups, "regressions": regressions}, ensure_ascii=False, indent=2))
+        print(json.dumps({"conditions": len(rows), **summary}, ensure_ascii=False, indent=2))
         return 1 if regressions else 0
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as e:
         print("kb-benchmark: error: " + str(e), file=sys.stderr)

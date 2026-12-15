@@ -5,6 +5,8 @@ Usage:
     kb_lint.py              check all layers, print findings, exit 1 on errors
     kb_lint.py --staged     check only files staged in git (used by ai-sync.sh)
     kb_lint.py --paths FILE [FILE ...]  check selected working-tree Markdown files
+    kb_lint.py --finish "system: result"  lint, rebuild and verify indexes, record result
+        [--expect-todo "Layer > System" "Russian title"]  verify an added/edited task
     kb_lint.py --commit-message FILE  check a generated Git commit message for credentials
     kb_lint.py --quiet      print only the summary line
 
@@ -12,16 +14,21 @@ Checks (E = error, W = warning):
   E frontmatter    missing block, or system/status/checked missing or malformed
   E log-name       knowledge/log/ file not named YYYY-MM-DD-<system>-<slug>.md
   W log-system     the <system> part of a log filename differs from frontmatter
+  W reference      unsupported local heading, Python symbol or CLI option in active guidance
   E link           relative or ~/ai link target does not exist
   E secret         token/password/private key pattern in any file
   E leak           company identifier in general/ (from companies/*/lint-identifiers.txt
                    plus private IP ranges and *.corp hosts)
   W language       more than 60 Cyrillic characters outside code (notes are English)
+  E todo-*         changed open tasks: dates, sources, heading levels, display on finish
 
-Exit codes: 0 clean or warnings only, 1 errors found, 2 usage error.
+Exit codes: 0 clean or warnings only, 1 errors found, 2 usage or incomplete check.
 """
 import argparse
+import ast
 import codecs
+import fcntl
+import functools
 import os
 import pathlib
 import re
@@ -136,6 +143,8 @@ def working_notes():
             yield from markdown_files(directory)
     if (AI_ROOT / "AGENTS.md").exists():
         yield AI_ROOT / "AGENTS.md"
+    if (AI_ROOT / "TODO.md").exists():
+        yield AI_ROOT / "TODO.md"
 
 
 def git(*args):
@@ -197,15 +206,132 @@ def lint_inputs(staged, report_secret, paths=None):
             yield path, text
 
 
+def reference_checker(staged):
+    """Check explicit references without importing or executing a target script."""
+    root = AI_ROOT.resolve()
+    index = None
+
+    @functools.lru_cache(maxsize=128)
+    def definitions(relative):
+        nonlocal index
+        if staged:
+            if index is None:
+                from todo_lint import staged_files
+                index = staged_files(git)
+            mode, oid = index.get(relative.as_posix(), ("", ""))
+            if mode not in ("100644", "100755"):
+                return None
+            text = git("cat-file", "blob", oid).decode("utf-8")
+        else:
+            path = (root / relative).resolve()
+            if root not in path.parents or not path.is_file():
+                return None
+            text = path.read_text(encoding="utf-8")
+        if relative.suffix == ".md":
+            from kb_find import markdown_headings
+            return {key for _, _, _, key in markdown_headings(text.splitlines())}
+        tree = ast.parse(text)
+        names = {node.name for node in tree.body
+                 if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))}
+        names.update(arg.value for call in ast.walk(tree)
+                     if isinstance(call, ast.Call) and getattr(call.func, "attr", "") == "add_argument"
+                     for arg in call.args if isinstance(arg, ast.Constant)
+                     and isinstance(arg.value, str) and arg.value.startswith("--"))
+        return names
+
+    def references(note, line):
+        for name, anchor in re.findall(r"\]\(([^\s)#]*)#([\w-]+)\)", line):
+            if ":" in name or name.startswith(("/", "~")):
+                continue
+            target = pathlib.Path(os.path.normpath(note.parent / name)) if name else note
+            if ".." in target.parts or target.suffix not in (".py", ".md"):
+                continue
+            if target.suffix == ".py" and re.fullmatch(r"L\d+(?:-L\d+)?", anchor):
+                continue
+            yield target, anchor, "heading" if target.suffix == ".md" else "Python symbol"
+        for name, flag in re.findall(r"(?<![\w.-])([\w-]+\.py)\s+(--[\w-]+)", line):
+            if flag != "--help":
+                yield pathlib.Path("general/scripts") / name, flag, "CLI option"
+
+    def check(note, text):
+        # Historical reports intentionally refer to older versions.
+        if note.parts[:2] not in (("general", "knowledge"), ("general", "skills")) or "log" in note.parts:
+            return
+        fence = None
+        for number, line in enumerate(text.splitlines(), 1):
+            marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+            if marker:
+                if not fence:
+                    fence = marker[1]
+                elif marker[1].startswith(fence) and not line[marker.end():].strip():
+                    fence = None
+                continue
+            if fence:
+                continue
+            for path, target, kind in references(note, line):
+                try:
+                    names = definitions(path)
+                except (OSError, ValueError, SyntaxError, RuntimeError, subprocess.CalledProcessError):
+                    yield f"line {number}: cannot verify {kind}"
+                    continue
+                if names is not None and target not in names:
+                    yield f"line {number}: check {kind} against its source"
+    return check
+
+
+def finish(summary):
+    """Rebuild only stale files, verify the result and record one local work line."""
+    builder = pathlib.Path(__file__).resolve().with_name("build_index.py")
+    for args in ([], ["--check"]):
+        status = subprocess.run([sys.executable, str(builder), *args],
+                                env={**os.environ, "AI_ROOT": str(AI_ROOT)}).returncode
+        if status:
+            print("kb-lint: index step failed; summary not recorded", file=sys.stderr)
+            return status if status > 0 else 2
+    path = AI_ROOT / ".sync-notes"
+    entry = "- " + summary
+    if path.is_symlink():
+        raise OSError("refusing to append a KB result through a symlink")
+    with path.open("a+", encoding="utf-8") as notes:
+        fcntl.flock(notes, fcntl.LOCK_EX)
+        notes.seek(0)
+        previous = notes.read()
+        if entry not in previous.splitlines():
+            if previous and not previous.endswith("\n"):
+                notes.write("\n")
+            notes.write(entry + "\n")
+            notes.flush()
+        notes.seek(0)
+        if entry not in notes.read().splitlines():
+            raise OSError("could not verify .sync-notes")
+    if pathlib.Path(__file__).with_name("codex_maintenance.py").is_file():
+        from codex_maintenance import session_update
+        session_update(AI_ROOT, finished=True)
+    print("kb-lint: indexes and .sync-notes verified")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     inputs = ap.add_mutually_exclusive_group()
     inputs.add_argument("--staged", action="store_true")
     inputs.add_argument("--commit-message", type=pathlib.Path)
     inputs.add_argument("--paths", nargs="+", type=pathlib.Path)
+    inputs.add_argument("--finish", metavar="SUMMARY", help="complete KB edits and record system: result")
+    ap.add_argument("--expect-todo", nargs=2, action="append", default=[], metavar=("SECTION", "TITLE"),
+                    help="with --finish, require an exact source heading path and Russian title")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--codes-only", action="store_true", help="omit diagnostic details that quote source text")
     args = ap.parse_args()
+    if args.expect_todo and args.finish is None:
+        ap.error("--expect-todo requires --finish")
+    if args.finish is not None:
+        args.finish = args.finish.strip()
+        if (len(args.finish.splitlines()) != 1 or not re.fullmatch(r"[\w./-]+: +\S.*", args.finish)
+                or find_cause(args.finish, SECRET_RES)):
+            ap.error("expected a single non-secret summary in the form 'system: result'")
+        if args.expect_todo and not (AI_ROOT / "TODO.md").is_file():
+            ap.error("cannot verify expected tasks without TODO.md")
 
     if args.commit_message is not None:
         try:
@@ -230,6 +356,7 @@ def main():
 
     leak_res = load_leak_patterns()
     errors, warnings = [], []
+    check_references = reference_checker(args.staged)
 
     def err(f, code, msg):
         if args.codes_only:
@@ -266,6 +393,15 @@ def main():
                 if m and not any(a.search(m.group(0)) for a in LEAK_ALLOW_RES):
                     err(f, "leak", f"company identifier '{m.group(0)}'")
                     break
+
+        if f == AI_ROOT / "TODO.md":
+            from todo_lint import findings
+            for code, message in findings(text, AI_ROOT, git, args.staged, args.finish is not None,
+                                          args.expect_todo):
+                err(f, code, message)
+
+        for message in check_references(rel, text):
+            warn(f, "reference", message)
 
         if not is_note:
             continue
@@ -321,7 +457,11 @@ def main():
             print(line)
     print(f"kb-lint: {len(errors)} errors, {len(warnings)} warnings"
           + (" (staged files only)" if args.staged else ""))
-    return 1 if errors else 0
+    if errors:
+        return 1
+    if args.finish is not None:
+        return finish(args.finish)
+    return 0
 
 
 if __name__ == "__main__":

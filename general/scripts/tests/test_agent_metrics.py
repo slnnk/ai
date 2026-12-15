@@ -13,6 +13,7 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import agent_metrics as m
+import agent_review as review
 
 
 class MetricsTests(unittest.TestCase):
@@ -210,6 +211,90 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(before, path.read_bytes())
         self.assertFalse((self.data / 'state.json').exists())
 
+    def test_instruction_threshold_bands_and_recovery(self):
+        path = self.root / 'AGENTS.md'
+        with patch.object(review, 'AGENTS_MAX_BYTES', 100):
+            previous = []
+            for size, bands in [(89, []), (90, ['near']), (100, []), (101, ['over']),
+                                (103, []), (80, []), (91, ['near'])]:
+                path.write_bytes(b'a' * size)
+                result = review.collect(self.root, previous)
+                self.assertEqual([item['band'] for item in result['new']], bands)
+                previous = result['active']
+
+    def test_bad_optional_input_leaves_daily_task_evidence_available(self):
+        (self.root / 'AGENTS.md').write_bytes(b'\xff')
+        folder = self.root / 'personal/usage'
+        folder.mkdir()
+        (folder / '2026-11-13.txt').symlink_to(Path(__file__).resolve())
+        pending = self.prepare()
+        report = m.read_json(Path(pending['snapshot']))
+        self.assertIn('AGENTS.md', report['instruction_review']['missing'])
+        self.assertIsNone(report['instruction_review']['weekly'])
+        self.assertIn('summary', report)
+
+    def test_section_scope_and_duplicate_rules_skip_fences_and_keep_locations_only(self):
+        rule = 'Check the source note before treating an earlier manual operation as a candidate for automation.'
+        (self.root / 'AGENTS.md').write_text('Read "Registry" and "Workflow".\n- ' + rule)
+        path = self.root / 'general/knowledge/README.md'
+        path.parent.mkdir(parents=True)
+        path.write_text('## Registry\nUse the catalog.\n\n### Workflow\n' +
+                        rule.replace('manual operation', 'manual\noperation') +
+                        '\n\n## End\n~~~text\n## Registry\n### Workflow\n' + rule + '\n~~~\n')
+        result = review.collect(self.root, [])
+        scope, duplicate = result['new']
+        self.assertEqual((scope['anchor'], scope['direct_lines'], scope['lines']), ('registry', 3, 7))
+        self.assertEqual(scope['nested'], ['workflow'])
+        self.assertEqual([loc['line'] for loc in duplicate['locations']], [2, 5])
+        self.assertNotIn('earlier manual', json.dumps(result))
+        path.write_text('## Registry\n### No separate trigger\n## Workflow\n')
+        self.assertEqual(review.collect(self.root, [])['new'], [])
+
+    def test_weekly_summary_requires_repeats_and_does_not_copy_note_names(self):
+        folder = self.root / 'personal/usage'
+        folder.mkdir()
+        self.assertIsNone(review.collect(self.root, [])['weekly'])
+        (folder / '2026-11-13.txt').write_text('Knowledge-base access (heuristic):\n'
+            'Codex coverage is incomplete; excluded calls are not treated as zero KB access.\n'
+            'Most read in full:\n    2x private-name.md\n    1x one.md\n')
+        result = review.collect(self.root, [])
+        self.assertTrue(result['weekly']['incomplete'])
+        signal, = result['new']
+        self.assertEqual((signal['line'], signal['count']), (4, 2))
+        self.assertNotIn('private-name', json.dumps(result))
+        self.assertEqual(review.collect(self.root, result['active'])['new'], [])
+
+    def test_only_reviewed_snapshot_suppresses_existing_findings(self):
+        path = self.root / 'AGENTS.md'
+        path.write_text('a' * review.AGENTS_MAX_BYTES)
+        pending = self.prepare()
+        report = json.loads(Path(pending['snapshot']).read_text())
+        self.assertEqual(report['instruction_review']['new'][0]['band'], 'near')
+        self.assertIn('general/knowledge/README.md', report['instruction_review']['missing'])
+        self.assertIsNone(m.read_json(self.data / 'state.json'))
+        self.review_note(pending)
+        with patch.object(m, 'today', return_value=dt.date(2026, 11, 14)):
+            m.complete(self.root, self.data, str(self.note))
+        with patch.object(m, 'today', return_value=dt.date(2026, 11, 15)), \
+             patch.object(m.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '')):
+            m.prepare(self.root, self.data)
+        new = m.read_json(self.data / 'pending.json')
+        self.assertEqual(m.read_json(Path(new['snapshot']))['instruction_review']['new'], [])
+
+    def test_unnecessary_actions_flag_only_positive_closed_observations(self):
+        with patch.object(m, 'stamp', return_value='2026-11-13T15:00:00'):
+            for name, count, state in [('issue', 2, 'closed'), ('pending', 1, 'open'),
+                                       ('none', 0, 'closed'), ('unknown', None, 'closed')]:
+                self.record(task_id=name, state=state, unnecessary_actions=count)
+        pending = self.prepare()
+        flags = m.read_json(Path(pending['snapshot']))['unnecessary_actions']
+        self.assertEqual([(i['task_id'], i['count']) for i in flags], [('issue', 2)])
+        with patch.object(m, 'stamp', return_value='2026-11-14T15:00:00'):
+            self.record(task_id='issue', evidence='new reference only')
+            self.record(task_id='pending', state='closed')
+        flags = m.snapshot(self.root, dt.date(2026, 11, 14), dt.date(2026, 11, 15))['unnecessary_actions']
+        self.assertEqual([i['task_id'] for i in flags], ['pending'])
+
     def test_review_requires_evidence_and_does_not_complete_on_failure(self):
         pending = self.prepare()
         with self.assertRaises(m.learning.Invalid):
@@ -268,7 +353,7 @@ class MetricsTests(unittest.TestCase):
     def test_sync_calls_metrics_even_when_git_already_synced_today(self):
         scripts = self.root / 'general/scripts'
         scripts.mkdir(parents=True)
-        for name in ('agnix_update.py', 'agent_lint.py'):
+        for name in ('agnix_update.py', 'agent_lint.py', 'practice_monitor.py'):
             (scripts / name).write_text('')
         (scripts / 'agent_metrics.py').write_text('print("daily analysis pending fixture")\n')
         (self.root / '.last-sync').write_text(dt.date.today().isoformat())

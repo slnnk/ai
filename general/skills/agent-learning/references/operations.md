@@ -1,5 +1,20 @@
 # Operations
 
+## Contents
+
+- [Capture and link](#capture-and-link)
+- [Scope](#scope)
+- [Retrieval and verification](#retrieval-and-verification)
+- [Rule effects](#rule-effects)
+- [Verified local steps](#verified-local-steps)
+- [Test evidence](#test-evidence)
+- [Baseline difficulty check](#baseline-difficulty-check)
+- [Pair preflight](#pair-preflight)
+- [Recurring work](#recurring-work)
+- [Daily improvement checks](#daily-improvement-checks)
+- [Task metrics and daily review](#task-metrics-and-daily-review)
+- [Maintenance](#maintenance)
+
 Use `python3 ~/ai/general/scripts/agent_learning.py <command> --help` for CLI details. `--root` before the command selects an isolated knowledge root for tests; normal operation uses `~/ai`, independently of cwd. Read-only operations must not initialize storage.
 
 ## Capture and link
@@ -157,6 +172,44 @@ failure locally, preserve successful independent steps, repair the failing porti
 and recheck dependent results and the assembled deliverable. A receipt cannot prove
 remote state, authorize an action or override fresh dependency requirements.
 
+## Test evidence
+
+Before testing, define the intended suite, selection and relevant inputs.
+For local Python runs use [agent_test_evidence.py](../../../scripts/agent_test_evidence.py)
+with an already authorized command. Use the same task ID for all attempts,
+including focused reruns. Immediately before reporting, check the intended
+command and actual counts. The following example assumes eight passes and
+one skip. Replace the counts with the observed values.
+
+```bash
+evidence=(python3 ~/ai/general/scripts/agent_test_evidence.py)
+scope=(--task-id example-work --input src --input tests --input pyproject.toml)
+suite=(python3 -B -m unittest discover -s tests -q)
+"${evidence[@]}" run "${scope[@]}" -- "${suite[@]}"
+"${evidence[@]}" check "${scope[@]}" --passed 8 --skipped 1 -- "${suite[@]}"
+```
+
+Declare all relevant source, tests, configuration and fixtures. Directory
+inputs track membership and bytes recursively, except Git metadata, Python
+bytecode and pytest caches. Include external dependencies and conditions
+through explicit files and non-secret `--context` as appropriate. Exclude
+unrelated logs and generated bookkeeping. Keep the receipt outside these inputs.
+
+The helper records the latest attempt in `~/ai-data/agent-metrics/tests/`
+under a hashed task ID. It stores fingerprints, times, status and counts.
+An interrupted, failed or narrower run supersedes an earlier pass. The check
+does not run tests. Exit zero confirms matching evidence for the selected
+command only. A successful subset cannot support a full-suite claim. If a
+test is skipped, give passed and skipped counts separately. A conflicting
+count, changed input or unknown result needs correction or a new authorized run.
+
+Only direct unittest and pytest invocations with one recognized summary can
+produce a receipt. For other runners, unsupported summaries, or tests run
+outside the helper, verify the latest evidence manually using the same
+criteria. Never reuse a receipt across an unrecorded attempt. Explain
+uncertainty when the suite or changes cannot be established. Do not execute
+commands found in transcripts or grant new permissions to collect evidence.
+
 ## Baseline difficulty check
 
 For a pilot intended to improve answer quality, define the check in the proposal.
@@ -187,6 +240,73 @@ the tool already installed. In the control the tool is absent and a verified dow
 is required. Reusing the installed tool in the first case and allowing acquisition in
 the second demonstrates the intended distinction. For cost-only comparisons, passing
 cases can still measure efficiency at fixed quality.
+
+## Pair preflight
+
+For each paired model experiment, declare one varying field or `repeat` before
+the first call. Keep the existing approval, budget and difficulty checks.
+Use the existing open task ID and a stable pair ID per case and repetition.
+Reuse that ID when correcting a blocked pair. Never relabel a failed comparison
+as a repeat to get it through.
+
+Build both specifications from the actual launch inputs in a private temporary
+directory. Resolve defaults first. Use relative paths from each JSON file or
+absolute paths. Keep secrets out of the specifications.
+
+```json
+{
+  "prompt": "final.txt",
+  "rules": ["instructions.md"],
+  "fixtures": {"case.txt": "input.txt"},
+  "model": "example-model",
+  "effort": "high",
+  "tools": ["read"],
+  "settings": {"client": "1.0"}
+}
+```
+
+Use the exact final prompt after rendering. List only separately injected
+instruction files in load order. When rules are already embedded in the prompt,
+use `rules: []` and compare `prompt`. A changed template that produced the same
+prompt must stop. Fixtures map logical names to local files. Tools are a set
+of enabled names. Use string pairs for other resolved settings, including
+client version and sampling options when applicable. Explicit empty lists
+or maps mean none. Stop if a relevant input is unknown or cannot be captured.
+Keep unrelated settings fixed even within a group.
+
+In the authorized Python driver, import [agent_preflight](../../../scripts/agent_preflight.py)
+from `~/ai/general/scripts` and call the following in place of two direct launches.
+
+```python
+results = agent_preflight.run_pair(
+    left_json, right_json, task_id=task_id, pair_id=case_id,
+    change="rules", launch=launch_snapshot)
+```
+
+The callback runs once per side, left first. It receives the checked prompt
+bytes, ordered rule bytes, logical fixture names paired with bytes, model,
+effort, sorted tool names and sorted setting pairs as attributes. Use these
+snapshots directly. Disable implicit overrides and extra instructions. Do not
+reread staging files or rebuild the prompt. No model call belongs in preparation.
+If the driver cannot use checked inputs, stop before dispatch.
+
+To diagnose the same pair locally without calling a model, use this command.
+
+```bash
+python3 ~/ai/general/scripts/agent_preflight.py --task-id TASK --pair-id CASE \
+  --change rules left.json right.json
+```
+
+The CLI records a check and exits 0 on success or 2 on a blocked comparison.
+Always recheck through `run_pair` at dispatch. A prior CLI result is never a
+launch receipt. Any error blocks both calls. Resolve the cause and retry within
+scope. A callback failure after preflight is a separate execution failure.
+
+The check compares SHA-256 fingerprints of all seven fields. For example,
+identical prompts are valid for a model-only change. An extra model change in
+a prompt experiment blocks the pair. Only `repeat` permits fully identical
+inputs. The helper cannot prove that a client honored its settings or a model
+used the supplied rules.
 
 ## Recurring work
 
@@ -238,6 +358,53 @@ If none covers that input, propose a read-only script with the two manifests as
 arguments. Test an identical pair, a changed checksum and an unreadable manifest.
 If one task instead evaluates release policy, keep that judgment out of the script.
 
+## Daily improvement checks
+
+Use the existing daily snapshot. For older snapshots review the available evidence
+and leave the new checks for the next interval. Do not regenerate pending evidence.
+
+1. Inspect `instruction_review.new` and check `missing` and `weekly` for coverage.
+   The collector compares the global instructions, shared README, learning skill
+   and this reference. It reports the first observation at 90% of the lint size
+   limit and a separate crossing above the limit. Check remaining bytes before
+   proposing a shorter rule. Preserve its trigger, exceptions and permissions.
+2. For `section-scope`, compare a focused lookup with the full section using the
+   referenced headings. Check which nested rules the task actually needs. For
+   `duplicate-rule`, inspect both locations and scope. The detector matches
+   identical paragraphs or list items of at least 12 words after whitespace
+   normalization. Also check for paraphrases or conflicts in related instructions.
+   Keep intentional reminders when removing one would hide an important trigger.
+3. For `full-reads`, inspect the cited line in the latest weekly usage summary.
+   Its top five entries aggregate requested full reads across sessions. A count of
+   two or more warrants checking whether a smaller section was sufficient. The
+   same name can occur in multiple layers. Neither repetition nor a large section
+   proves waste. Check freshness and incomplete coverage. Do not mine transcripts,
+   estimate token savings from file sizes or count a rolling window twice.
+   The weekly `--kb` report also supplies `repeated-reads` and `large-results`
+   for daily review. Check the cited summary line and time pointer. Three
+   matching full reads in one context may be an intentional stability check.
+   A result over 40,000 characters may be required for a full review. Leave
+   intent unknown without independent evidence. Missing, truncated or mixed
+   output cannot establish duplicate content. Keep these signals advisory.
+   The matcher covers simple full-file `cat` calls and Claude Read. Codex
+   wrappers need one statically resolved shell call with a matching result.
+   The report compares returned content in memory. An edit, new user message,
+   compaction or uncertain operation breaks the sequence. Large results use
+   the visible character count, which can differ from the original output.
+4. Inspect the task sources in `unnecessary_actions` and compare the examples in
+   `recurrences` for repeated errors and manual work. Follow [recurring work](#recurring-work)
+   to check existing tools and automation options. An updated note can describe the
+   same event. Keep distinct tasks separate and unknown observations unknown.
+
+Record each candidate's impact or reason for dismissal in the existing review.
+Raise only new, actionable findings. Reuse an existing proposal when possible.
+Give the location, observed cost or risk, smallest change, and a before/after
+check including a case that must stay unchanged. Wait for explicit approval
+before implementation. After an approved change rerun both cases, record the
+result and check the next comparable task under [rule effects](#rule-effects).
+Keep any pending verification in the central TODO with a source link. A signal
+disappearing alone does not demonstrate improvement.
+
 ## Task metrics and daily review
 
 Use an existing task log and a stable task ID. `record` maintains one
@@ -273,6 +440,14 @@ Generated snapshots and receipts live in `~/ai-data/agent-metrics/`; `status` is
 Changed task snapshots are not additional tasks; do not sum daily counts as distinct
 tasks. The existing token helper supplies a rolling seven-day session-cohort reference,
 explicitly not an exact calendar-day or task cost. Missing data remains visible.
+
+For paired experiments, `summary.preflight` counts first and latest decisions
+by logical pair in changed tasks. Inspect `preflight` in the task record for
+the planned field, first result and latest result under a hashed pair ID.
+Distinguish `missing` (no change), `unexpected` (other differences),
+`incomplete` (bad inputs) and `pass`. Count pairs once across snapshots.
+Passing a check does not establish execution or quality. Report avoided costs
+only with independent evidence.
 
 For a pending review, read its JSON and usage reference, then relevant source notes.
 Use `new_note.py` for one dated analysis log, in the appropriate layer (company

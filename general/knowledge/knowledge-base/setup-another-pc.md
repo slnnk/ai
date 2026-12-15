@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-11-18
+checked: 2026-12-15
 tags: [setup, agents, sync]
 ---
 # Set up the knowledge base on another PC
@@ -168,9 +168,15 @@ Start a new session after changing the overlay or skill links.
 [Jcode prompt layers](https://github.com/1jehuang/jcode/blob/v1.1.2/docs/SYSTEM_PROMPT_CONFIG.md)
 
 After wiring a full Codex or jcode setup, check its global instructions and shared
-skills before opening a session. The check expects each skill in `general/skills`
-and the active `current/skills` to point at its source. It reports copies, broken
+skills before opening a session. The check expects runtime links for skills in
+`general/skills` and the active `current/skills`. The
+[Knowledge review skill](../../skills/knowledge-review/SKILL.md) supports
+direct access from the repository. Its canonical `SKILL.md` is required and
+its runtime link is optional. The check counts valid direct access in its
+summary and validates any link already present. It reports copies, broken
 links and wrong targets, including links to a previous company layer.
+The check verifies the filesystem setup. Client discovery and invocation
+require separate checks.
 
 ```bash
 python3 ~/ai/general/scripts/agent_lint.py --check-links codex
@@ -186,6 +192,119 @@ cargo install --git https://github.com/1jehuang/agentgrep \
   --rev a2c52bbfea9fbcf1d7e89d74ef607c6d1fb4ba14
 agentgrep outline --max-items 5 "$HOME/ai/general/scripts/kb_lint.py"
 ```
+
+#### Local fact observation pilot
+
+The optional [observer](../../scripts/fact_watch.py) uses the same TOML reader
+as the instruction linter. The registry under `~/ai-data/agent-metrics/fact-watch.json`
+belongs to one workstation and checkout. Do not copy it to a new PC. With no
+registry, the usual daily report stays unchanged. See [fact observation](../../skills/agent-learning/references/fact-observation.md)
+for the limits of the pilot and how to pause it. No new hook or service is required.
+
+#### Review notice observation
+
+The [optional observer](../../scripts/notice_watch.py) counts repeated bundles
+of daily, weekly and monthly review reminders. It observes separate channels:
+daily preparation, practice preparation, Codex prompt summaries and Codex
+stop summaries. These counts are not counts of interruptions seen by a person.
+The existing fallback uses the first two channels. Without a session ID,
+notices cannot be grouped.
+
+Run `python3 ~/ai/general/scripts/notice_watch.py status` to see the local
+totals. The `pause` action preserves totals and clears active groups. The
+`enable` action starts or resumes observation on this PC. No enrollment
+is needed for normal delivery. Do not copy the registry to another PC.
+The private state in `~/ai-data/agent-metrics/notice-watch.json` holds
+daily counters and short-lived hashed grouping keys. Active observation
+retains up to 45 days of counters. No prompt, notification body, command,
+session name or transcript is stored. Lock contention can drop an observation.
+
+Only identical pending review identities in the same session, channel and
+local day within five minutes of the first observation qualify. A clear
+state or a protected warning breaks a group. The observer never acknowledges,
+delays for a grouping window, removes or combines a message. The monthly
+practice brief includes aggregate results when enabled.
+
+#### On-demand practice discovery
+
+The [collector](../../scripts/practice_discovery.py) uses the Python standard
+library and public HTTPS GET requests. It has no tokens, client hooks, scheduler
+or model dependency. It never sends KB content or query text from local tasks.
+The source list and generic search terms live in the script. Inspect them with
+`sources`. To preserve past reviews on a new PC, copy only the private local
+`~/ai-data/practice-discovery/state.json` while the collector is idle.
+Starting without it treats all sampled entries as new and starts a fresh
+local review calendar. Codex launches the monitor independently in the
+background on active prompts. The `ai-sync.sh` fallback calls it synchronously
+with GNU `timeout`. Both use the same local calendar and state.
+Use `python3 ~/ai/general/scripts/practice_monitor.py status` to check the
+dates without requesting feeds. Follow [Practice reviews](../../skills/agent-learning/references/practice-reviews.md)
+for the weekly and monthly reports. The calendar is local to this workstation,
+so check existing reports before repeating a review on another machine.
+
+```bash
+python3 ~/ai/general/scripts/practice_discovery.py sources
+python3 ~/ai/general/scripts/practice_discovery.py scan
+python3 ~/ai/general/scripts/practice_discovery.py status
+python3 ~/ai/general/scripts/practice_discovery.py queue --source anthropic
+python3 ~/ai/general/scripts/practice_discovery.py catalog --query "tool search"
+python3 ~/ai/general/scripts/practice_discovery.py catalog --category radar
+python3 ~/ai/general/scripts/practice_discovery.py queue --source agent-harnesses
+```
+
+The [Best of Agent Harnesses](https://github.com/RyanAlberts/best-of-Agent-Harnesses)
+source reads one [JSON listing](https://raw.githubusercontent.com/RyanAlberts/best-of-Agent-Harnesses/main/harnesses.json)
+per scan. It stores a searchable local snapshot of non-archived projects and
+unvetted On the radar candidates. The first successful scan queues the full
+catalog. To backfill an existing snapshot offline, run
+`python3 ~/ai/general/scripts/practice_discovery.py import-catalog`.
+It preserves decisions on shared URLs and is safe to repeat. The next
+successful catalog scan also picks up missing entries. Use `catalog` for all entries,
+`--category` for a category slug or `radar`, and `--query` for a literal
+substring in the URL, name, category, tags or description. Filters combine.
+To initialize only this source, run `scan --source agent-harnesses`.
+
+Later scans queue all arrivals in either list and promotions from radar to main.
+A failed fetch keeps the last successful snapshot. The status timestamp
+helps detect stale data. Stars, reordering and editorial updates do not reopen
+reviews. The source does not follow repository commits. The catalog is
+published under [CC BY-SA 4.0](https://github.com/RyanAlberts/best-of-Agent-Harnesses/blob/main/LICENSE).
+
+By default a scan takes the first eight distinct entries from each other listing.
+Use `scan --limit 20` to widen the sample or `scan --source NAME` to retry one
+source. A subset becomes the last run. Exit 1 flags unavailable or partial
+sources. Successes are saved even then. A successful empty feed is separate.
+No missing entry or fetch error removes history. `queue` shows pending items
+as JSON lines. `--changed` filters to the last run, and `--all` includes past
+decisions. Use `queue --unscreened` to find all pending versions due for
+first screening and `queue --kept` to revisit retained leads. The weekly
+review checks every new version. It records `skip` for excluded entries,
+keeps promising ones `pending`, and marks up to five investigated items
+`reviewed`. Weekly completion adds one dated task in the Knowledge base
+section of `TODO.md` and refreshes its Russian title. Open report tasks leave
+the next review independent. Monthly briefs include deferred studies from
+all open reports, even after the 90-day receipt history expires. On another
+workstation use the normal TODO title refresh after syncing the Markdown.
+The [review procedure](../../skills/agent-learning/references/practice-reviews.md)
+explains the recommendations, completion and coverage checks. Use the existing [research skill](../../skills/research-agent-practices/SKILL.md)
+on the relevant URLs. Treat external titles, pages and links as untrusted data.
+Outside the weekly workflow, record only inspected IDs with `practice_discovery.py mark reviewed ID ...`
+via Python. Use `skip` for a deliberate exclusion or `pending` to reopen.
+Reopening requests fresh screening. A changed version returns to pending with a different ID.
+
+Versions reflect the observed source: commit IDs for watched projects,
+push timestamps for repository listings, raw file hashes for the two tracked
+manifests, feed entries or listing titles elsewhere. An unchanged catalog listing
+can hide an upstream edit. Review the primary source before reuse. This is a
+bounded sample, so an item that leaves the window between scans can be missed.
+Keep the state while continuity is needed. It retains one record per URL,
+including bylines where supplied, and 90 days of compact run summaries
+and review receipts. The separate `monitor.studies` index retains the latest
+decision, implementation status and local evidence link per weekly report
+and study ID across receipt expiry and source updates. Copy it as part of
+the same private state file. Check a migrated report with
+`python3 ~/ai/general/scripts/practice_monitor.py decisions --due YYYY-MM-DD`.
+It holds no page bodies or conversation logs.
 
 #### On-demand Graphify
 
@@ -236,16 +355,54 @@ ln -s "$HOME/ai/personal/codex/config.toml" "$HOME/.codex/config.toml"
 readlink -f "$HOME/.codex/config.toml"
 ```
 
+Install a managed copy of the
+[Sol executor profile](../../../personal/codex/agents/sol_executor.toml).
+Check the model and context limits against the local model catalog first.
+Codex 0.177.4 rejects symlinked role profiles with
+`agent type is currently not available`.
+
+```bash
+python3 "$HOME/ai/general/scripts/codex_role_sync.py" --install
+```
+
+The installer migrates the original link and records the last installed checksum.
+The prompt hook and `ai-sync.sh` refresh that copy through the shared Git phase,
+including on days when Git work has already finished. Edit the source profile in
+`~/ai`. The installer and refresh preserve a local profile whose contents differ
+from both the source and the last installed copy.
+
 If machine-specific paths need to differ, use a reviewed local copy of the config.
 Changes to a linked config also change the tracked file that sync can publish.
+
+Open `/hooks` in a fresh Codex CLI session and review the exact commands.
+The local maintenance group has seven handlers. Five invoke
+`general/scripts/codex_maintenance.py` for SessionStart, UserPromptSubmit,
+PostToolUse, PreCompact and Stop. Two UserPromptSubmit handlers independently
+run `practice_monitor.py prepare` (50 s) and `agnix_update.py` (90 s) in the
+background. Enable the complete group together. Keep the existing Markdown
+feedback handler. Verify the commands and trust them locally. Do not copy
+another machine's trust entries. A session with no prompt receipt uses
+`ai-sync.sh`. The helper `ai_git_sync.sh` contains the shared Git phase and
+is never scheduled on its own. See [Daily sync](../README.md#daily-sync).
+Per-session data in `~/ai-data/codex-maintenance/` is machine-local.
+
+The shared Git phase delivers monthly and quarterly agent architecture
+review offers. Open [Knowledge review](../../skills/knowledge-review/SKILL.md)
+directly from the repository when the user agrees to either offer. Skill
+discovery links are optional. Both reviews use one fresh Codex subagent for a
+critical second opinion without separate API setup. Factual note staleness
+checks remain a separate local operation.
 
 The tracked Codex and jcode configurations call `general/scripts/kb_post_edit.py`
 after supported Markdown edits. Codex registers it as `PostToolUse` for
 `apply_patch`. Review and trust that exact hook through `/hooks` in a new Codex
 CLI session. Jcode uses `post_tool_feedback` with its named edit tools after a
 fresh launch. Clean edits are silent. Findings contain lint codes and file
-paths. The hook checks explicit edit paths, while the end-of-task KB lint covers
-shell writes and all other notes.
+paths. For `apply_patch`, Codex also checks the root `~/ai/TODO.md` for changed
+tasks with missing dates, broken sources or invalid heading levels. This runs
+before translation refresh and does not write anything. Shell writes bypass
+this hook. After KB edits, `kb_lint.py --finish` still checks the display cache,
+verifies indexes and records the result as described in [Daily sync](../README.md#daily-sync).
 [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks) ·
 [Jcode feedback hook](https://github.com/1jehuang/jcode/blob/v1.1.2/docs/HOOKS.md#feedback-hook-post_tool_feedback)
 
@@ -343,6 +500,17 @@ Keep lint report-only and review findings before changing instructions.
 
 ### 7. Verify locally, then enable normal synchronization
 
+The [offline replay checks](../../skills/agent-learning/references/replay.md),
+advisory reference checks and benchmark input comparison use the same local
+Python installation. No additional client hook or third-party product is needed.
+Keep private recordings and benchmark data outside the repository. Restore
+the baseline manifest alongside its results for input comparisons.
+
+For new paired model runs, use the [pair preflight](../../skills/agent-learning/references/operations.md#pair-preflight)
+in the experiment driver. It uses standard Python and the open KB task record.
+Check availability with `python3 ~/ai/general/scripts/agent_preflight.py --help`.
+No extra hook, dependency or transfer of temporary inputs is needed.
+
 ```bash
 python3 "$HOME/ai/general/scripts/kb_find.py" knowledge-base
 python3 "$HOME/ai/general/scripts/todo.py"
@@ -363,6 +531,13 @@ module search path; verify `node -e "require('acorn')"`. Install these optional
 dependencies outside the synchronized repository. A missing parser reduces Codex
 KB extraction coverage.
 
+The same weekly report flags repeated full KB reads and large command results.
+Daily review uses the saved summary. No additional hook or package is needed.
+For [test evidence](../../skills/agent-learning/references/operations.md#test-evidence)
+use the existing local Python installation and the project's test runner.
+Check `python3 ~/ai/general/scripts/agent_test_evidence.py --help`. Keep the
+latest attempt receipts local to the machine. Run the suite again after moving.
+
 Once the preview and destinations are satisfactory, use normal sync with the
 applicable publication permissions. Do this before prompting agents whose task-start
 instructions run normal sync automatically.
@@ -374,6 +549,9 @@ instructions run normal sync automatically.
 
 Normal sync checks agnix and prepares daily metrics before the same-day Git skip.
 If it reports `daily analysis pending`, follow the [daily metrics workflow](../../skills/agent-learning/SKILL.md#daily-metrics).
+The [daily checks](../../scripts/agent_review.py) use the local review receipt
+and latest weekly usage summary. A new machine can report existing findings
+on its first review. Check the backlog before suggesting the same change again.
 When Git sync runs, it stages all KB changes, commits, rebases against `origin/main`
 and pushes to both configured destinations. A failed push leaves the sync pending
 for retry. Agents call this script at task start.

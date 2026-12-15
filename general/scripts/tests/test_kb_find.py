@@ -118,6 +118,55 @@ class RetrievalTests(unittest.TestCase):
             self.write("\n## Answer\nalpha", "".join(k + ": " + v + "\n" for k, v in changed.items()))
             self.assertEqual(self.run_cli("alpha").returncode, 2)
 
+    def decision_pair(self, title="Record", scope="alpha", summary="beta gamma"):
+        folder = self.root / "personal/knowledge/log"
+        folder.mkdir(parents=True)
+        (folder / "decision.md").write_text(
+            "---\nsystem: service\ndecision_state: cancelled\n"
+            f"decision_scope: {scope}\ndecision_summary: {summary}\n"
+            "decision_date: 2026-11-04\ndecision_source: #outcome\n---\n"
+            f"# {title}\n## Outcome\nalpha beta gamma\n" + "detail\n" * 10)
+        other = folder / "history.md"
+        other.write_text("# Record\nalpha beta gamma\n")
+        return other
+
+    def first_path(self, *args):
+        result = self.run_cli("--json", "-m", "1", *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)["results"][0]["path"]
+
+    def test_decision_scope_and_summary_improve_literal_rank_only(self):
+        self.decision_pair()
+        self.assertTrue(self.first_path("alpha", "beta").endswith("/decision.md"))
+        for args in [("alpha",), ("alpha", "ALPHA"), ("--regex", "alpha", "beta")]:
+            with self.subTest(args=args):
+                self.assertTrue(self.first_path(*args).endswith("/history.md"))
+        self.assertEqual(self.run_cli("alpha", "absent").returncode, 1)
+        self.assertTrue(self.first_path("--any", "alpha", "beta", "absent").endswith("/decision.md"))
+
+    def test_header_terms_do_not_count_again(self):
+        other = self.decision_pair(title="Alpha")
+        other.write_text("# Alpha\nalpha beta gamma\n")
+        self.assertTrue(self.first_path("alpha", "beta").endswith("/history.md"))
+
+    def test_decision_credit_capped_and_canonical_ties_preserved(self):
+        other = self.decision_pair()
+        other.write_text("# Alpha Beta\nalpha beta gamma\n")
+        self.assertTrue(self.first_path("alpha", "beta", "gamma").endswith("/history.md"))
+        other.unlink()
+        self.write("alpha beta gamma\n" + "detail\n" * 30)
+        self.assertTrue(self.first_path("alpha", "beta", "gamma").endswith("/note.md"))
+        self.assertTrue(self.first_path("-l", "personal", "alpha", "beta").endswith("/decision.md"))
+
+    def test_broken_decision_cannot_supply_ranking_credit(self):
+        other = self.decision_pair()
+        note = other.with_name("decision.md")
+        note.write_text(note.read_text().replace("#outcome", "#missing"))
+        result = self.run_cli("--files", "alpha", "beta")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("heading anchor", result.stderr)
+
     def test_kb_lint_checks_decision_source_and_scope_fields(self):
         lint = SCRIPT.with_name("kb_lint.py")
         fields = "decision_state: superseded\ndecision_scope: Old launch instruction\ndecision_summary: Use the later decision.\ndecision_date: 2026-11-04\ndecision_source: #decision\n"

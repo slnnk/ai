@@ -1,7 +1,7 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-12-10
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: youtrack-comment-review
@@ -124,6 +124,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-10-selectel-content-call-masking-s3-endpoint-mrs.md#devops-943-youtrack-comment-draft",
       "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-14T21:37:38.807761+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "devops-944-comment-content",
+      "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-944 draft: checked description, empty thread, merge, actual flag in develop and later job trace. Linked MR and successful separate job. No posting.",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
     }
   ],
   "expected": "Read issue context and applicable preferences, prepare the exact concise Markdown draft, check facts and relevant MR URLs, obtain explicit posting/update confirmation, verify readback and record original/final wording plus applicable outcomes.",
@@ -148,7 +162,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "youtrack",
   "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md",
   "task_id": "",
-  "updated": "2026-12-10T14:43:20.409001+00:00",
+  "updated": "2026-12-14T21:37:38.807761+00:00",
   "version": 1
 }
 ```

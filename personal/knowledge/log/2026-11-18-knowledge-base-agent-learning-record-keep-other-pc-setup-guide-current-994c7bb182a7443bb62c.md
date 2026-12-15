@@ -1,7 +1,7 @@
 ---
 system: knowledge-base
 status: verified
-checked: 2026-11-25
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: keep-other-pc-setup-guide-current
@@ -24,6 +24,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 2,
       "rule_loaded": "yes",
       "source": "general/knowledge/knowledge-base/setup-another-pc.md#3-connect-instruction-and-skill-entry-points",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#task-context-selection"
+    },
+    {
+      "at": "2026-12-15T01:28:28.490621+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261215-harness-catalog-setup",
+      "expected": "Update the other-PC setup guide in the same change when adding tools or changing setup requirements.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-best-of-agent-harnesses.md Changes. Updated setup-another-pc.md with search, bootstrap, overflow and cache behavior.",
       "target": "/home/slnnk/ai/general/knowledge/README.md#task-context-selection"
     }
   ],
@@ -49,7 +63,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "knowledge-base",
   "target": "/home/slnnk/ai/general/knowledge/README.md#task-context-selection",
   "task_id": "",
-  "updated": "2026-11-24T21:51:10.905511+00:00",
+  "updated": "2026-12-15T01:28:28.490621+00:00",
   "version": 1
 }
 ```

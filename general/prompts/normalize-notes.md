@@ -1,11 +1,13 @@
 # Prompt: normalize or migrate a batch of notes into the knowledge base
 
-model: mid (Sonnet-class) for mixed batches; small (Haiku-class) for pure frontmatter/rename fixes. Run batches as parallel subagents.
+model: default (follow the active task and client settings)
 
 Use when importing notes from another tool, another layout, or when a batch of existing
 notes drifted from the conventions. Give the agent this prompt plus a file listing the
-source paths. Split large sets into thematic batches of 15 to 35 files and run them in
-parallel; each batch must own its system maps to avoid two agents writing the same file.
+source paths. Split large sets into thematic batches of 15 to 35 files. Assign one
+writer per system map and serialize updates to shared destinations. Use the active
+task and client instructions to determine who executes the work and whether it is
+delegated.
 
 ---
 
@@ -63,5 +65,5 @@ an existing similar recipe and extend it instead of duplicating.
 Write `<MANIFEST_PATH>` with one tab-separated line per source: `source`, `destination`,
 `system`, `status`, `note` (redactions, translations, layer decisions, recipe paths). List
 recipes at the end as `RECIPE<TAB><path>`. Finish with counts and anything you were unsure
-about. Run `python3 ~/ai/general/scripts/kb_lint.py` and fix what it reports. Do not run
-`build_index.py` or commit; the coordinator does.
+about. Follow the standard KB closeout and fix task-related lint findings. Do not run
+`build_index.py` directly or commit.

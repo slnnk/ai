@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-14
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -471,6 +471,62 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "December 14 ios-ci job 3378362. Diagnosed with read-only checks, obtained explicit five-gem repair decision before runner changes, left persistent settings and CI untouched.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-14T21:43:34.913413+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261215-jenkins-rerun-status",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "Jenkins Selenium log 2026-10-16, December 15 verification. Checked existing builds and configurations via GET without triggering builds or modifying Jenkins.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-14T21:53:30.443692+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261215-todo-relevance",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "December 15 backlog review. Read existing configurations, jobs and tracker entries. No external edits, retries or deployments. See 2026-12-15-knowledge-base-todo-relevance.md.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-15T01:13:59.233716+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261215-best-of-agent-harnesses-discussion",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-best-of-agent-harnesses.md Actions and Changes. Shared link reviewed without installing or running upstream skills.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-15T02:12:34.861622+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "Waited for selection before changing the instructions.",
+      "effect": "unknown",
+      "event_id": "agents-instruction-scope-20261215-choice",
+      "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-instruction-scope.md: read-only triage followed by explicit selection of item 5. Only that proposal was implemented.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
@@ -495,7 +551,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-14T13:51:55.738222+00:00",
+  "updated": "2026-12-15T02:12:34.861622+00:00",
   "version": 1
 }
 ```

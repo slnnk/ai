@@ -8,7 +8,15 @@ tags: [b2b, ephemeral-dev, jenkins, gitlab-ci, helm, kubernetes, yandex-dev, roa
 
 ## Summary
 
+The [December 15 Doc Generator rollout](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#b2b-rollout-on-six-remaining-stands-2026-12-15) switched all seven active Nomad Business stands to the shared generator. All 42 endpoints were verified in running allocations. The test12 pilot confirmed two act PDF responses and a [manual DOCX check](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#manual-docx-verification-2026-12-15) passed. The [VK test Nomad generator was stopped](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#legacy-b2b-generator-stopped-2026-12-15) and its routes were removed. The public-test job remains available separately.
+
+[December 15 check](../../log/2026-12-15-knowledge-base-todo-relevance.md). Business master includes the public mock login redirect template and ingress. VK has a Ready TTL controller and the Jenkins namespace carries an eight-day TTL. The generator is shared. The earlier memory check only verified deployed values.
+
 On 2026-12-11, a live Kubernetes read in VK confirmed all 18 DevOps-884 application releases in `dev-single`. All 23 Deployments and five StatefulSets reported their desired Ready replicas. This covers Kubernetes readiness. The consumer cutover remains tracked in [DevOps-931](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#batch-the-youdo-configuration-changes-2026-12-09).
+
+On 2026-12-15, the [DevOps-931 autotest update](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#six-autotest-endpoint-mrs-published-2026-12-15) opened six MRs for shared HTTP dependencies. The [user's test2 verification and !140 merge](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#user-merged-140-and-deferred-functional-tests-to-point-45-2026-12-15) cover the monolith config on test2. Functional autotests await the full switch at point 4.5. Coordinate the remaining consumers before retiring the legacy routes.
+
+The [remaining consumer MRs](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#remaining-consumer-mrs-published-2026-12-15) cover service settings, the B2B FlashCall follow-up, VK test edge routes, Predictor CI, and the Android debug analytics option. The test7 chat-agent's separately managed GeoCoder setting remains pending before its next deploy.
 
 [DevOps-885 C2C catalog proposal](../../log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md) uses the live VK Nomad inventory for test through test7. The proposal includes fifteen C2C applications and reuses four entries in the upstream B2B Jenkins catalog.
 

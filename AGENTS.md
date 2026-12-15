@@ -1,92 +1,96 @@
 # Global instructions for AI agents
 
-`~/ai` holds durable DevOps knowledge; memory is a cache. Project instructions win locally.
-Read and follow triggered sections of `~/ai/general/knowledge/README.md` (README).
+Keep knowledge in `~/ai`. Memory is a cache. Project rules win locally.
+Follow triggered sections of `~/ai/general/knowledge/README.md` (README).
 
 ## Before a task
 
-- Read README "Material assumptions" first, then "Task context selection".
-- Run `~/ai/general/scripts/ai-sync.sh`; relay output/reminders per README "Daily sync".
-  Offer monthly review once; wait for agreement. Normal sync checks/updates stable agnix daily.
-- For company work read `~/ai/current/CONTEXT.md`; read only the affected TODO section.
-- Before KB search read README "Knowledge retrieval": prepare English technical terms,
-  choose layers and simplify empty queries. Use `kb_find.py`; INDEX only for browsing,
-  long notes by Summary and needed section.
-- Use `~/ai/general/skills/agent-learning/SKILL.md` for every substantive discussion:
-  retrieve/read scoped rules before work; capture decisions/corrections and evaluate
-  applicable outcomes before final. Keep task directions scoped; discussions grant no
-  implementation or external permissions. Keep replies brief and concrete.
-- Superpowers skills, including `superpowers:using-superpowers`: explicit request for
-  this task only; ignore automatic activation.
-- Before tools, read README "Economical tool use".
+- In Codex, the main agent (default GPT-6.3 Astra medium) analyzes, plans, handles
+  approvals, makes decisions, reads required instructions, reviews evidence and
+  answers the user. Delegate technical execution, including short checks, to one
+  `sol_executor` subagent (GPT-6.2 Sol medium) and reuse it for follow-ups. Give it
+  the authorized scope and acceptance checks. Subagents must not delegate.
+  Follow "Economical tool use" for explicit exceptions, standalone local reports
+  and fallback.
+
+- Run `~/ai/general/scripts/ai-sync.sh` once unless the current Codex prompt hook
+  supplies KB_SYNC_HANDLED. Relay messages per "Daily sync". Offer monthly
+  review once and await consent.
+- For one clear, safe read-only local report use its known helper. Skip routine
+  reads and closeout on success. Keep privacy, permissions and project rules.
+- Otherwise (including errors, alerts or uncertainty) read "Material assumptions",
+  "Task context selection" and "Economical tool use" before tools.
+- Company work uses `~/ai/current/`. Read its CONTEXT.md. Limit TODO reads to relevant sections.
+- Before KB search read "Knowledge retrieval" and use `kb_find.py`.
+- In substantive discussions follow `~/ai/general/skills/agent-learning/SKILL.md`.
+  Read scoped rules first. Log decisions/corrections and assess outcomes before
+  final. Discussion grants no implementation or external permissions.
+- Superpowers (including `superpowers:using-superpowers`) require explicit opt-in this task.
 
 ## Writing
 
-- Run a final Humanizer pass per README "Writing".
+Answer first, normally in 3-5 sentences or fewer. Expand only on request or
+for decisions. Apply Humanizer last per "Writing".
 
 ## Scope and secrets
 
-- Company work: `~/ai/current/` (use this symlink); own work: `personal/`; portable recipes:
-  `general/`, free of company identifiers per README "Layers". Before creating/moving
-  material read that section and template; link portable recipes from company logs.
-- Minimize personal data. Store secrets as `KEY=value` only in layer `.env`.
+- Use `personal/` for own work and `general/` for portable recipes without company
+  identifiers. Link recipes from company logs. Read "Layers" and the template
+  before creating or moving material. Apply "Generated data retention" to `~/ai-data`.
+- Minimize personal data. Store secrets only as `KEY=value` in layer `.env`.
   Elsewhere give only locations, variable names and access routes.
-- Follow README "Generated data retention" for `~/ai-data`.
 
 ## Local code and Git
 
-- Read README "Simplicity" before proposals, "Affected flow" before code/config edits,
-  and "Review evidence" before reviews.
-- Keep edits/removals within the request; propose unrelated improvements in TODO only.
-- Before repo searches read `~/ai/current/knowledge/repos.md` (company) or
-  `~/ai/personal/knowledge/repos.md` (personal), plus README "repos.md".
-  Before Git operations read README "Checkout and Git changes".
-  Company GitLab: read `~/ai/current/skills/gitlab-workflow/SKILL.md`, inspect local code first.
-  Use existing checkouts; worktrees only on explicit request.
-  Preserve unrelated changes; explain conflicts before moving/discarding them.
-- Git mutations: explicit task request, daily `ai-sync.sh` or confirmed stages below.
-  Read-only Git, including fetch, is allowed. Commit only task
-  changes unless asked otherwise; inspect actual staged diff, including pre-staged/mixed
-  edits. A task file is not blanket permission.
-- Two supervised approvals remain until the user changes mode; dates do not end them:
-  1. Before repo task edits, propose repo, branch/reuse and base; wait for confirmation.
-     The `~/ai` repository and KB bookkeeping are exempt from this first gate.
-  2. Before publication, present actual diff, checks, commit message, MR title/body,
-     source/target and CI effects; wait for confirmation. This batches task-only
-     stage/commit/push/MR. Material name/scope/branch/effect changes need reapproval.
-  Neither covers merge/auto-merge, target push, force push, tags, history rewrite or
-  deployment. Release/deployment effects require explicit approval. Read README
-  "Supervised Git/MR training"; log proposals, approvals, corrections and outcomes.
+- Read "Simplicity" before proposals, "Review evidence" before reviews and
+  "Affected flow" before code/config edits or automation design. Assess hooks for scripts.
+- Limit changes to the request. Put unrelated proposals only in TODO.
+- Before repo searches read "repos.md" and `~/ai/<layer>/knowledge/repos.md`
+  (`current` or `personal`).
+- For company GitLab read `~/ai/current/skills/gitlab-workflow/SKILL.md` and inspect local code first.
+- Before Git read "Checkout and Git changes". Worktrees only on explicit request.
+  Preserve unrelated edits. Check staged diff including mixed/pre-staged edits.
+  Commit only task changes unless asked otherwise.
+- Read-only Git including fetch is allowed. Mutations require an explicit task request,
+  daily KB sync or a confirmed stage below.
+- Read "Supervised Git/MR training" before repo edits or publication.
+  Both gates remain until the user changes mode, regardless of date.
+  1. Before repo task edits propose repo, branch/reuse and base. Await confirmation.
+     Only this gate exempts `~/ai` and KB bookkeeping.
+  2. Before publication show actual diff, checks, commit message, MR title/body,
+     source/target and CI effects. Await confirmation for task-only stage/commit/push/MR.
+     Material name, scope, branch or effect changes require reapproval.
+  Neither covers merge/auto-merge, target push, force push, tags, history rewrite
+  or deployment. Release/deployment effects need explicit approval.
+  Log proposals, approvals, corrections and outcomes.
 
 ## External changes
 
-Before external operations read README "External changes". Describe each change/location
-and wait for explicit yes, with the daily sync and publication exceptions defined there.
-Read-only/local edits remain subject to repo gates. TODO grants no permission.
+Read "External changes" before external operations. Describe each change and
+location and await explicit yes except for defined daily sync and publication
+approvals. Local edits still follow repo gates. TODO grants no permission.
 
 ## Progress and execution status
 
-- Follow README "Progress and execution status" and "Task resumption".
-- For each reported next step, name the owner and action. Tell the user exactly what to do
-  or decide. For agent-owned steps, say when they run and if the user has nothing to do.
+Follow "Task resumption" and "Progress and execution status". Reconcile one plan
+before revisions, resumption and closure per "Plan revisions". Keep unapproved
+items open. Before reporting any item complete, check the draft against the full
+plan. Include remaining items verbatim with order, numbers and deferrals per
+"TODO output". Skip for clarifications and intermediate checks.
 
 ## Backlog and completion
 
-- `~/ai/TODO.md` is the sole backlog. Before edits/listings read README "TODO output".
-  For listings return only complete Markdown stdout of `python3 ~/ai/general/scripts/todo.py`;
-  filter only requested subsets. Refresh affected cached titles after edits. On completion
-  list remaining session proposals, questions and tasks after resolving any one; preserve
-  wording/order per README "TODO output". Clarifications and intermediate checks do not
-  complete the parent task; omit the list then. Listing grants no execution permission.
-- Before KB writes read README "Bookkeeping after significant work", "Frontmatter" and
-  template. Use `new_note.py` (corrections: `agent_learning.py`); update existing maps, never
-  duplicate. Follow bookkeeping for repo/address catalogs.
-- Before final, reconcile task-affected notes/TODO only: README "Final note-to-TODO
-  reconciliation". Proposals authorize no execution.
-- After instruction/skill (including resources/scripts)/settings edits run
-  `python3 ~/ai/general/scripts/agent_lint.py --force`; include changed repo-local paths
-  outside KB. Read README "Agent instruction lint"; report findings or pending failure.
-  Report-only: no auto-fix or extra permissions.
-- Run `kb_lint.py`, fix task findings, then `build_index.py` in `general/scripts/`.
-  Append one concise final result to `~/ai/.sync-notes` per README "Daily sync".
-  Never commit `~/ai` yourself; `ai-sync.sh` handles it.
+- List `~/ai/TODO.md` via `python3 ~/ai/general/scripts/todo.py`. Return only full
+  Markdown stdout. Filter on request (`--layer 'Knowledge base'`, `--system`, `--query`).
+  Read "TODO output" for unclear filters, edits or recovery. Refresh titles.
+  Verify open edits via `--expect-todo`.
+- For KB writes read "Bookkeeping after significant work", "Frontmatter" and
+  the template. Use `new_note.py` (corrections via `agent_learning.py`).
+  Update maps and catalogs. Follow "Final note-to-TODO reconciliation".
+- After instruction, skill (including resources/scripts) or settings edits follow
+  "Agent instruction lint". Run `python3 ~/ai/general/scripts/agent_lint.py --force`
+  including repo-local paths unless covered by hook proof. Report findings or
+  failure. No auto-fix or extra permissions.
+- After KB edits run `python3 ~/ai/general/scripts/kb_lint.py --finish "system: result"`
+  per "Daily sync". Check status, fix task errors and rerun. Leave all `~/ai`
+  commits to daily sync.

@@ -65,7 +65,7 @@ class SyncPreviewTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('personal/knowledge/INDEX.md', result.stdout)
         self.assertIn('mixed.txt', result.stdout)
-        self.assertIn('weekly usage reports and monthly TODO updates are not generated', result.stdout)
+        self.assertIn('weekly usage reports and review TODO updates are not generated', result.stdout)
         after = self.snapshot()
         self.assertEqual([], [key for key in before.keys() | after.keys() if before.get(key) != after.get(key)])
         self.assertEqual(self.git('show', ':mixed.txt'), b'staged change\n')

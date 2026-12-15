@@ -17,12 +17,12 @@ CHECKBOX = re.compile(r"^([ \t]*)[-*+] \[([ xX])\] (.*)$")
 DUE_DATE = re.compile(r"^[ \t]*[-*+] \[ \] due ([0-9]{4}-[0-9]{2}-[0-9]{2}):")
 
 
-def entries(markdown):
-    """Yield heading paths and open items, including indented continuations."""
+def source_entries(markdown):
+    """Yield source line, numbered heading levels and open item, including continuations."""
     headings = []
     pending = None
     fence = None
-    for line in markdown.splitlines():
+    for number, line in enumerate(markdown.splitlines(), 1):
         stripped = line.lstrip()
         marker = re.match(r"^(`{3,}|~{3,})", stripped)
         if fence:
@@ -31,16 +31,16 @@ def entries(markdown):
             continue
         if marker:
             if pending:
-                yield pending[0], "\n".join(pending[1])
+                yield pending[0], pending[1], "\n".join(pending[2])
                 pending = None
             fence = marker[1]
             continue
         checkbox = CHECKBOX.match(line)
         if pending:
             if not checkbox and line.startswith(("  ", "\t")):
-                pending[1].append(line)
+                pending[2].append(line)
                 continue
-            yield pending[0], "\n".join(pending[1])
+            yield pending[0], pending[1], "\n".join(pending[2])
             pending = None
         heading = HEADING.match(line)
         if heading:
@@ -48,9 +48,15 @@ def entries(markdown):
             headings = [(n, title) for n, title in headings if n < level]
             headings.append((level, heading[2]))
         elif checkbox and checkbox[2] == " ":
-            pending = (tuple(title for _, title in headings), [line])
+            pending = (number, tuple(headings), [line])
     if pending:
-        yield pending[0], "\n".join(pending[1])
+        yield pending[0], pending[1], "\n".join(pending[2])
+
+
+def entries(markdown):
+    """Yield heading paths and open items in file order."""
+    for _, headings, item in source_entries(markdown):
+        yield tuple(title for _, title in headings), item
 
 
 def task_key(item):
@@ -58,16 +64,18 @@ def task_key(item):
 
 
 def select(markdown, display, layer=None, system=None, query=None):
+    """Keep unknown titles in scope so render and --missing can request a refresh."""
     selected = []
+    needle = query.casefold() if query else None
     for headings, item in entries(markdown):
         if layer and (not headings or layer.casefold() not in headings[0].casefold()):
             continue
         if system and not any(system.casefold() in h.casefold() for h in headings[1:]):
             continue
-        searchable = "\n".join(headings) + "\n" + item
-        searchable += "\n" + display.get("tasks", {}).get(task_key(item), "")
-        if query and query.casefold() not in searchable.casefold():
-            continue
+        if needle:
+            title = display.get("tasks", {}).get(task_key(item))
+            if valid_description(title) and needle not in "\n".join((*headings, item, title)).casefold():
+                continue
         selected.append((headings, item))
     return selected
 
@@ -112,6 +120,14 @@ def render(selected, display):
     return "\n".join(output) + "\n"
 
 
+def load_display(path):
+    display = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if (not isinstance(display, dict)
+            or any(not isinstance(display.get(k, {}), dict) for k in ("tasks", "headings"))):
+        raise ValueError("Display cache must contain tasks and headings objects")
+    return display
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=DEFAULT_FILE, help="Backlog file (default: ~/ai/TODO.md)")
@@ -119,16 +135,13 @@ def main():
     parser.add_argument("--missing", action="store_true", help="Print JSON of missing/stale descriptions for an agent to translate")
     parser.add_argument("--layer", help="Case-insensitive substring of the layer heading")
     parser.add_argument("--system", help="Case-insensitive substring of a heading below the layer")
-    parser.add_argument("--query", help="Case-insensitive literal substring of headings or task text")
+    parser.add_argument("--query", help="Search headings, task text and Russian titles. Missing titles "
+                        "in the selected layer/system require refresh before filtering.")
     args = parser.parse_args()
     path = args.file.expanduser().absolute()
     try:
         markdown = path.read_text(encoding="utf-8")
-        cache = args.display.expanduser()
-        display = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
-        if (not isinstance(display, dict)
-                or any(not isinstance(display.get(k, {}), dict) for k in ("tasks", "headings"))):
-            raise ValueError("Display cache must contain tasks and headings objects")
+        display = load_display(args.display.expanduser())
     except (OSError, UnicodeError) as exc:
         print(f"Cannot read backlog {path}: {exc}", file=sys.stderr)
         return 1

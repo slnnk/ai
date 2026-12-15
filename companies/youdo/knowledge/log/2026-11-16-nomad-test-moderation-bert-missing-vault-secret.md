@@ -24,6 +24,10 @@ Read-only Nomad job summary, allocations, deployments, evaluations, template ref
 ## Status and risks
 Diagnosis complete; no external changes. Restore the intended Vault configuration or correct the referenced path only with separate authorization; tracked in central TODO. No background diagnostic commands remain; Nomad continues its own retry cycle. No new preference or correction arose; retrieved applicable rules were followed by restricting this task to diagnosis.
 
+## December 15 verification
+
+The [read-only allocation check](2026-12-15-knowledge-base-todo-relevance.md#evidence-for-closures) supersedes the November startup blocker. Prestart succeeded and the main task has been running since November 19 with zero restarts. The exact configuration change is unknown.
+
 ## Portable lesson
 None.
 

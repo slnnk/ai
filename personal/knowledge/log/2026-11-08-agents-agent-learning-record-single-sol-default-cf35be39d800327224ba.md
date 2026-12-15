@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-19
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: single-sol-default
@@ -12,6 +12,7 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
+  "counterexample": "Delegate checking Codex CLI ! support in the official documentation to Sol. For a plain TODO listing, Astra runs the known helper directly.",
   "created": "2026-11-08T22:20:10.589717+00:00",
   "decisions": [
     {
@@ -21,6 +22,28 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 2,
       "source": "personal/knowledge/log/2026-11-19-agents-memory-and-design-review-tools.md#standing-review-trigger",
       "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use"
+    },
+    {
+      "at": "2026-12-15T03:10:20.707457+00:00",
+      "counterexample": "Read one file directly. Delegate a planned implementation and checks to one Sol executor.",
+      "decision": "adopted",
+      "exception": "Keep short actions local, honor overrides and disclose fallback if the role and explicit model selection are unavailable.",
+      "expected": "Keep planning, decisions and verification with gpt-6.3-astra medium. Spawn one sol_executor (gpt-6.2-sol medium) for substantive bounded execution with checks. Preserve approvals and the independent review rule.",
+      "revision": 3,
+      "source": "2026-12-15 user requested Astra medium planning and Sol medium execution and authorized implementation after checking Codex defaults",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
+      "when": "The main Codex agent has a substantive executable task."
+    },
+    {
+      "at": "2026-12-15T03:35:36.417657+00:00",
+      "counterexample": "Delegate checking Codex CLI ! support in the official documentation to Sol. For a plain TODO listing, Astra runs the known helper directly.",
+      "decision": "adopted",
+      "exception": "The main agent can run known helpers for standalone local reports. Explicit user overrides and task-specific exceptions take precedence. If the role is unavailable, request the same model and effort when supported. Otherwise disclose the limitation and proceed locally.",
+      "expected": "Keep analysis, planning, approvals, decisions, required instruction reads, evidence review and the final answer with GPT-6.3 Astra medium. Delegate even short technical checks, research, web and documentation lookups, commands, edits and tests to one GPT-6.2 Sol medium sol_executor. Reuse it for follow-ups. Preserve approvals and the independent review rule.",
+      "revision": 4,
+      "source": "2026-12-15 Codex CLI ! support discussion: the user asked to prevent Astra from doing six research tool calls under the short-action exception and approved delegating technical execution of any length to the Sol executor.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
+      "when": "A Codex task requires technical execution, even a single short check."
     }
   ],
   "evaluations": [
@@ -80,7 +103,8 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
-  "expected": "Use one Sol agent by default. Add helpers only with explicit authorization for the current task or when Review evidence calls for one independent design reviewer. File count and log length alone do not authorize delegation.",
+  "exception": "The main agent can run known helpers for standalone local reports. Explicit user overrides and task-specific exceptions take precedence. If the role is unavailable, request the same model and effort when supported. Otherwise disclose the limitation and proceed locally.",
+  "expected": "Keep analysis, planning, approvals, decisions, required instruction reads, evidence review and the final answer with GPT-6.3 Astra medium. Delegate even short technical checks, research, web and documentation lookups, commands, edits and tests to one GPT-6.2 Sol medium sol_executor. Reuse it for follow-ups. Preserve approvals and the independent review rule.",
   "key": "single-sol-default",
   "kind": "explicit",
   "layer": "personal",
@@ -96,13 +120,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 2,
+  "revision": 4,
   "scope": "global",
-  "summary": "User selected one Sol agent after reviewing the delegation comparison.",
+  "summary": "Codex defaults to Astra medium for planning and decisions and one Sol medium executor for technical work of any length.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
   "task_id": "",
-  "updated": "2026-11-18T21:41:05.975494+00:00",
-  "version": 1
+  "updated": "2026-12-15T03:35:36.417657+00:00",
+  "version": 1,
+  "when": "A Codex task requires technical execution, even a single short check."
 }
 ```

@@ -18,12 +18,17 @@ class SyncLintTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.scripts = self.root / 'general/scripts'
         self.scripts.mkdir(parents=True)
-        for name in ('agnix_update.py', 'agent_lint.py', 'agent_metrics.py'):
+        for name in ('agnix_update.py', 'agent_lint.py', 'agent_metrics.py', 'practice_monitor.py'):
             (self.scripts / name).write_text('raise SystemExit(0)\n')
         (self.scripts / 'build_index.py').write_text('print(0)\n')
         (self.scripts / 'ai_sync_message.py').write_text(
             'import sys\nsys.stdin.read()\nprint("Sync fixture")\n')
-        (self.root / 'TODO.md').write_text('## Knowledge base\n\n')
+        today = date.today()
+        quarter = (today.month - 1) // 3 + 1
+        (self.root / 'TODO.md').write_text(
+            '## Knowledge base\n\n'
+            f'- [x] Monthly knowledge review {today:%Y-%m}: fixture already closed\n'
+            f'- [x] Quarterly agent rules review {today.year}-Q{quarter}: fixture already closed\n')
         self.index = self.root / '.git' / 'index'
         self.index.parent.mkdir()
         self.index.write_bytes(b'original staging')
@@ -125,6 +130,40 @@ if args[:2] == ['push', '-q'] and os.environ.get('FIXTURE_PUSH_FAIL'):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('push (commit is saved locally', result.stdout)
         self.assertEqual(self.state.read_text(), '2000-01-01\n')
+
+    def test_hook_and_normal_sync_share_one_daily_publication(self):
+        (self.scripts / 'kb_lint.py').write_text(
+            'print("kb-lint: 0 errors, 0 warnings (staged files only)")\n')
+        (self.scripts / 'build_index.py').write_text('import time\ntime.sleep(0.35)\nprint(0)\n')
+        calls = self.root / 'git-calls.txt'
+        commands = [('bash', str(SCRIPTS / f)) for f in ('ai_git_sync.sh', 'ai-sync.sh')]
+        jobs = [subprocess.Popen(cmd, cwd=self.root, env=self.env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True) for cmd in commands]
+        for job in jobs:
+            stdout, stderr = job.communicate(timeout=20)
+            self.assertEqual(job.returncode, 0, stdout + stderr)
+        git_calls = calls.read_text().splitlines()
+        for command in ('commit', 'pull', 'push'):
+            self.assertEqual(sum(call.startswith(command + ' ') for call in git_calls), 1)
+        self.assertEqual(self.state.read_text().strip(), date.today().isoformat())
+
+    def test_fallback_offers_month_and_quarter_once(self):
+        fixed_day = "2027-01-08"
+        date_stub = self.root / "bin/date"
+        date_stub.write_text(f'#!/bin/sh\nif [ "$1" = +%F ]; then echo {fixed_day}; '
+                             'else exec /bin/date "$@"; fi\n')
+        date_stub.chmod(0o755)
+        (self.root / f"personal/usage/{fixed_day}.txt").write_text("fixture\n")
+        (self.root / "TODO.md").write_text("## Knowledge base\n- [ ] Existing work\n")
+        result, _ = self.run_sync('print("kb-lint: 0 errors, 0 warnings (staged files only)")\n')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("monthly agent architecture review 2027-01", result.stdout)
+        self.assertIn("quarterly agent architecture review 2027-Q1", result.stdout)
+        repeat, _ = self.run_sync(None)
+        self.assertEqual(repeat.stdout, "")
+        todo = (self.root / "TODO.md").read_text()
+        self.assertEqual(todo.count("Monthly agent architecture review 2027-01"), 1)
+        self.assertEqual(todo.count("Quarterly agent architecture review 2027-Q1"), 1)
 
     def test_checker_exception_stops_publication_and_exposes_diagnostic(self):
         result, calls = self.run_sync('raise RuntimeError("checker fixture failure")\n')

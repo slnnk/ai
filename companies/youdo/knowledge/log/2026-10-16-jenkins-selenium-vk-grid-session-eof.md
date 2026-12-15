@@ -1,7 +1,7 @@
 ---
 system: jenkins
 status: verified
-checked: 2026-10-16
+checked: 2026-12-15
 tags: [jenkins, selenium, kubernetes, dns]
 ---
 
@@ -64,3 +64,39 @@ After the user authorized URL-only changes, Jenkins `config.xml` POST was attemp
 Read-only VK Cloud Quota Manager API reports managed-k8s limits of140 vCPU and350 GB RAM, with52 vCPU and200 GB RAM used:88 vCPU and150 GB RAM remain. Nova project quota separately reports330 cores/1,358,400 MB RAM with261 cores/927,744 MB used. The Cloud Containers quota therefore has substantial available capacity and could fit two additional STD3-8-32 workers (16 vCPU/64 GB) within the reported remaining quota. The portal screenshot taken earlier showed104 vCPU/214 GB free; current live API values have since decreased, but remain sufficient.
 
 Latest cluster-autoscaler-status shows Running, scale-up NoActivity, cloud-provider target2, two Ready/registered nodes, group min1/max10. Kubernetes events contain two ScaleUpTimedOut warnings (nodes failed to register within ~15 minutes) and scale-up requests to sizes3 and4 (max: 10). Filtering the available event stream for quota exceeded|max size reached returned no matches. No Cluster Autoscaler pod exists in kube-system, so its raw process logs are not exposed through this cluster; provider-side VM/node-group activity and managed-service logs are still required to establish why the requested nodes did not register. This evidence does not indicate quota exhaustion or the configured max-size boundary as the cause.
+
+## Failed-test reruns verified 2026-12-15
+
+The user questioned the recovery TODO. Read-only Jenkins checks supersede the October stale-host finding for all three jobs. Each enabled job's failure publisher uses `JENKINS_URL`. Each source build failed and produced its numbered XML suite. The next build ran `[Упавшие тесты]` under the publisher account with `PREVIOUS_BUILD_ID` matching the source, 5–10 seconds after it ended.
+
+- `youdo_web_testing_one` 3590 → [3591](https://build.youdo.sg/job/youdo_web_testing_one/3591/) on December 11.
+- `youdo_web_testing_two` 2054 → [2055](https://build.youdo.sg/job/youdo_web_testing_two/2055/) on November 26.
+- `youdo_web_testing_three` 1742 → [1743](https://build.youdo.sg/job/youdo_web_testing_three/1743/) on December 14.
+
+All three publishers still contain inline authentication. The [Jenkins recovery backlog](../../../../TODO.md#jenkins-recovery-devops-892) now covers credential migration and rotation only for this item. No Jenkins configuration change or build launch during this check.
+
+## Task metrics: jenkins-failed-test-reruns-20261215
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "jenkins-failed-test-reruns-20261215",
+  "created": "2026-12-15T00:43:34.774969+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "investigation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "December 15 rerun evidence in all three jobs. Corrected stale backlog wording.",
+  "operations": {
+    "jenkins-rerun-check": "2026-12-15T00:43:34.775032+03:00"
+  },
+  "updated": "2026-12-15T00:43:34.775040+03:00"
+}
+```

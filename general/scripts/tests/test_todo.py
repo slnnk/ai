@@ -42,6 +42,57 @@ class TodoTests(unittest.TestCase):
         self.assertEqual(len(todo.select(source, cache, query="ПРОВЕРИТЬ ЗАДАЧУ 1")), 1)
         self.assertEqual(len(todo.select(source, cache, system="vpn")), 2)
 
+    def test_query_requires_refresh_before_returning_empty_or_partial_results(self):
+        source = ("## Work\n### Mail\n- [ ] Replace certificate\n- [ ] Test renewal\n"
+                  "- [x] Already done\n### Other\n- [ ] Unrelated\n"
+                  "## Personal\n### Mail\n- [ ] Private\n")
+        stale = source.replace("Replace certificate", "Replace certificate today")
+        changed = "- [ ] Replace certificate today"
+        cache = display_for(source)
+        cache["tasks"] = {todo.task_key("- [ ] Replace certificate"): "Заменить сертификат",
+                          todo.task_key("- [ ] Test renewal"): "Проверить продление"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "TODO.md"
+            display = Path(directory) / "display.json"
+            path.write_text(stale, encoding="utf-8")
+            display.write_text(json.dumps(cache), encoding="utf-8")
+
+            def search(query, *options):
+                return subprocess.run(
+                    [sys.executable, str(SCRIPT), "--file", str(path), "--display", str(display),
+                     "--layer", "work", "--system", "mail", "--query", query, *options],
+                    capture_output=True, text=True)
+
+            for query in ("СЕРТИФИКАТ", "продление"):
+                with self.subTest(query=query):
+                    result = search(query)
+                    self.assertEqual((result.returncode, result.stdout), (2, ""))
+                    self.assertIn("--missing", result.stderr)
+                    missing = search(query, "--missing")
+                    self.assertEqual(missing.returncode, 0)
+                    self.assertEqual(json.loads(missing.stdout),
+                                     {"tasks": {todo.task_key(changed): changed}, "headings": {}})
+
+            cache["tasks"][todo.task_key(changed)] = "Обновить сертификат сегодня"
+            display.write_text(json.dumps(cache), encoding="utf-8")
+            result = search("СЕРТИФИКАТ")
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "Открытые задачи: 1\n\n### Раздел Work → Раздел Mail\n\n"
+                             "- Обновить сертификат сегодня\n")
+            self.assertEqual(search("нет совпадений").stdout, "Открытых задач нет.\n")
+            self.assertEqual(json.loads(search("СЕРТИФИКАТ", "--missing").stdout),
+                             {"tasks": {}, "headings": {}})
+
+    def test_query_preserves_missing_and_invalid_titles_for_refresh(self):
+        source = "## Test\n- [ ] First\n- [ ] Second\n"
+        cache = display_for(source)
+        cache["tasks"] = {todo.task_key("- [ ] Second"): None}
+        selected = todo.select(source, cache, query="перевод")
+        self.assertEqual(set(todo.missing_descriptions(selected, cache)["tasks"].values()),
+                         {"- [ ] First", "- [ ] Second"})
+        with self.assertRaises(ValueError):
+            todo.render(selected, cache)
+
     def test_empty(self):
         self.assertEqual(todo.render([], {}), "Открытых задач нет.\n")
 

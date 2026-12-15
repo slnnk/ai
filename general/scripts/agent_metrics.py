@@ -19,6 +19,8 @@ MARKER = '```agent-task-metrics-json\n'
 BLOCK = re.compile(re.escape(MARKER) + r'(.*?)\n```', re.S)
 OUTCOMES = ('unknown', 'pass', 'fail')
 COUNTS = ('corrections', 'unnecessary_actions', 'critical_events', 'tokens', 'active_seconds')
+PAIR_FIELDS = ('prompt', 'rules', 'fixtures', 'model', 'effort', 'tools', 'settings')
+PAIR_RESULTS = ('pass', 'missing', 'unexpected', 'incomplete')
 
 
 def stamp():
@@ -65,6 +67,15 @@ def validate(data):
         if not learning.SLUG.fullmatch(name) or len(name) > 80:
             raise learning.Invalid('use a short lowercase kebab-case operation name')
         dt.datetime.fromisoformat(observed)
+    pairs = data.get('preflight', {})
+    if not isinstance(pairs, dict):
+        raise learning.Invalid('expected preflight results by pair')
+    for key, pair in pairs.items():
+        if (not re.fullmatch('[a-f0-9]{24}', key) or not isinstance(pair, dict)
+                or set(pair) != {'change', 'first', 'latest'}
+                or pair['change'] not in (*PAIR_FIELDS, 'repeat')
+                or any(pair[k] not in PAIR_RESULTS for k in ('first', 'latest'))):
+            raise learning.Invalid('invalid comparison preflight result')
     if not data.get('evidence'):
         raise learning.Invalid('evidence reference required, including for unknown outcomes')
     learning.reject_secrets(data)
@@ -91,6 +102,12 @@ def tasks(root):
     return found
 
 
+def register_checkpoint(root, path, data):
+    if Path(__file__).with_name("codex_maintenance.py").is_file():
+        from codex_maintenance import session_update
+        session_update(root, task=(data["task_id"], path, data["state"] == "open"))
+
+
 def record(root, args):
     path = note_path(root, args.source)
     inventory = tasks(root)
@@ -110,23 +127,23 @@ def record(root, args):
     for name in sorted(added):
         if data['state'] != 'closed':
             raise learning.Invalid('record manual operations at task closure')
-        data.setdefault('operations', {})[name] = stamp()
+        data['operations'] = {**data.get('operations', {}), name: stamp()}
     if old and old['first_result'] != 'unknown' and data['first_result'] == 'unknown':
         raise learning.Invalid('do not erase an evidenced first-attempt result')
     if old and old['first_result'] == 'fail' and data['first_result'] != 'fail':
         raise learning.Invalid('retain failed first attempt; record recovery in final_result')
     if old and all(old.get(k) == v for k, v in data.items()):
+        register_checkpoint(root, path, old)
         print('agent-metrics: unchanged task ' + args.task_id)
         return
     data['updated'] = stamp()
-    validate(data)
-    text = path.read_text()
-    payload = MARKER + json.dumps(data, indent=2, ensure_ascii=False) + '\n```'
-    if old:
-        text = BLOCK.sub(lambda m: payload if json.loads(m[1])['task_id'] == args.task_id else m[0], text)
-    else:
-        text = text.rstrip() + '\n\n## Task metrics: ' + args.task_id + '\n\n' + payload + '\n'
-    learning.atomic_write(path, text)
+    if data['state'] == 'closed' and data['unnecessary_actions']:
+        if not old or old['state'] != 'closed' or old['unnecessary_actions'] != data['unnecessary_actions']:
+            data['unnecessary_since'] = data['updated']
+        else:
+            data.setdefault('unnecessary_since', old['updated'])
+    write_task(path, data, old)
+    register_checkpoint(root, path, data)
     print('agent-metrics: recorded task ' + args.task_id)
     if added:
         # Reuse the validated inventory. note_path resolves the current-layer symlink.
@@ -135,6 +152,45 @@ def record(root, args):
         for signal in recurrences(root, inventory, []):
             if signal['layer'] == layer and signal['key'] in added:
                 print('agent-metrics: review repeated work: ' + json.dumps(signal))
+
+
+def write_task(path, data, old):
+    validate(data)
+    text = path.read_text()
+    payload = MARKER + json.dumps(data, indent=2, ensure_ascii=False) + '\n```'
+    if old:
+        def replace(match):
+            current = json.loads(match[1])
+            if current['task_id'] != data['task_id']:
+                return match[0]
+            if current != old:
+                raise learning.Invalid('task changed during update')
+            return payload
+        updated = BLOCK.sub(replace, text)
+        if updated == text and data != old:
+            raise learning.Invalid('task record disappeared during update')
+    else:
+        updated = text.rstrip() + '\n\n## Task metrics: ' + data['task_id'] + '\n\n' + payload + '\n'
+    learning.atomic_write(path, updated)
+
+
+def record_preflight(root, task_id, pair_id, change, result):
+    """Keep the original and current decision once per logical pair, before dispatch."""
+    if not isinstance(pair_id, str) or not pair_id.strip():
+        raise learning.Invalid('a stable pair ID is required')
+    with learning.locked(root):
+        entry = tasks(root).get(task_id)
+        if not entry or entry[1]['state'] != 'open':
+            raise learning.Invalid('comparison requires an open task')
+        path, old = entry
+        pairs = dict(old.get('preflight', {}))
+        key = fingerprint(pair_id)[:24]
+        prior = pairs.get(key)
+        if prior and prior['change'] != change:
+            raise learning.Invalid('declared change differs for the same pair ID')
+        pairs[key] = dict(change=change, first=prior['first'] if prior else result, latest=result)
+        if prior != pairs[key]:
+            write_task(path, dict(old, preflight=pairs, updated=stamp()), old)
 
 
 def local_time(value):
@@ -194,13 +250,19 @@ def snapshot(root, start, end):
                                    effect=event.get('effect', 'unknown'), contrast=event.get('contrast', ''),
                                    current_revision=event['revision'] == rule['revision']))
     counts = {}
+    pairs = [p for d in selected for p in d.get('preflight', {}).values()]
     for key in COUNTS:
         known = [d[key] for d in closed if d[key] is not None]
         counts[key] = dict(total=sum(known) if known else None, assessed=len(known), eligible=len(closed))
     return dict(version=1, generated=stamp(), start=str(start), end_exclusive=str(end),
                 tasks=selected, rule_evaluations=events,
                 recurrences=recurrences(root, inventory, rules, start, end),
+                unnecessary_actions=[dict(task_id=d['task_id'], source=d['source'],
+                                          count=d['unnecessary_actions'])
+                                     for d in closed if d['unnecessary_actions']
+                                     and start <= local_day(d.get('unnecessary_since', d['updated'])) < end],
                 summary=dict(recorded_tasks=len(inventory), changed_tasks=len(selected), closed_tasks=len(closed),
+                             preflight={k: dict(Counter(p[k] for p in pairs)) for k in ('first', 'latest')},
                              first_result=dict(Counter(d['first_result'] for d in closed)),
                              final_result=dict(Counter(d['final_result'] for d in closed)), counts=counts),
                 limits=['Task coverage outside recorded notes is unknown; absence is not success.',
@@ -267,18 +329,42 @@ def read_json(path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def observe_daily(data_dir, version=None, fresh=False):
+    try:
+        if (data_dir / "notice-watch.json").is_file():
+            from notice_watch import observe
+            observe(data_dir, "daily", {"daily": version} if version else {}, protected=fresh)
+    except (OSError, ImportError, SyntaxError):
+        pass  # The pilot must not interfere with review delivery.
+
+
 def prepare(root, data_dir):
     state_path = data_dir / 'state.json'
     state = read_json(state_path, {})
     date = today()
     if state.get('reviewed_on') == str(date):
+        observe_daily(data_dir)
         return
     pending = read_json(data_dir / 'pending.json')
+    fresh = not pending
     if not pending:
         start = dt.date.fromisoformat(state['end_exclusive']) if state else date - dt.timedelta(days=7)
         if start >= date:
+            observe_daily(data_dir)
             return
         report = snapshot(root, start, date)
+        from agent_review import collect
+        review = collect(root, state.get('reviewed_signals', []))
+        report['instruction_review'] = review
+        # Optional local pilot. Do not rescan on same-day calls or touch pending evidence.
+        if (data_dir / "fact-watch.json").exists():
+            try:
+                from fact_watch import daily
+                facts = daily(root, data_dir)
+            except ImportError:
+                facts = dict(mode="observation", checks=[], error="observer-unavailable")
+            if facts is not None:
+                report["fact_observations"] = facts
         report_path = data_dir / ('snapshot-' + str(date) + '.json')
         learning.atomic_write(report_path, json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         # Reuse existing resource accounting; its rolling session cohort is NOT a calendar-day/task total.
@@ -294,11 +380,15 @@ def prepare(root, data_dir):
         pending = dict(snapshot=str(report_path), sha256=digest(report_path), usage=str(usage_path),
                        start=str(start), end_exclusive=str(date))
         learning.atomic_write(data_dir / 'pending.json', json.dumps(pending, indent=2) + '\n')
+        if review['new'] or report.get('unnecessary_actions') or report.get('recurrences'):
+            print('agent-metrics: review new evidence in instruction_review.new, '
+                  'unnecessary_actions and recurrences before proposing changes.')
     if not Path(pending['snapshot']).is_file() or digest(Path(pending['snapshot'])) != pending['sha256']:
         raise learning.Invalid('pending snapshot missing or changed; do not mark reviewed')
     print('agent-metrics: daily analysis pending: ' + pending['snapshot'])
     print('agent-metrics: usage reference: ' + pending['usage'])
     print('agent-metrics: follow agent-learning Daily metrics; save findings before complete; sha256=' + pending['sha256'])
+    observe_daily(data_dir, pending["sha256"], fresh)
 
 
 def complete(root, data_dir, source):
@@ -314,6 +404,9 @@ def complete(root, data_dir, source):
     if len(text.strip()) < 300:
         raise learning.Invalid('review note is empty or incomplete')
     receipt = dict(pending, reviewed_on=str(today()), source=str(path.relative_to(root)), completed=stamp())
+    report = read_json(Path(pending['snapshot']))
+    if 'instruction_review' in report:
+        receipt['reviewed_signals'] = report['instruction_review']['active']
     learning.atomic_write(data_dir / ('review-' + str(today()) + '.json'), json.dumps(receipt, indent=2) + '\n')
     learning.atomic_write(data_dir / 'state.json', json.dumps(receipt, indent=2) + '\n')
     (data_dir / 'pending.json').unlink()

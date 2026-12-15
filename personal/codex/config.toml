@@ -3,7 +3,7 @@ sandbox_mode = "workspace-write"
 model = "gpt-6.3-astra"
 model_auto_compact_token_limit = 800000
 model_context_window = 872000
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 service_tier = "default"
 
 [projects."/home/slnnk"]
@@ -142,6 +142,7 @@ trust_level = "trusted"
 screen_reader_detection_done = true
 status_line = ["model-with-reasoning", "current-dir", "thread-name", "run-state", "context-used", "weekly-limit", "used-tokens", "task-progress"]
 status_line_use_colors = true
+sidebar_width_percent = 38
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
@@ -174,10 +175,81 @@ type = "command"
 command = 'python3 "$HOME/ai/general/scripts/kb_post_edit.py"'
 timeout = 6
 
+# The existing KB feedback handler above stays first (its trust key is unchanged).
+[[hooks.SessionStart]]
+matcher = "^(startup|resume|clear|compact|fork)$"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'python3 -IB "$HOME/ai/general/scripts/codex_maintenance.py"'
+timeout = 45
+
+[[hooks.UserPromptSubmit]]
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 -IB "$HOME/ai/general/scripts/codex_maintenance.py"'
+timeout = 240
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 -EB "$HOME/ai/general/scripts/practice_monitor.py" --root "$HOME/ai" prepare'
+async = true
+timeout = 50
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 -EB "$HOME/ai/general/scripts/agnix_update.py" --runtime-home "$HOME" --state-dir "$HOME/ai-data/agnix"'
+async = true
+timeout = 90
+
+[[hooks.PostToolUse]]
+matcher = "^apply_patch$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'python3 -IB "$HOME/ai/general/scripts/codex_maintenance.py"'
+timeout = 45
+
+[[hooks.PreCompact]]
+
+[[hooks.PreCompact.hooks]]
+type = "command"
+command = 'python3 -IB "$HOME/ai/general/scripts/codex_maintenance.py"'
+timeout = 5
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'python3 -IB "$HOME/ai/general/scripts/codex_maintenance.py"'
+timeout = 6
+
 [hooks.state]
 
 [hooks.state."/home/slnnk/.codex/config.toml:post_tool_use:0:0"]
 trusted_hash = "sha256:56f60805f7fb855a4d503e38d97be1ece2f31d0e8b5708ded147b67d41f05700"
+
+[hooks.state."/home/slnnk/.codex/config.toml:post_tool_use:1:0"]
+trusted_hash = "sha256:d48415334b5aadd1c2b4847d38596701c2b303e9e2c106eccaf865c83ee9e13e"
+
+[hooks.state."/home/slnnk/.codex/config.toml:pre_compact:0:0"]
+trusted_hash = "sha256:615bb3b01b71a3c541be645495a12d12b8c0b3b285c253b812be5d99f3752603"
+
+[hooks.state."/home/slnnk/.codex/config.toml:session_start:0:0"]
+trusted_hash = "sha256:847c993d7a3e3539638ec0c245f31860457a26e101a2cbb8e57faedfc1cdee8c"
+
+[hooks.state."/home/slnnk/.codex/config.toml:user_prompt_submit:0:0"]
+trusted_hash = "sha256:fee34c26d5a9fe74ec1f80cb59d802380fa00a518716280ec013405f0283f4bd"
+
+[hooks.state."/home/slnnk/.codex/config.toml:user_prompt_submit:0:1"]
+trusted_hash = "sha256:2b2803a0a66c86d08774dffa52ac4f3e9cc45cd4611681625c91356c11b5ef8d"
+
+[hooks.state."/home/slnnk/.codex/config.toml:user_prompt_submit:0:2"]
+trusted_hash = "sha256:9ef0a04eb8ed556affbb6ff0ae253efa796985bff424a7641b77f2debca2818e"
+
+[hooks.state."/home/slnnk/.codex/config.toml:stop:0:0"]
+trusted_hash = "sha256:4aa932623aa8827a903273949468961b64b27a8f34f7a8379db600682ceb0814"
 
 [plugins."superpowers@openai-curated-remote"]
 enabled = false

@@ -8,6 +8,8 @@ tags: [nexus, recovery, ansible]
 
 ## Summary
 
+[December 15 check](../log/2026-12-15-knowledge-base-todo-relevance.md). DevOps-904 and DevOps-941 are Fixed. The [December incident](../log/2026-12-10-nexus-request-limit-93956044.md#devops-941-closed) covers the workload changes. Anonymous reads remain enabled. The last H2 backup succeeded and the Airflow DAG includes configuration and blobs. A full restore is unverified.
+
 Fresh Nexus3.96.4 deployed on `10.18.24.233` after explicit approval using existing automation-services roles and separate `/data`. Docker, Maven and NuGet repositories and compatible service identities are restored; public HTTPS reads were verified. NuGet recovery now confirms all 143 required package/version pairs across 52 package IDs through public metadataHTTP200, using historical CI retries and separately approved exact-source fallback uploads. Service restore and exhaustive transitive checks are deferred. Temporary anonymous access remains enabled by user request; disabling it and remaining npm/other recovery work are tracked in `~/ai/TODO.md`. Evidence: [deployment](../log/2026-10-11-nexus-fresh-recovery-plan.md), [NuGet publication recovery](../log/2026-10-12-nexus-next-library-recovery.md).
 
 ## Docker transfer degradation observed November12

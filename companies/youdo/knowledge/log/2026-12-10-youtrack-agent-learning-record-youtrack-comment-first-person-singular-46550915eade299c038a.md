@@ -1,7 +1,7 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-12-10
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: youtrack-comment-first-person-singular
@@ -24,6 +24,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 1,
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-10-selectel-content-call-masking-s3-endpoint-mrs.md#devops-943-youtrack-comment-draft",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-14T21:37:38.672693+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "devops-944-comment-voice",
+      "expected": "Use first-person singular for the user’s actions and masculine forms in the Russian past tense.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-944 work log, December 15 draft describes actions with singular masculine verbs and avoids attributing the merge to the user.",
       "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
     }
   ],
@@ -49,7 +63,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "youtrack",
   "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md",
   "task_id": "",
-  "updated": "2026-12-10T14:42:24.657211+00:00",
+  "updated": "2026-12-14T21:37:38.672693+00:00",
   "version": 1
 }
 ```

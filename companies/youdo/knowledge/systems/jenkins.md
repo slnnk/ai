@@ -1,13 +1,15 @@
 ---
 system: jenkins
 status: verified
-checked: 2026-12-04
+checked: 2026-12-15
 tags: [jenkins, recovery, vkcloud]
 ---
 
 # Jenkins infrastructure and recovery state
 
 ## Summary
+
+December 15, 2026. All three web test jobs use `JENKINS_URL` and automatically rerun failed tests. The post-build scripts still embed credentials. See [rerun evidence](../log/2026-10-16-jenkins-selenium-vk-grid-session-eof.md#failed-test-reruns-verified-2026-12-15).
 
 The December 4 Selenium build investigation documents a specific WebDriver timeout. November 16 user acceptance covers recovery workflows and backups. Other recovery and capacity figures below retain their dates.
 

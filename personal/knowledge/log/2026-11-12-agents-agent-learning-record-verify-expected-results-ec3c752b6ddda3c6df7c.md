@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-14
+checked: 2026-12-15
 tags: [agents, learning]
 ---
 # Agent learning: verify-expected-results
@@ -370,6 +370,48 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-944 verification: exact runner shell step, platform tests, YAML comparison, approved diff digest, remote SHA, title and MR body verified. Pipeline reported separately.",
       "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-15T02:25:57.735352+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "agents-experiment-preflight-20261215",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-experiment-preflight.md#findings: checked dispatch counts and snapshot decisions against four scenarios on five offline fixtures. No live savings claim.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-15T02:34:18.797123+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "agents-three-offline-pilots-20261215",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-three-offline-pilots.md: explicit criteria, negative and ambiguous controls and duplicate offline runs. Recorded fixture correction and separate limits on real-world attribution.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
+    },
+    {
+      "at": "2026-12-15T02:46:43.198380+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "agents-test-evidence-usage-20261215",
+      "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-15-agents-test-evidence-usage.md#findings: checked latest suite and counts, matched and mismatched pytest skips and synthetic CLI-to-review delivery.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
   "expected": "Before nontrivial changes define the expected result and proportionate verification; before completion verify against those criteria and report confirmed facts and limitations; changed files or unrelated checks do not prove required behavior, and verification does not expand permissions.",
@@ -394,7 +436,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md",
   "task_id": "",
-  "updated": "2026-12-14T14:57:55.746517+00:00",
+  "updated": "2026-12-15T02:46:43.198380+00:00",
   "version": 1
 }
 ```
