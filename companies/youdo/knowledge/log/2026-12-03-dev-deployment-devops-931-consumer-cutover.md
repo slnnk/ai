@@ -1,10 +1,78 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-12-03
+checked: 2026-12-17
 tags: []
 ---
 # DevOps-931 shared service consumers and cutover plan
+
+## Current closeout decision (2026-12-17)
+
+The user accepted the regression as passed for DevOps-931 by decision. The recorded Jenkins results and verification limits below still apply. Investigate only concrete issues if they arise. QA will move Mailer status tests to the Mailer API. The user declined opening PostgreSQL access from Jenkins, so the access paths discussed below are historical options and require no follow-up.
+
+All 12 active VK C2C stands have the Mailer configuration switch, and the 14 legacy VK Nomad jobs in the December 16 stop operation are dead. The only remaining DevOps-931 backlog item is to disable CI/CD paths that could redeploy the legacy Nomad jobs. See the [central backlog](../../../../TODO.md). The stop operation left the job definitions available. No CI/CD change or issue closure was performed in this follow-up.
+
+### VK singleton test deployment decision (2026-12-17)
+
+The user confirmed that singleton test services absent from VK test Nomad do not need to be recreated there. Deploy new singleton test services directly to Kubernetes. Preserve existing per-stand deploys, public-test, production and Kubernetes delivery when planning the remaining CI/CD work. This decision sets deployment direction. The remaining DevOps-931 CI/CD item stays open.
+
+### Central VK singleton CI proposal (2026-12-17)
+
+Preflight confirmed the GitLab project `sysadmins/devops-tools/gitlab-ci-templates` defaults to `master` at `e44d8bad2e86da7a1ad3f12b7a7ec07bf73fc3f2`. No local or remote DevOps-931 branch or matching project MR was found. The existing checkout is clean on the unrelated DevOps-941 branch. Its cached `origin/master` is older than the verified GitLab master.
+
+Propose a new branch `DevOps-931-disable-single-vk-test-deploy` from the refreshed `origin/master`. In `v3/.deploy-test-single.yml`, add `rules` with `when: never` to `deploy vk-test` only. Keep the concrete job definition for downstream overrides such as Doc Generator. Keep the shared hidden template and the public-test, per-stand, dynamic, production and Kubernetes paths unchanged. The earlier live comparison found no active VK Nomad job for the 15 known singleton configurations. The custom staging jobs in other repositories are separate work. The first approval is pending. No repository edit, branch creation, fetch, publish or external write occurred.
+
+### Central VK singleton CI prepared for publication review (2026-12-17)
+
+The user approved preparing the proposed change and checking CI. Refreshed the existing checkout and created `DevOps-931-disable-single-vk-test-deploy` from the exact approved `origin/master` at `e44d8bad2e86da7a1ad3f12b7a7ec07bf73fc3f2`. The diff adds only `rules` with `when: never` to `deploy vk-test` in `v3/.deploy-test-single.yml`. The job definition remains available for project-level overrides. `git diff --check` passed and the index is empty.
+
+Eight GitLab CI Lint master dry-runs passed without warnings, using a local baseline or candidate singleton definition and includes pinned to the approved SHA. The singleton job list changed from eight to seven jobs. Only manual `deploy vk-test` was removed. The Doc Generator rules-only override, per-stand jobs including keep-db and dynamic cases stayed at seven, 46 and eight jobs respectively. Public-test, Helm and production entries present in the samples were unchanged. The simulations created no pipelines and exercised the master context.
+
+The initial and final commit subject is `disable singleton deployments to vk-test`. The proposed Ready MR title is `DevOps-931 disable singleton deployments to vk-test`, from the task branch to `master`. Exact body is `Отключил деплой сервисов в одном экземпляре в тестовый Nomad VK. Деплой на отдельные стенды, в public-test и Kubernetes остаётся без изменений.` followed by a blank line and the [DevOps-931 issue link](https://youtrack.youdo.com/youtrack/issue/DevOps-931). No naming or scope changes after first approval. The proposal, exact patch, body, dry-run evidence and verified pre-publication snapshot are under `~/ai-data/gitlab-workflow/DevOps-931/gitlab-ci-templates/`.
+
+The root CI rules only match changes to `ai-review/**/*` or `.gitlab-ci.yml`. The sole changed path matches neither, so no root CI job, build, release or deployment is expected from publication. Consumers on the default template ref would pick up the change in later pipelines after a separately approved merge. Existing pipeline configurations and custom staging jobs retain their current behavior. Publication approval is pending. No staging, commit, push or MR creation happened.
+
+### Central VK singleton CI MR published (2026-12-17)
+
+The user approved the exact reviewed proposal for publication without merge. The publication approval did not change the prepared branch, scope, commit, MR text or CI effects. The pre-staging snapshot matched. The entire staged and committed patches matched the approved patch byte for byte, and `git diff --cached --check` passed. Published commit `520382a1e34333f0bd38f32c27c0136aa3b377a4` on `DevOps-931-disable-single-vk-test-deploy` and created [Ready MR !111](https://gitlab.youdo.sg/sysadmins/devops-tools/gitlab-ci-templates/-/merge_requests/111) into `master`. The workspace is clean and tracks the published branch.
+
+Independent readback verified the exact title, body, SHA, source and target, two-line remote diff, assignment, Ready state and mergeability. GitLab has squash and source removal on for this MR. Both source-branch and MR pipeline lists were empty, consistent with the previously reviewed root CI rules. The eight pre-publication dry-runs remain the CI validation evidence. Auto-merge is off. No merge, tag, release, deployment or CI job launch was performed.
+
+The approved publication is complete. DevOps-931 remains open in the central TODO while the CI/CD prevention work is outstanding. The unmerged template change does not yet affect new pipelines that use master. Custom staging paths remain separate.
+
+### Central VK singleton CI MR merged by the user (2026-12-17)
+
+The user reported merging [MR !111](https://gitlab.youdo.sg/sysadmins/devops-tools/gitlab-ci-templates/-/merge_requests/111). GitLab confirmed it merged at 23:49:31 MSK. The verified source SHA is `520382a1e34333f0bd38f32c27c0136aa3b377a4`, squash SHA is `42219540e69815b5bd509d4a189162d7ab73f6ab`, and the merge SHA and observed `master` HEAD are both `890309b297a28de7fe4bddcfbcdcd9f21d48b73c`. The template at that SHA sets `rules: [{when: never}]` on `deploy vk-test`. The public-test job remains defined. Both the exact master SHA and MR pipeline lists were empty. No pipeline or deployment was started for verification. Pipelines already instantiated before the merge retain their existing configuration.
+
+The central VK singleton path is complete. Point 3 stays open in the [central backlog](../../../../TODO.md) for the remaining custom CI paths that could recreate retired Nomad jobs. The earlier review identified `deploy:staging` in Daily Compilations and `staging` in Subcategory Predictor outside the shared singleton template. Future repository changes remain subject to the normal approval gates.
+
+### Separate staging-job proposals for Daily Compilations and Predictor (2026-12-17)
+
+Read-only preflight verified clean existing checkouts and the current GitLab default branch `master` for `data/daily-compilations` at `eb4121109bee10a6170228e93d851ef70869c7ed` and `data/subcategory-predictor` at `161c291da87c66785d93604aeb7deb90842410e9`. Both cached local master refs predate those commits. The proposed branch `DevOps-931-disable-nomad-staging` is available locally and remotely in both projects. Predictor MR !24 for the earlier test switch is merged. There is no matching staging-disable MR.
+
+Propose new `DevOps-931-disable-nomad-staging` branches from refreshed `origin/master` in both checkouts. In each root `.gitlab-ci.yml`, replace `only: [tags]` with `rules: [{when: never}]` on only the Nomad staging job. The names are `deploy:staging` in Daily Compilations and `staging` in Predictor. Keep both definitions and scripts, existing build and release, Helm and production jobs, and all stage assignments. In both pipelines `deploy:dev` depends on `release`. Predictor contract and load tests already target dev-single and follow the Helm stage. They keep their existing tag rules and the production job keeps following the test stage. Check the jobs removed from simulated tag pipelines and confirm all other jobs remain. First approval is pending. No repository changes or external writes occurred.
+
+### Separate staging jobs prepared for publication review (2026-12-17)
+
+The user approved preparing both changes and checking CI. Refreshed both checkouts. Created `DevOps-931-disable-nomad-staging` from the exact proposed masters `eb4121109bee10a6170228e93d851ef70869c7ed` (Daily Compilations) and `161c291da87c66785d93604aeb7deb90842410e9` (Subcategory Predictor). Both root CI diffs replace only the tag selector of the named Nomad staging job with a `when: never` rule. Both index checks and `git diff --check` passed.
+
+Eight before/after GitLab CI Lint dry-runs passed without warnings. With the existing tag `0.5.16`, Daily Compilations removed only `deploy:staging` (six to five jobs). With the existing tag `1.0.10`, Predictor removed only `staging` (ten to nine jobs). Master lists were identical before and after (two and four jobs). Release, Helm, production and both Predictor checks retained their prior entries and stage assignments. Helm receives the release tag. The tracked application Nomad specs use versioned images. No dry-run started a pipeline.
+
+The normal source push triggers the two build jobs. Each successful build unconditionally attempts to write the source-branch image tag and shared `latest` tag to its own GitLab registry repository. Predictor runs `test`, `lint:nomad` and `lint:apib`. Daily Compilations gates its Nomad lint on `deployments/*.nomad` changes. No separate MR pipeline or source-branch release or deployment is expected. Production and dev-single both stay tag-triggered. These registry writes are proposed effects requiring explicit stage-two approval.
+
+The proposed identical commit subject is `disable staging deployment to nomad` and both Ready MR titles are `DevOps-931 disable staging deployment to nomad`, target `master`. The Daily Compilations body is `Отключил деплой Daily Compilations в тестовый Nomad по тегу. Деплой в dev-single и production остаётся без изменений.` The Predictor body is `Отключил деплой Subcategory Predictor в тестовый Nomad по тегу. Деплой в dev-single и production остаётся без изменений.` Both bodies end with a blank line and the [DevOps-931 issue link](https://youtrack.youdo.com/youtrack/issue/DevOps-931). Proposals, exact patches, raw input configs, sanitized dry-run summaries and verified snapshots are under `~/ai-data/gitlab-workflow/DevOps-931/{daily-compilations,subcategory-predictor}-disable-nomad-staging/`. No staging, commits, pushes or MR creation occurred.
+
+### Separate staging-job MRs published (2026-12-17)
+
+The user approved staging, committing, pushing and opening both MRs with the explained registry `latest` updates, without merge. Both pre-staging snapshots matched. The entire staged and committed diffs matched their respective reviewed patches byte for byte and both cached diff checks passed. Published [Daily Compilations !11](https://gitlab.youdo.sg/data/daily-compilations/-/merge_requests/11) at `edc594a07309b68a61a8e88a9dad94d2abe54851` and [Subcategory Predictor !25](https://gitlab.youdo.sg/data/subcategory-predictor/-/merge_requests/25) at `ed23b3ae7f2380263c0740c3c11db87bff61a40e`. Readback verified exact title, body, SHA, source, target and both task-only diffs. Both are open, Ready and assigned to the user. Source removal on merge is enabled, squash and auto-merge are off. Both local checkouts are clean.
+
+GitLab confirmed source push pipelines [146027](https://gitlab.youdo.sg/data/daily-compilations/-/pipelines/146027) and [146028](https://gitlab.youdo.sg/data/subcategory-predictor/-/pipelines/146028). Daily Compilations queued `lint:nomad` alongside `build` on the first branch push. Predictor queued `build`, `test`, `lint:nomad` and `lint:apib`. Neither graph contains a deploy or release job. The builds were running on initial readback. Neither MR was merged, and no retry, tag, manual CI job or deployment was initiated.
+
+The central TODO remains open. The two custom CI changes take effect after separate merge decisions. Moderation BERT remains a read-only confirmation item within the same TODO. Local `fead48c` disables its staging job, but the prior remote master CI file lookup returned 404 and did not verify the effective remote configuration.
+
+### Registry updates verified for both staging-job branches (2026-12-18)
+
+Both approved branch builds succeeded. The GitLab trace of Daily Compilations build `3394279` confirms that `devops-931-disable-nomad-staging` and `latest` were pushed to `registry.youdo.sg/data/daily-compilations` with the same digest `sha256:7a0d7565e4a1225b1f5c7d23a35487fe96936a9fc88ef8818bc80f4278d913a6`. The trace of Predictor build `3394280` confirms pushes of both tags to `registry.youdo.sg/data/subcategory-predictor` with digest `sha256:c1a6dd93ecf59892f3989bc3e0697ad8377c153af8921af39566308c5f161def`. The final publication readback showed Daily Compilations pipeline 146027 successful. Predictor pipeline 146028 still had its `test` and `lint:apib` jobs running; `build` and `lint:nomad` had succeeded. No raw traces or credentials retained.
 
 ## B2B Doc Generator plan (2026-12-15)
 
@@ -630,6 +698,14 @@ At 03:53:33 MSK dev-single RabbitMQ still had ten Mailer consumers and one Call 
 The user explicitly authorized point 5 as a stop-only operation for the remaining legacy Nomad jobs and skipped further traffic or queue checks. Verified each exact identity in VK test Nomad, datacenter `vk-test`, namespace `default`, region `global`, with 39 running allocations before the action. Sent one standard deregistration with `purge=false` for each of `geocoder`, `blec-staging`, `recommendations-mock`, `taskqualitycontrol`, `HoustonV2Mock`, `subcategory-predictor`, `daily-compilations`, `chat-content`, `textvalidation-master`, `mailer`, `pechkin`, `youdo-call-service`, `debuggingevents-master` and `moderation-bert`. Pechkin was stopped after Mailer's 21 running allocations had stopped.
 
 The last stop settled at 03:56:43 MSK. Independent readback verified all 14 job definitions remained visible with `Stop=true` and `Status=dead`, and none had a running or pending allocation. No purge, traffic checks, queue checks, storage changes, CI changes or other job, stand or cluster mutations occurred. The point 5 stop-only scope was completed. CI triggers that could recreate jobs and any issue closure were outside the request.
+
+### Jenkins Mailer PostgreSQL access after cutover (2026-12-17)
+
+The moved VK C2C publishers share the dev-single Mailer database. Live StatefulSet metadata gives `POSTGRES_DB=mailer`. A read-only catalog query in the PostgreSQL pod confirmed that the database is named `mailer` and contains `public."MessagesQueueArchive"` with a `smallint` column `"State"`. The Kubernetes JDBC URL is `jdbc:postgresql://mailer-postgres.dev-single.svc.cluster.local:5432/mailer`. The legacy Consul host still resolves from Jenkins and points to the old PostgreSQL, where the database was named `YouDoMailer`.
+
+[Build 3602](https://build.youdo.sg/job/youdo_web_testing_one/3602/) ran on the `AutoTest` agent. From that agent container, the Kubernetes DNS name did not resolve and TCP 5432 to the service ClusterIP timed out. The apparent private DNS alias `mailer-postgres.dev.youdo.corp` resolved to the shared Traefik VIP and TCP 5432 timed out there too. Kubernetes lists Mailer PostgreSQL as ClusterIP with no external IP or node port. The only Mailer Ingress is the HTTP API, the dev-single RabbitMQ LoadBalancer exposes AMQP only, Traefik exposes 80 and 443, and no Traefik TCP route resources were present.
+
+The current Jenkins agent needs an approved private PostgreSQL path, or the database check can run on a Jenkins agent in the cluster. Use a Jenkins credential for a database role with `CONNECT`, schema `USAGE`, and archive `SELECT`. The role bound by Jenkins was not verified. Mailer source defines `State.Finished = 3` and saves that state only after the send call succeeds. This verifies SMTP acceptance with the existing archive predicate. It does not establish mailbox delivery. Match a test-specific message in the shared archive. Old archive history was not checked. No message rows or credentials were read, and no CI, infrastructure, or database changes were made. The [December 17 closeout decision](#current-closeout-decision-2026-12-17) supersedes this access proposal.
 
 ## Scope and evidence
 

@@ -1,7 +1,7 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-12-07
+checked: 2026-12-17
 tags: [b2b, ephemeral-dev, jenkins, gitlab-ci, helm, kubernetes, yandex-dev, roadmap]
 ---
 # B2B dev deployment: authoritative system map and roadmap
@@ -12,11 +12,13 @@ The [December 15 Doc Generator rollout](../../log/2026-12-03-dev-deployment-devo
 
 [December 15 check](../../log/2026-12-15-knowledge-base-todo-relevance.md). Business master includes the public mock login redirect template and ingress. VK has a Ready TTL controller and the Jenkins namespace carries an eight-day TTL. The generator is shared. The earlier memory check only verified deployed values.
 
-On 2026-12-11, a live Kubernetes read in VK confirmed all 18 DevOps-884 application releases in `dev-single`. All 23 Deployments and five StatefulSets reported their desired Ready replicas. This covers Kubernetes readiness. The consumer cutover remains tracked in [DevOps-931](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#batch-the-youdo-configuration-changes-2026-12-09).
+On 2026-12-11, a live Kubernetes read in VK confirmed all 18 DevOps-884 application releases in `dev-single`. All 23 Deployments and five StatefulSets reported their desired Ready replicas. This covers Kubernetes readiness. The [DevOps-931 cutover log](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md) records consumer changes separately.
 
-On 2026-12-15, the [DevOps-931 autotest update](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#six-autotest-endpoint-mrs-published-2026-12-15) opened six MRs for shared HTTP dependencies. The [user's test2 verification and !140 merge](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#user-merged-140-and-deferred-functional-tests-to-point-45-2026-12-15) cover the monolith config on test2. Functional autotests await the full switch at point 4.5. Coordinate the remaining consumers before retiring the legacy routes.
+For DevOps-931, the Mailer publisher switch is verified on [all 12 active VK C2C stands](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#deploy-the-mailer-rabbitmq-host-switch-on-the-remaining-eleven-c2c-stands-2026-12-16), and [14 legacy VK Nomad jobs were stopped](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#stop-fourteen-legacy-vk-nomad-jobs-2026-12-16). The user accepted regression for this cutover and will investigate issues if they arise. The AutoTest agent cannot reach the Mailer PostgreSQL ClusterIP. QA will move Mailer status tests to the API, and the Jenkins database access proposal is closed. The remaining DevOps-931 work is to disable CI/CD redeployment of the legacy jobs. [December 17 closeout decision](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#current-closeout-decision-2026-12-17).
 
-The [remaining consumer MRs](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#remaining-consumer-mrs-published-2026-12-15) cover service settings, the B2B FlashCall follow-up, VK test edge routes, Predictor CI, and the Android debug analytics option. The test7 chat-agent's separately managed GeoCoder setting remains pending before its next deploy.
+### Singleton test services
+
+On December 17 the user confirmed that singleton test services absent from VK test Nomad do not need to be recreated there. Deploy new singleton test services directly to Kubernetes. This decision applies to singleton test delivery in VK. [DevOps-931 deployment decision](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#vk-singleton-test-deployment-decision-2026-12-17).
 
 [DevOps-885 C2C catalog proposal](../../log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md) uses the live VK Nomad inventory for test through test7. The proposal includes fifteen C2C applications and reuses four entries in the upstream B2B Jenkins catalog.
 

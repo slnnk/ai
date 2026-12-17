@@ -39,7 +39,7 @@ Client -> nginx edge (`server_name`) -> one of:
   `proxy.service.consul`), e.g. `mcp.youdo.com` (overrides `Host` to the backend name and adds
   `X-Forwarded-Host`/`X-Forwarded-Proto` for the OAuth issuer).
 
-- Both `/apple-app-site-association` and `/.well-known/apple-app-site-association` serve `roles/nginx/files/sync/.well-known/apple-app-site-association`. The nginx role copies the directory via `nginx_sync_static_content` and the `nginx-static` tag. [DevOps-926](../../log/2026-11-18-automation-services-devops-926-nginx-aasa.md).
+- Both `/apple-app-site-association` and `/.well-known/apple-app-site-association` serve `roles/nginx/files/sync/.well-known/apple-app-site-association`. The nginx role copies the directory via `nginx_sync_static_content` and the `nginx-static` tag. [DevOps-926](../../log/2026-11-18-automation-services-devops-926-nginx-aasa.md). The AASA file and vhost routing were reconfirmed in the source checkout on 2026-12-17 for [DevOps-946](../../log/2026-12-17-automation-services-devops-946-nginx-aasa.md). After the user's Ansible rollout, both paths matched the merged MR !1423 file through public HTTPS and on both hardware balancers.
 
 ## Control points
 

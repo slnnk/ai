@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-16
+checked: 2026-12-18
 tags: [agents, learning]
 ---
 # Agent learning: practice-discovery-weekly-report-todo
@@ -66,6 +66,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-15-agents-practice-decisions.md#findings: original report task retained with exactly one deferred study, archive verified and both next dates unchanged.",
       "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions"
+    },
+    {
+      "at": "2026-12-17T21:00:51.309246+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-17-weekly-report-1216-3-decisions",
+      "expected": "Preserve one dated TODO per weekly practice review with recommendations. Keep the next batch independent. Revisit deferred ideas monthly and require explicit implementation approval. Record user decisions, dates, implementation status and result links per report and study in the monitor. Update after implementation and reconcile the TODO.",
+      "outcome": "pass",
+      "revision": 3,
+      "rule_loaded": "yes",
+      "source": "personal/knowledge/log/2026-12-17-agents-weekly-decisions-1216-3.md#changes",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions"
     }
   ],
   "exception": "Only weekly reports get this automatic decision task. Keep an existing task on retry. Do not invent studies when suitable leads are missing.",
@@ -95,7 +109,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
   "task_id": "",
-  "updated": "2026-12-15T21:38:10.133514+00:00",
+  "updated": "2026-12-17T21:00:51.309246+00:00",
   "version": 1,
   "when": "Saving or following up on a weekly agent practice report."
 }

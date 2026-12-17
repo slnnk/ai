@@ -145,7 +145,7 @@ Published work and superseded proposals are recorded in the source note. The fol
 
 - [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
 
-- [ ] DevOps-931: switch shared-service consumers and autotests to dev Kubernetes without waiting for Tinkoff; deploy all youdo dependencies before one combined monolith rollout; then retire verified idle Nomad jobs after rollout approval (2026-12-09) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#batch-the-youdo-configuration-changes-2026-12-09) Review 2026-12-15. The 18 shared applications were Ready on December 11. Consumer changes and retirement remain In Progress. [audit](current/knowledge/log/2026-12-15-knowledge-base-todo-relevance.md)
+- [ ] DevOps-931: disable CI/CD redeployment of legacy VK Nomad jobs (2026-12-17) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#current-closeout-decision-2026-12-17)
 
 - [x] DevOps-884 (closed by user, YouTrack Fixed 2026-12-03): continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
 
@@ -706,27 +706,38 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
+- [ ] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md)
+  - Accepted and implemented `38d9a6b79ee4` Recover task metrics from existing evidence. Reviewed all seven records. Existing values stand and unsupported fields remain unknown. [Evidence](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#metrics-evidence-audit)
+  - Accepted and implemented `f3abae00172e` Diagnose skill routing, adherence, and verification separately. Added the three observations to the learning skill for the next separately authorized evaluation. [Evidence](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#skill-evidence)
+  - rejected `54fe15fe2535` Generate supervised clarification conversations. Keep the existing policy. A future approved replay could use a requirement-revealed control if a repeated clarification failure is documented.
+  - rejected `51619970bf4b` Change model based on premature completion reports. Decline model or activation changes. Resolve carryover by verifying the requested deliverable directly.
+  - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
+  - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
+  - rejected `0302b901c50c` Add a skill lockfile and restoration client. Decline a second lock workflow. Reuse content verification if an approved third-party skill later requires reproduction.
+  - deferred `13777832aa28` Inspect source matching the installed package. Revisit if incompatible documentation yields a verified KB error and the installed source is unavailable. Compare a pinned source claim to the project's locked version.
+  - rejected `cf6d643ed44f` Install another browser automation CLI. Decline another CLI. Preserve the reusable fresh-state verification step on a supported browser path.
+  - deferred `b4496b43b24c` Pair accessibility and visual desktop evidence. Revisit the desktop mechanism with a supported local application defect involving disagreement between semantic state and visual output.
+  - rejected `d063c67bd7f4` Move recovery to a durable hosted runtime. Decline runtime migration. Keep the existing resumption strategy.
+  - rejected `ed7df2058ce0` Build a graph orchestrator for research workflows. Decline framework adoption. Retain the idea of deterministic receipt checks in the existing helper.
+  - rejected `5bf9dea83439` Allow live harness self-updates. Decline automatic live rewrites. Preserve controlled change and explicit rollback.
+  - rejected `fe0a13609053` Route recovery through risk-scored models. Decline automated model routing. Current evidence-driven repair covers the transferable effect.
+  - deferred `07685c4cfe66` Test which assumption affects a stale-fact decision. At the existing observation review, revisit only if a wrongly applied fact is found. Vary one condition (such as version or environment) and expect application only in the matching case. Keep the pending evidence boundary.
+  - rejected `0a8ce58e2d72` Render a generated interactive review UI. Decline a generated interface. Reconsider schema-constrained rendering if an authorized consumer needs it.
+  - deferred `a22ccccac03d` Query fact validity and evidence date separately. Defer until a concrete retrospective case appears. Compare validity at the chosen date with the later date when it was verified. No graph migration or raw event retention.
+  - deferred `cdb69d6dbd26` Verify client incidents against the exact affected build. Revisit on the next verified profile/version discrepancy. Reproduce in the matching installed build with exact profile and record lane-specific outcomes.
+  - deferred `e63fcb1f6d72` Require evidence artifacts produced by the tested invocation. Revisit for an authorized generator incident. Use a pre-existing identical-looking artifact and a fresh correct output to distinguish production from mere presence. No new runner.
+  - rejected `e9dff8107644` Add library documentation retrieval service. Decline another service. Use installed or upstream source by version for specialized claims.
 - [ ] Review weekly practice report (2026-12-16-3) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-3.md)
   - deferred `6cba35aeb17f` Per-turn checkpoint streams. Revisit after a concurrent session recovery problem.
   - deferred `610f3b0dc0b7` Resume to interactive input. Revisit after a repeatable local resume delay.
-  - rejected `04442f534164` Publish generated wikis. Existing reviewed maps and lint cover the current workflow.
   - deferred `e394ad6f6bc5` Capture a sanitized startup diagnostic. Revisit after a comparable local failure with missing structured output.
-  - rejected `4ff04ed3bf0b` Add a quality checklist. Existing evidence and baseline difficulty reviews cover the mechanism.
-  - rejected `4841cea58727` Add a migration procedure. Existing affected-flow checks and supervised review cover the mechanism.
-  - rejected `9f9369c97f57` Change approval gates. The reviewed source gives no evidence that a local gate should change.
   - deferred `7fe34790a5d5` Calibrate a model-graded rubric. Revisit after diagnosing a verified scoring gap.
   - deferred `6dc584cb66a2` Use separate reply and delivery deadlines. Revisit for an explicitly timed task with optional input.
   - deferred `d8939898edc0` Compare semantic code retrieval. Revisit after representative verified symbol search misses.
-  - rejected `f713492268aa` Install a compression proxy. Use its prefix parity idea only in a relevant approved comparison.
   - deferred `040e36aca042` Query large tool output through a local index. Revisit after missed evidence in repeated runs with the existing bounded commands.
-  - rejected `77bda206320f` Install a second planning store. Existing task notes carry the required checkpoint.
   - deferred `eb6e876743b6` Score fault location and category. Revisit once manual localization review has a measured bottleneck.
-  - rejected `238bcf0b8259` Install Inspect AI. Existing controlled comparisons cover the current cases.
-  - rejected `b9c0926f7b65` Move execution to Managed Agents. There is no verified managed execution need.
-  - rejected `36f18acd7afd` Add a general first-response metric. The current metric already separates first and final outcomes.
   - deferred `ecd886b36726` Compare per-document attribution. Revisit after repeated attribution errors on evidence-heavy synthesis.
-  - rejected `f2d1f0d9644c` Install PDD Kit. No untested critical invariant was identified for the current tasks.
-  - rejected `6a936dba0695` Index session transcripts with Deja Vu. The added retention serves no established need.
+  - [Decisions](personal/knowledge/log/2026-12-17-agents-weekly-decisions-1216-3.md#findings). Eleven studies rejected, nine deferred for monthly review.
 - [ ] Review weekly practice report (2026-12-16-2) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-2.md)
   - deferred `4a5be2f3c674` Visible connector authentication blocker. Revisit after a comparable local stall.
   - deferred `b97b18ee4d99` Cell-level terminal test. Revisit after a rendering or input defect escapes current assertions.
