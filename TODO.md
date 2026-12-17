@@ -706,12 +706,42 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
+- [ ] Review weekly practice report (2026-12-16-3) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-3.md)
+  - deferred `6cba35aeb17f` Per-turn checkpoint streams. Revisit after a concurrent session recovery problem.
+  - deferred `610f3b0dc0b7` Resume to interactive input. Revisit after a repeatable local resume delay.
+  - rejected `04442f534164` Publish generated wikis. Existing reviewed maps and lint cover the current workflow.
+  - deferred `e394ad6f6bc5` Capture a sanitized startup diagnostic. Revisit after a comparable local failure with missing structured output.
+  - rejected `4ff04ed3bf0b` Add a quality checklist. Existing evidence and baseline difficulty reviews cover the mechanism.
+  - rejected `4841cea58727` Add a migration procedure. Existing affected-flow checks and supervised review cover the mechanism.
+  - rejected `9f9369c97f57` Change approval gates. The reviewed source gives no evidence that a local gate should change.
+  - deferred `7fe34790a5d5` Calibrate a model-graded rubric. Revisit after diagnosing a verified scoring gap.
+  - deferred `6dc584cb66a2` Use separate reply and delivery deadlines. Revisit for an explicitly timed task with optional input.
+  - deferred `d8939898edc0` Compare semantic code retrieval. Revisit after representative verified symbol search misses.
+  - rejected `f713492268aa` Install a compression proxy. Use its prefix parity idea only in a relevant approved comparison.
+  - deferred `040e36aca042` Query large tool output through a local index. Revisit after missed evidence in repeated runs with the existing bounded commands.
+  - rejected `77bda206320f` Install a second planning store. Existing task notes carry the required checkpoint.
+  - deferred `eb6e876743b6` Score fault location and category. Revisit once manual localization review has a measured bottleneck.
+  - rejected `238bcf0b8259` Install Inspect AI. Existing controlled comparisons cover the current cases.
+  - rejected `b9c0926f7b65` Move execution to Managed Agents. There is no verified managed execution need.
+  - rejected `36f18acd7afd` Add a general first-response metric. The current metric already separates first and final outcomes.
+  - deferred `ecd886b36726` Compare per-document attribution. Revisit after repeated attribution errors on evidence-heavy synthesis.
+  - rejected `f2d1f0d9644c` Install PDD Kit. No untested critical invariant was identified for the current tasks.
+  - rejected `6a936dba0695` Index session transcripts with Deja Vu. The added retention serves no established need.
+- [ ] Review weekly practice report (2026-12-16-2) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-2.md)
+  - deferred `4a5be2f3c674` Visible connector authentication blocker. Revisit after a comparable local stall.
+  - deferred `b97b18ee4d99` Cell-level terminal test. Revisit after a rendering or input defect escapes current assertions.
+  - deferred `13abfa0ee516` Emulate event retries. Revisit for a supported integration with an untested deduplication contract.
+  - deferred `aa71383faa45` Sandbox Credential Binding. Revisit when an approved hosted guest has a concrete need for scoped egress authentication.
+  - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216-2.md#findings). Items 2, 5 and 9 completed within their approved local scope. Items 4, 7, 8, 10 and 12 rejected.
+- [ ] Review weekly practice report (2026-12-16) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early.md)
+  - deferred `51fd6a5c8ad1` Separate evidence-retention scoring. Revisit during the next separately approved context experiment. No experiment or implementation is approved.
+  - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216.md#findings). Item 1 implemented. Items 2, 4 and 5 rejected.
 - [x] Quarterly agent architecture review 2026-Q4: assessed all 13 areas and their integration, compared architectural alternatives, and preserved a fresh Codex critical second opinion (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-quarterly-agent-rules-review-2026-q4.md#architecture-audit-completed)
 - [x] Q4 architecture audit P1: aligned the Codex and jcode skill link check with direct access to Knowledge review (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-quarterly-agent-rules-review-2026-q4.md#p1-skill-exposure-check)
 - [x] Q4 architecture audit P2: made note-normalization prompt routing follow the active task and client settings (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-quarterly-agent-rules-review-2026-q4.md#p2-note-normalization-prompt)
 - [x] Made the extract-recipe prompt's model hint follow the active task and client settings (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-quarterly-agent-rules-review-2026-q4.md#optional-extract-recipe-model-hint)
 - [x] Implemented independent monthly knowledge and quarterly rules review offers, with an offline test of the isolated review packet and original report capture (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-independent-reviews.md)
-- [ ] Review weekly practice report (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-review-weekly-early.md)
+- [ ] due 2027-01-15: Review weekly practice report (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-review-weekly-early.md)
   - deferred `3cf99729223b` DeepMind citation checking. At the 2027-01-15 monthly review, assess whether sources support reported counts even when links resolve.
   - [Decisions](personal/knowledge/log/2026-12-15-agents-weekly-decisions-1215.md). Model Citizen passed the offline pilot. Minimal Harness moved to claim-check. The user rejected OrcaReplay and Production monitoring with Codex.
 - [x] Evaluated regression-finder on archived sessions and synthetic model, version and project changes. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-three-offline-pilots.md#2-regression-finder)
@@ -730,10 +760,10 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 - [x] Stage 4: activated daily collection on normal sync, weekly research from daily evidence and monthly review. Verified local dates, repeat calls, failures and missed periods. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#stage-4-activation)
 - [x] Stage 5 pilot for candidates 1 and 2: compared scoped claims in 14 cases and enabled five read-only local observations. No automatic knowledge edits. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#observation-results)
 - [x] Stage 5 pilots 3, 5, 6 and 7: compared step divergence, reference checking, frozen retrieval and condition-aware regressions without live changes. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#four-pilot-results)
-- [ ] Stage 5 conditional proposal: assess observations before a permanent decision on candidates 1 and 2. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#observation-status)
+- [ ] due 2027-01-15: Stage 5 conditional proposal: assess observations before a permanent decision on candidates 1 and 2. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#observation-status)
 - [x] Stage 5: implemented approved replay diagnostics (3), advisory references (5), manifest comparison (6) and fixed plan regressions (7). Verified historical cases and 72 retrieval conditions. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#rollout-verification)
 - [x] Stage 5 candidate 4: completed offline grouping pilot and activated observation only. Preserved all 17 test outputs. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#notification-pilot-results)
-- [ ] Stage 5 candidate 4: assess observed review notice repeats at the first monthly review. Any change to delivery requires separate approval. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#pilot-checkpoint)
+- [ ] due 2027-01-15: Stage 5 candidate 4: assess observed review notice repeats at the first monthly review. Any change to delivery requires separate approval. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-agents-practice-discovery.md#pilot-checkpoint)
 - [x] Compared weekly usage, Nomad explanations and isolated additions in both policy versions. Output checks passed with incomplete evidence for command failures. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-codex-request-baseline.md#extended-checks-2026-12-15)
 - [x] Checked day start, rollover, sync failure and retry, external instruction edit and transition from display to write in one synthetic thread. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-codex-request-baseline.md#extended-checks-2026-12-15)
 - [x] Separated Codex maintenance hooks and shared daily Git phase. Verified trust, local display, isolated retries, lint and task-note recovery. (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-codex-maintenance-hooks.md)

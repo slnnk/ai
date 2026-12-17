@@ -52,13 +52,20 @@ class MonitorTests(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def cli(self, day, *args):
-        with patch.object(m.metrics, "today", return_value=day), contextlib.redirect_stdout(io.StringIO()) as out:
+    def cli(self, day, *args, clock_time=dt.time(12)):
+        instant = dt.datetime.combine(day, clock_time).astimezone()
+
+        class FixtureDateTime(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return instant.astimezone(tz) if tz is not None else instant.replace(tzinfo=None)
+
+        with patch.object(dt, "datetime", FixtureDateTime), contextlib.redirect_stdout(io.StringIO()) as out:
             m.main(["--root", str(self.root), *args])
             return out.getvalue()
 
-    def prepare(self, day):
-        return self.cli(day, "prepare")
+    def prepare(self, day, *, clock_time=dt.time(12)):
+        return self.cli(day, "prepare", clock_time=clock_time)
 
     def read(self):
         return json.loads(self.state.read_text())
@@ -68,22 +75,33 @@ class MonitorTests(unittest.TestCase):
         titles = ["Findings", "Actions", "Limits"]
         if period == "monthly":
             titles += ["Sources", "Effectiveness"]
+        if period == "weekly" and len(ids) < m.WEEKLY_LIMIT:
+            titles.append("Study shortfall")
         p.write_text("# Fixture\npractice-review %s %s\n%s\n" % (period, day, " ".join(ids))
                      + "".join("\n## " + h + "\n" + "Fixture report with local evidence. " * 4 + "\n"
                                for h in titles) + "\n## Recommendations\n"
                      + "".join(f"- proposed `{key}` Fixture idea and rationale\n" for key in ids))
         return ["complete", period, "--source", str(p), "--due", str(day)]
 
+    def early_note(self, day, serial, ids=()):
+        report_id = f"{day}-{serial}"
+        args = self.note("weekly", report_id, ids)
+        return args[:-2] + ["--early", "--report-id", report_id]
+
     def test_skip_same_day_then_rollover(self):
-        self.assertEqual(self.prepare(START), "")
+        self.assertEqual(self.prepare(START, clock_time=dt.time(23, 59, 58)), "")
         initial = self.state.read_bytes()
-        self.assertEqual(self.prepare(START), "")
+        self.assertEqual(self.prepare(START, clock_time=dt.time(23, 59, 59)), "")
         self.assertEqual(initial, self.state.read_bytes())
         self.assertCountEqual(self.calls, ["a", "b"])
-        self.prepare(START + dt.timedelta(days=1))
+        next_day = START + dt.timedelta(days=1)
+        self.prepare(next_day, clock_time=dt.time.min)
         self.assertEqual(len(self.calls), 4)
-        self.assertEqual(len(self.read()["records"]), 2)
-        self.assertEqual(self.read()["monitor"]["periods"]["monthly"]["due"], str(MONTH))
+        state = self.read()
+        self.assertEqual(m.metrics.local_day(state["last"]["at"]), next_day)
+        self.assertEqual(list(state["monitor"]["days"]), [str(START), str(next_day)])
+        self.assertEqual(len(state["records"]), 2)
+        self.assertEqual(state["monitor"]["periods"]["monthly"]["due"], str(MONTH))
 
     def test_adopt_full_same_day_scan_not_partial(self):
         self.prepare(START)
@@ -251,6 +269,48 @@ class MonitorTests(unittest.TestCase):
         self.backlog.write_text(self.backlog.read_text().replace("- [ ]", "- [x]", 1))
         self.assertEqual([r["id"] for r in m.deferred_studies(self.root)], [ids[0]])
 
+    def test_weekly_report_action_deadline_preserves_monthly_deferrals_and_retry(self):
+        source = "personal/knowledge/log/report.md"
+        outcomes = {"0123456789ab": ("deferred", "Assess the evidence at the monthly review.")}
+        m.report_task(self.root, str(MONDAY), source, outcomes)
+        expected = m.deferred_studies(self.root)
+        self.assertEqual([x["id"] for x in expected], ["0123456789ab"])
+        dated = self.backlog.read_text().replace("- [ ] " + m.REPORT, f"- [ ] due {MONTH}: " + m.REPORT)
+        self.backlog.write_text(dated)
+
+        title = m.report_task(self.root, str(MONDAY), source, outcomes)
+        self.assertEqual(self.backlog.read_text(), dated)
+        self.assertEqual(m.deferred_studies(self.root), expected)
+        cache = m.todo.load_display(self.root.parent / "kb-todo/display-ru.json")
+        rendered = m.todo.render(list(m.todo.entries(dated)), cache)
+        self.assertIn(f"- {MONTH} — {title}\n", rendered)
+        self.assertNotIn("21.12.2026", title)
+        self.backlog.write_text(dated.replace("- [ ] due", "- [x] due"))
+        self.assertEqual(m.deferred_studies(self.root), [])
+
+    def test_weekly_report_retry_rejects_conflicting_dated_entries(self):
+        source = "personal/knowledge/log/report.md"
+        outcomes = {"0123456789ab": ("deferred", "Original reason.")}
+        m.report_task(self.root, str(MONDAY), source, outcomes)
+        dated = self.backlog.read_text().replace("- [ ] " + m.REPORT, f"- [ ] due {MONTH}: " + m.REPORT)
+        item = next(item for _, item in m.todo.entries(dated))
+        cases = [
+            (dated.replace("report.md", "other.md"), "weekly report already linked"),
+            (dated.replace(f"({MONDAY})", f"({START})"), "weekly report already linked"),
+            (dated.replace("- [ ] due", "- [x] due"), "weekly report already linked"),
+            (dated.replace(item, item + "\n" + item), "weekly report already linked"),
+            (dated.replace("Original reason.", "Edited reason."), "weekly report TODO differs"),
+        ]
+        cache_path = self.root.parent / "kb-todo/display-ru.json"
+        cache = cache_path.read_bytes()
+        for content, error in cases:
+            with self.subTest(content=content):
+                self.backlog.write_text(content)
+                with self.assertRaisesRegex(ValueError, error):
+                    m.report_task(self.root, str(MONDAY), source, outcomes)
+                self.assertEqual(self.backlog.read_text(), content)
+                self.assertEqual(cache_path.read_bytes(), cache)
+
     def decision_fixture(self):
         self.prepare(START)
         self.prepare(MONDAY)
@@ -367,6 +427,213 @@ class MonitorTests(unittest.TestCase):
         data = json.loads(self.cli(MONTH, "brief", "monthly"))["study_results"]
         self.assertEqual(data["summary"]["decisions"], {"accepted": 1, "pending": 1})
 
+    def test_multiple_early_reports_on_scheduled_day_keep_pending_and_legacy_lookup(self):
+        self.prepare(START)
+        self.prepare(MONDAY)
+        initial = self.read()["monitor"]
+        initial_calls = list(self.calls)
+        a, b = [v["id"] for v in self.read()["records"].values()]
+        first = self.early_note(MONDAY, 1, [a, "external-1"])
+        second = self.early_note(MONDAY, 2, [b, "external-1"])
+        note = Path(second[3])
+        note.write_text(note.read_text().replace("- proposed", "- deferred", 1))
+        self.cli(MONDAY, *first, "--need", a, "--keep", b)
+        self.cli(MONDAY, *second, "--explore", b)
+        current = self.read()["monitor"]
+        self.assertEqual(current["periods"], initial["periods"])
+        self.assertEqual(current["days"], initial["days"])
+        self.assertEqual(self.calls, initial_calls)
+        self.assertIn("weekly", json.loads(self.cli(MONDAY, "status"))["pending"])
+        first_id, second_id = first[-1], second[-1]
+        self.assertEqual([r["report_id"] for r in current["history"]], [first_id, second_id])
+        self.assertEqual([r["through"] for r in current["history"]], [str(MONDAY)] * 2)
+        scheduled = self.note("weekly", MONDAY, ["external-1"])
+        self.cli(MONDAY, *scheduled)
+        legacy = json.loads(self.cli(MONDAY, "decisions", "--due", str(MONDAY)))
+        self.assertEqual(legacy["due"], str(MONDAY))
+        earlier = json.loads(self.cli(MONDAY, "decisions", "--report-id", first_id))
+        self.assertEqual(earlier["report_id"], first_id)
+        self.cli(MONDAY, "decisions", "--report-id", second_id, "--item", "external-1", "accepted",
+                 "not_started", str(MONDAY), note.relative_to(self.root).as_posix())
+        monthly = json.loads(self.cli(MONTH, "brief", "monthly"))
+        results = monthly["study_results"]
+        self.assertEqual(set(results["reports"]), {first_id, second_id, str(MONDAY)})
+        self.assertEqual(results["summary"]["decisions"], {"accepted": 1, "pending": 4})
+        self.assertEqual(results["reports"][first_id]["items"]["external-1"]["decision"], "pending")
+        self.assertIn(f"({second_id})", monthly["deferred_studies"][0]["report"])
+        self.assertEqual(len(list(m.todo.entries(self.backlog.read_text()))), 3)
+        later = MONDAY + dt.timedelta(days=100)
+        self.prepare(later)
+        state = self.read()
+        self.assertEqual(state["monitor"]["history"], [])
+        state["monitor"]["periods"]["monthly"]["since"] = str(later)
+        m.discovery.save(self.state, state)
+        self.cli(later, "decisions", "--report-id", second_id, "--item", "external-1", "accepted",
+                 "implemented", str(MONDAY), note.relative_to(self.root).as_posix())
+        update, = json.loads(self.cli(later, "brief", "monthly"))["study_results"]["earlier_updates"]
+        self.assertEqual(update["report_id"], second_id)
+        self.assertEqual(update["decision_date"], str(MONDAY))
+
+    def test_early_report_validation_and_retry_preserve_other_reports(self):
+        self.prepare(START)
+        a, b = [v["id"] for v in self.read()["records"].values()]
+        first = self.early_note(START, 1, [a]) + ["--need", a, "--keep", b]
+        original = self.state.read_bytes()
+        original_todo = self.backlog.read_bytes()
+        monthly = self.early_note(START, 2)
+        monthly[1] = "monthly"
+        for args in (self.early_note(START, 0), self.early_note(MONDAY, 1),
+                     self.early_note(START, "01"), self.early_note(START, 2)[:-1] + [f"{START}-3"],
+                     monthly):
+            with self.assertRaises(ValueError):
+                self.cli(START, *args)
+            self.assertEqual(self.state.read_bytes(), original)
+            self.assertEqual(self.backlog.read_bytes(), original_todo)
+
+        save = m.discovery.save
+        def fail_state(path, data):
+            if path == self.state:
+                raise OSError("interrupted")
+            save(path, data)
+        with patch.object(m.discovery, "save", side_effect=fail_state), self.assertRaises(OSError):
+            self.cli(START, *first)
+        self.assertEqual(self.state.read_bytes(), original)
+        first_task = self.backlog.read_bytes()
+        self.cli(START, *first)
+        self.assertEqual(self.backlog.read_bytes(), first_task)
+        self.assertFalse(json.loads(self.cli(START, "status"))["pending"])
+
+        second = self.early_note(START, 2, [b]) + ["--explore", b]
+        source = Path(first[3])
+        original_source = source.read_text()
+        source.write_text(original_source + f"\npractice-review weekly {START}-2\n")
+        conflicting_source = second[:3] + [str(source)] + second[4:]
+        first_state = self.state.read_bytes()
+        with self.assertRaisesRegex(ValueError, "source already registered"):
+            self.cli(START, *conflicting_source)
+        source.write_text(original_source)
+        with self.assertRaisesRegex(ValueError, "already registered"):
+            self.cli(START, *first)
+        self.assertEqual(self.state.read_bytes(), first_state)
+        self.assertEqual(self.backlog.read_bytes(), first_task)
+        self.cli(START, *second)
+        self.assertEqual(len(list(m.todo.entries(self.backlog.read_text()))), 2)
+
+    def test_weekly_redistributes_twenty_studies_and_rejects_overflow(self):
+        self.prepare(START)
+        state = self.read()
+        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(19)]
+        m.discovery.merge(state["records"], {"a": result(extra)}, CAT, "extra")
+        m.discovery.save(self.state, state)
+        self.prepare(MONDAY)
+        brief = json.loads(self.cli(MONDAY, "brief", "weekly"))
+        self.assertEqual(brief["study_limit"], 20)
+        self.assertEqual(brief["slot_targets"], {"need": 8, "explore": 8, "surprise": 4})
+        ids = [row["id"] for row in self.read()["records"].values()]
+        studied, spare = ids[:20], ids[20]
+        args = self.note("weekly", MONDAY, studied)
+        for slot, group in (("explore", studied[:16]), ("surprise", studied[16:])):
+            for key in group:
+                args.extend(["--" + slot, key])
+        keep = ["--keep", spare]
+        before = self.state.read_bytes()
+        backlog = self.backlog.read_bytes()
+        with self.assertRaisesRegex(ValueError, "duplicate selection"):
+            self.cli(MONDAY, *args, "--need", ids[0], *keep)
+        note = Path(args[3])
+        original = note.read_text().replace("- proposed", "- rejected", 3)
+        note.write_text(original + f"- proposed `{spare}` Twenty-first queue study.\n")
+        with self.assertRaisesRegex(ValueError, "at most 20 studies"):
+            self.cli(MONDAY, *args, "--explore", spare)
+        note.write_text(original + "- proposed `external-1` Twenty-first recommendation.\n")
+        with self.assertRaisesRegex(ValueError, "at most 20 studies"):
+            self.cli(MONDAY, *args, *keep)
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertEqual(self.backlog.read_bytes(), backlog)
+
+        note.write_text(original)
+        self.cli(MONDAY, *args, *keep)
+        state = self.read()
+        receipt = state["monitor"]["history"][-1]
+        self.assertEqual({slot: len(selected) for slot, selected in receipt["selected"].items()},
+                         {"need": 0, "explore": 16, "surprise": 4})
+        self.assertCountEqual(receipt["outcomes"], studied)
+        self.assertEqual(list(receipt["outcomes"].values()).count("rejected"), 3)
+        self.assertCountEqual([row["id"] for row in state["records"].values()
+                               if row["review"] == "reviewed"], studied)
+        self.assertEqual(len(list(m.todo.entries(self.backlog.read_text()))), 1)
+
+    def test_early_weekly_nineteen_mixed_studies_require_a_shortfall_explanation(self):
+        self.prepare(START)
+        state = self.read()
+        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(18)]
+        m.discovery.merge(state["records"], {"a": result(extra)}, CAT, "extra")
+        m.discovery.save(self.state, state)
+        ids = [row["id"] for row in self.read()["records"].values()]
+        selected, retained, excluded = ids[:18], ids[18], ids[19]
+        args = self.early_note(START, 1, [*selected, "external-1"])
+        for key in selected:
+            args.extend(["--surprise", key])
+        args += ["--keep", retained, "--skip", excluded]
+        note = Path(args[3])
+        original = note.read_text()
+        before = self.state.read_bytes()
+        backlog = self.backlog.read_bytes()
+        cache = self.root.parent / "kb-todo/display-ru.json"
+        head, separator, tail = original.partition("\n## Study shortfall\n")
+        for replacement in ("", separator + "  \n"):
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, "Study shortfall"):
+                note.write_text(head + replacement + "\n## " + tail.split("\n## ", 1)[1])
+                self.cli(START, *args)
+            self.assertEqual(self.state.read_bytes(), before)
+            self.assertEqual(self.backlog.read_bytes(), backlog)
+            self.assertFalse(cache.exists())
+        note.write_text(original)
+        self.cli(START, *args)
+        receipt = self.read()["monitor"]["history"][-1]
+        self.assertEqual(receipt["screening"], {"total": 20, "selected_new": 18, "kept": 1, "skipped": 1})
+        self.assertEqual(len(receipt["outcomes"]), 19)
+        monthly = json.loads(self.cli(START, "brief", "monthly"))
+        self.assertEqual(monthly["study_results"]["summary"]["total"], 19)
+
+    def test_weekly_accepts_explained_zero_studies_after_full_screening(self):
+        self.prepare(START)
+        self.prepare(MONDAY)
+        args = self.note("weekly", MONDAY)
+        ids = [r["id"] for r in self.read()["records"].values()]
+        self.cli(MONDAY, *args, "--keep", ids[0], "--skip", ids[1])
+        receipt = self.read()["monitor"]["history"][-1]
+        self.assertEqual(receipt["screening"], {"total": 2, "selected_new": 0, "kept": 1, "skipped": 1})
+        self.assertEqual(receipt["outcomes"], {})
+
+    def test_weekly_accepts_twenty_external_studies_and_tracks_last_deferral(self):
+        self.prepare(START)
+        self.prepare(MONDAY)
+        ids = [f"external-{number}" for number in range(1, 21)]
+        args = self.note("weekly", MONDAY, ids)
+        args += ["--keep", *(r["id"] for r in self.read()["records"].values())]
+        note = Path(args[3])
+        valid = note.read_text().replace("- proposed `external-20`", "- deferred `external-20`")
+        before = self.state.read_bytes()
+        backlog = self.backlog.read_bytes()
+        for invalid_id in ("external-0", "external-01", "external-21"):
+            with self.subTest(invalid_id=invalid_id), self.assertRaisesRegex(ValueError, "distinct study ID"):
+                note.write_text(valid.replace("`external-20`", f"`{invalid_id}`"))
+                self.cli(MONDAY, *args)
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertEqual(self.backlog.read_bytes(), backlog)
+
+        note.write_text(valid)
+        self.cli(MONDAY, *args)
+        self.assertTrue(all(row["review"] == "pending" for row in self.read()["records"].values()))
+        decision = json.loads(self.cli(MONTH, "decisions", "--due", str(MONDAY),
+                                       "--item", "external-20", "deferred", "not_started",
+                                       str(MONTH), str(note)))
+        self.assertCountEqual(decision["items"], ids)
+        self.assertEqual(decision["items"]["external-20"]["decision"], "deferred")
+        brief = json.loads(self.cli(MONTH, "brief", "monthly"))
+        self.assertEqual([row["id"] for row in brief["deferred_studies"]], ["external-20"])
+
     def test_retry_after_interrupted_state_save_reuses_task(self):
         self.prepare(START)
         self.prepare(MONDAY)
@@ -415,7 +682,7 @@ class MonitorTests(unittest.TestCase):
         initial = self.state.read_bytes()
         ids = [r["id"] for r in self.read()["records"].values()]
         args = self.note("weekly", MONDAY, ids)
-        for extra in (["--surprise", ids[0], "--surprise", ids[1]],
+        for extra in (["--surprise", ids[0]] * 5,
                       ["--need", ids[0], "--explore", ids[0]], ["--need", "unknown"]):
             with self.assertRaises(ValueError):
                 self.cli(MONDAY, *args, *extra)

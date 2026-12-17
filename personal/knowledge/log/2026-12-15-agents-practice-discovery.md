@@ -220,6 +220,10 @@ Enabled five machine-local checks in the private 4 KiB registry at `~/ai-data/ag
 
 Measured a median of 13.6 ms and a maximum of 19.5 ms over 30 warm in-process observations of the five facts. A healthy JSON field occupied about 94 bytes in isolation. Same-day preparation skipped probes. A simulated next day on a private copy preserved the pending snapshot. The hook and fallback integration fixture produced the same signal after a changed measurement without altering the source note. All 97 tests passed across the observation, task metrics, learning, sync lint, Codex maintenance and practice monitor suites. Keep this local registry for the observation period. The `pause` command preserves the baseline. Removal is a separate decision.
 
+On December 16 the user set January 15, 2027, as the date to assess observations for candidates 1 and 2 at the first monthly practice review. The date covers the assessment. Permanent adoption remains a separate decision based on the observations.
+
+The same backlog update adds the explicit review date to the notification pilot and the deferred DeepMind citation study. The [practice monitor](../../../general/scripts/practice_monitor.py) accepts a weekly task with or without a separate action deadline. The monthly brief still lists the deferred study under its original report date and source. Retry checks preserve the action deadline and reject a conflicting report or edited recommendations.
+
 ## Stage 5 comparison of candidates 3, 5, 6 and 7
 
 The user requested four pilots only. Use isolated inputs and recorded local evidence, without upstream executables, new live sessions, installations, production hooks or adoption. The prior [session comparisons](2026-12-15-knowledge-base-codex-request-baseline.md#session-variants) and [retrieval suite](2026-11-04-knowledge-base-retrieval-context-decisions.md) provide the controls. The following criteria precede the candidate runs.

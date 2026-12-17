@@ -18,9 +18,13 @@ from kb_find import markdown_headings
 
 
 PERIODS = ("weekly", "monthly")
-SLOTS = {"need": 2, "explore": 2, "surprise": 1}
+SLOT_TARGETS = {"need": 8, "explore": 8, "surprise": 4}
+WEEKLY_LIMIT = sum(SLOT_TARGETS.values())
 REPORT = "Review weekly practice report"
-OUTCOME = re.compile(r"- (proposed|deferred|rejected) `([a-f0-9]{12}|external-[1-5])` (\S.+)")
+REPORT_DEADLINE = re.compile(r"^due [0-9]{4}-[0-9]{2}-[0-9]{2}: ")
+EARLY_REPORT_ID = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*")
+EXTERNAL_ID_PATTERN = "|".join(f"external-{number}" for number in range(1, WEEKLY_LIMIT + 1))
+OUTCOME = re.compile(rf"- (proposed|deferred|rejected) `([a-f0-9]{{12}}|{EXTERNAL_ID_PATTERN})` (\S.+)")
 IMPLEMENTATIONS = {
     "accepted": ("not_started", "pilot", "partial", "implemented"),
     "merged": ("not_started", "pilot", "partial", "implemented"),
@@ -41,28 +45,40 @@ def weekly_outcomes(text, selected):
             raise ValueError("use one plain recommendation per distinct study ID")
         outcomes[match[2]] = (match[1], match[3])
     queued = {key for key in outcomes if not key.startswith("external-")}
-    if queued != set(selected) or len(outcomes) > sum(SLOTS.values()):
-        raise ValueError("recommendations must cover exactly the selected IDs and at most five studies")
+    if queued != set(selected) or len(outcomes) > WEEKLY_LIMIT:
+        raise ValueError(f"recommendations must cover exactly the selected IDs and at most {WEEKLY_LIMIT} studies")
+    if len(outcomes) < WEEKLY_LIMIT:
+        shortfall = text.partition("\n## Study shortfall\n")[2].split("\n## ", 1)[0].strip()
+        if not shortfall:
+            raise ValueError(f"fewer than {WEEKLY_LIMIT} studies requires a nonempty Study shortfall section")
     return outcomes
 
 
-def report_task(root, due_date, source, outcomes):
+def weekly_report_text(line):
+    checkbox = todo.CHECKBOX.match(line)
+    if checkbox:
+        return REPORT_DEADLINE.sub("", checkbox[3])
+    return ""
+
+
+def report_task(root, report_id, source, outcomes):
     """Write the cache first, then the task, before acknowledging the review."""
     path = root / "TODO.md"
     original = path.read_text(encoding="utf-8")
-    header = f"- [ ] {REPORT} ({due_date}) — [src]({source})"
-    lines = [header] + [f"  - {category} `{key}` {reason}" for key, (category, reason) in outcomes.items()]
-    item = "\n".join(lines)
-    title = "Разобрать еженедельный отчёт об ИИ-агентах за " + dt.date.fromisoformat(due_date).strftime("%d.%m.%Y")
+    header = f"- [ ] {REPORT} ({report_id}) — [src]({source})"
     # A retry after a failed state save must leave the previous task intact.
     matches = []
     for line in original.splitlines():
-        checkbox = todo.CHECKBOX.match(line)
-        if checkbox and checkbox[3].startswith(REPORT + " (") and (
-                f"({due_date})" in line or f"[src]({source})" in line):
+        text = weekly_report_text(line)
+        if text.startswith(REPORT + " (") and (f"({report_id})" in text or f"[src]({source})" in text):
             matches.append(line)
-    if matches and matches != [header]:
-        raise ValueError("weekly report already linked, check its date and source")
+    if matches:
+        if (len(matches) != 1 or not matches[0].startswith("- [ ] ")
+                or weekly_report_text(matches[0]) != weekly_report_text(header)):
+            raise ValueError("weekly report already linked, check its date and source")
+        header = matches[0]
+    lines = [header] + [f"  - {category} `{key}` {reason}" for key, (category, reason) in outcomes.items()]
+    item = "\n".join(lines)
     updated = original
     if not matches:
         rows = original.splitlines(keepends=True)
@@ -81,7 +97,18 @@ def report_task(root, due_date, source, outcomes):
                root.parent / (root.name + "-todo") / "display-ru.json")
     cache = todo.load_display(display)
     cache.setdefault("headings", {}).setdefault("Knowledge base", "База знаний")
-    cache.setdefault("tasks", {})[todo.task_key(item)] = title
+    titles = cache.setdefault("tasks", {})
+    key = todo.task_key(item)
+    title = "Разобрать еженедельный отчёт об ИИ-агентах"
+    if EARLY_REPORT_ID.fullmatch(report_id):
+        date, serial = report_id.rsplit("-", 1)
+        title += f" за {dt.date.fromisoformat(date):%d.%m.%Y}, досрочный выпуск {serial}"
+    elif todo.DUE_DATE.match(header):
+        if todo.valid_description(titles.get(key)):
+            title = titles[key]
+    else:
+        title += " за " + dt.date.fromisoformat(report_id).strftime("%d.%m.%Y")
+    titles[key] = title
     todo.render([(("Knowledge base",), item)], cache)
     display.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     discovery.save(display, cache)
@@ -104,25 +131,31 @@ def deferred_studies(root):
     """Open report tasks outlive the 90-day history of monitor receipts."""
     pending = []
     for _, task in todo.entries((root / "TODO.md").read_text(encoding="utf-8")):
-        if not task.startswith("- [ ] " + REPORT + " ("):
-            continue
         header, *lines = task.splitlines()
+        report = weekly_report_text(header)
+        if not header.startswith("- [ ] ") or not report.startswith(REPORT + " ("):
+            continue
         for line in lines:
             match = OUTCOME.fullmatch(line.strip())
             if match and match[1] == "deferred":
-                pending.append(dict(report=todo.CHECKBOX.match(header)[3], id=match[2], reason=match[3]))
+                pending.append(dict(report=report, id=match[2], reason=match[3]))
     return pending
+
+
+def study_report_key(receipt):
+    return receipt["report_id"] if "report_id" in receipt else receipt["due"]
 
 
 def register_studies(monitor, receipt):
     """Keep decisions by report and revision, separate from the rolling receipts."""
     reports = monitor.setdefault("studies", {})
-    if receipt["due"] in reports:
+    report_id = study_report_key(receipt)
+    if report_id in reports:
         raise ValueError("weekly report already registered")
     items = {key: dict(recommendation=kind, decision="pending", decision_date=None,
                        implementation=None, result=None)
              for key, kind in receipt["outcomes"].items()}
-    reports[receipt["due"]] = dict(source=receipt["source"], through=receipt["through"], items=items)
+    reports[report_id] = dict(source=receipt["source"], through=receipt["through"], items=items)
 
 
 def result_link(root, value):
@@ -133,11 +166,11 @@ def result_link(root, value):
     return str(path.relative_to(root.resolve())) + sep + anchor
 
 
-def update_studies(monitor, root, day, args):
+def update_studies(monitor, root, day, args, report_id):
     """Validate a batch before the caller's single locked, atomic state save."""
     reports = monitor.get("studies", {})
-    if args.due not in reports:
-        matches = [r for r in monitor["history"] if r["period"] == "weekly" and r["due"] == args.due]
+    if report_id not in reports:
+        matches = [r for r in monitor["history"] if r["period"] == "weekly" and study_report_key(r) == report_id]
         if len(matches) != 1:
             raise ValueError("unknown or ambiguous weekly report")
         receipt, = matches
@@ -149,7 +182,7 @@ def update_studies(monitor, root, day, args):
                 raise ValueError("supply the original recommendations for every selected ID")
             receipt["outcomes"] = dict(args.original)
         register_studies(monitor, receipt)
-    report = monitor["studies"][args.due]
+    report = monitor["studies"][report_id]
     items = report["items"]
     if len(dict(args.original)) != len(args.original):
         raise ValueError("duplicate original recommendation")
@@ -187,13 +220,14 @@ def study_summary(reports):
 def monthly_studies(monitor, since, through):
     """Keep later decisions on old reports out of the new-study denominator."""
     reports, updates = {}, []
-    for due_date, report in monitor.get("studies", {}).items():
+    for report_id, report in monitor.get("studies", {}).items():
         if since <= report["through"] <= through:
-            reports[due_date] = report
+            reports[report_id] = report
         elif report["through"] < since:
             for key, item in report["items"].items():
                 if since <= item.get("updated", "") <= through:
-                    updates.append(dict(due=due_date, id=key, **item))
+                    selector = "report_id" if EARLY_REPORT_ID.fullmatch(report_id) else "due"
+                    updates.append({selector: report_id, "id": key, **item})
     return dict(summary=study_summary(reports), reports=reports, earlier_updates=updates)
 
 
@@ -311,8 +345,9 @@ def brief(state, period, day, folder):
                 coverage_limited=(day - dt.date.fromisoformat(since)).days >= 90,
                 queue_by_kind=Counter(r["kind"] for r in rows),
                 reviews=[h for h in monitor["history"] if since <= h["through"] <= through],
-                daily=daily_evidence(folder, since, through),
-                slot_limits=SLOTS if period == "weekly" else {})
+                daily=daily_evidence(folder, since, through))
+    if period == "weekly":
+        result.update(slot_targets=SLOT_TARGETS, study_limit=WEEKLY_LIMIT)
     fresh = [row for row in rows if discovery.unscreened(row)]
     result["screening"] = dict(unscreened=len(fresh), kept=len(rows) - len(fresh),
                                unscreened_by_kind=Counter(r["kind"] for r in fresh))
@@ -337,15 +372,30 @@ def brief(state, period, day, folder):
 def complete(state, root, day, args):
     monitor, period = state["monitor"], args.period
     scheduled = monitor["periods"][period]
-    if period not in due(monitor, day) or args.due != scheduled["due"]:
-        raise ValueError("period not pending or stale due date")
+    if args.early:
+        if (period != "weekly" or args.due or not args.report_id
+                or not EARLY_REPORT_ID.fullmatch(args.report_id)
+                or args.report_id[:10] != str(day)):
+            raise ValueError("early weekly completion requires --report-id YYYY-MM-DD-N for today")
+        report_id = args.report_id
+    else:
+        if args.report_id or period not in due(monitor, day) or args.due != scheduled["due"]:
+            raise ValueError("period not pending or stale due date")
+        report_id = args.due
     if str(day) not in monitor["days"]:
         raise ValueError("prepare today's scan first")
     path = metrics.note_path(root, args.source)
     text = path.read_text()
-    marker = "practice-review %s %s" % (period, args.due)
+    marker = "practice-review %s %s" % (period, report_id)
     if marker not in text.splitlines() or len(text.strip()) < 300:
         raise ValueError("review must identify the pending period and contain analysis")
+    source = str(path.relative_to(root.resolve()))
+    saved_reports = monitor.get("studies", {})
+    if period == "weekly" and report_id in saved_reports:
+        raise ValueError("weekly report already registered")
+    if any(r["source"] == source for r in monitor["history"]) or any(
+            r["source"] == source for r in saved_reports.values()):
+        raise ValueError("review source already registered")
     headings = ["Findings", "Actions", "Limits"]
     if period == "monthly":
         headings += ["Sources", "Effectiveness"]
@@ -354,9 +404,9 @@ def complete(state, root, day, args):
         if not content:
             raise ValueError("missing section " + title)
     selected = []
-    for slot, cap in SLOTS.items():
+    for slot in SLOT_TARGETS:
         ids = getattr(args, slot)
-        if len(ids) > cap or (period != "weekly" and ids):
+        if period != "weekly" and ids:
             raise ValueError("invalid review allocation: " + slot)
         selected.extend(ids)
     if len(set(selected)) != len(selected):
@@ -366,10 +416,10 @@ def complete(state, root, day, args):
         raise ValueError("each selection needs a current pending ID in the note")
     if period != "weekly" and (args.keep or args.skip):
         raise ValueError("screening decisions are weekly only")
-    source = str(path.relative_to(root.resolve()))
-    receipt = dict(period=period, through=str(day), due=args.due,
+    receipt = dict(period=period, through=str(day),
                    source=source, sha256=metrics.digest(path), screening={},
-                   selected={slot: getattr(args, slot) for slot in SLOTS})
+                   selected={slot: getattr(args, slot) for slot in SLOT_TARGETS})
+    receipt["report_id" if args.early else "due"] = report_id
     if period == "weekly":
         decisions = args.keep + args.skip
         if len(set(decisions + selected)) != len(decisions) + len(selected):
@@ -382,7 +432,7 @@ def complete(state, root, day, args):
         outcomes = weekly_outcomes(text, selected)
         receipt["outcomes"] = {key: value[0] for key, value in outcomes.items()}
         register_studies(monitor, receipt)
-        title = report_task(root, args.due, source, outcomes)
+        title = report_task(root, report_id, source, outcomes)
         print("practice-monitor: TODO / Knowledge base /", title)
         for key in args.keep:
             by_id[key]["screened"] = str(day)
@@ -394,8 +444,9 @@ def complete(state, root, day, args):
         row["review"] = "reviewed"
         row.pop("screened", None)
     monitor["history"].append(receipt)
-    monitor["periods"][period] = dict(since=str(day + dt.timedelta(days=1)),
-        due=str(next_due(period, day, dt.date.fromisoformat(monitor["start"]).day)))
+    if not args.early:
+        monitor["periods"][period] = dict(since=str(day + dt.timedelta(days=1)),
+            due=str(next_due(period, day, dt.date.fromisoformat(monitor["start"]).day)))
 
 
 def main(argv=None):
@@ -405,7 +456,9 @@ def main(argv=None):
     sub.add_parser("prepare", help="Run from normal sync. No model or publication.")
     sub.add_parser("status", help="Local schedule and pending periods")
     decisions = sub.add_parser("decisions", help="Show a weekly report or record explicit user decisions")
-    decisions.add_argument("--due", required=True, help="weekly report date (YYYY-MM-DD)")
+    decision_report = decisions.add_mutually_exclusive_group(required=True)
+    decision_report.add_argument("--due", help="scheduled or legacy weekly report date (YYYY-MM-DD)")
+    decision_report.add_argument("--report-id", help="early weekly report ID (YYYY-MM-DD-N)")
     decisions.add_argument("--item", action="append", nargs=5, default=[],
                            metavar=("ID", "DECISION", "IMPLEMENTATION", "DATE", "RESULT"),
                            help="record one study with a local task log link, repeat for a batch")
@@ -415,13 +468,16 @@ def main(argv=None):
         "period", choices=PERIODS)
     done = sub.add_parser("complete", help="Acknowledge a saved review and its selected versions")
     done.add_argument("period", choices=PERIODS)
-    done.add_argument("--due", required=True)
+    completion_report = done.add_mutually_exclusive_group(required=True)
+    completion_report.add_argument("--due", help="scheduled due date (YYYY-MM-DD)")
+    completion_report.add_argument("--report-id", help="early weekly report ID (YYYY-MM-DD-N)")
+    done.add_argument("--early", action="store_true", help="complete an additional weekly review without changing the schedule")
     done.add_argument("--source", required=True)
     done.add_argument("--keep", action="extend", nargs="+", default=[], metavar="ID",
                       help="Screened new versions to retain as pending")
     done.add_argument("--skip", action="extend", nargs="+", default=[], metavar="ID",
                       help="Screened new versions to exclude")
-    for slot in SLOTS:
+    for slot in SLOT_TARGETS:
         done.add_argument("--" + slot, action="append", default=[], metavar="ID")
     args = cli.parse_args(argv)
     root = args.root.expanduser().resolve()
@@ -450,19 +506,23 @@ def main(argv=None):
             raise ValueError("no prior preparation")
         elif args.action == "decisions":
             mon = state["monitor"]
+            if args.report_id and not EARLY_REPORT_ID.fullmatch(args.report_id):
+                raise ValueError("invalid early report ID; expected YYYY-MM-DD-N")
+            report_id = args.report_id or args.due
             if args.original and not args.item:
                 raise ValueError("legacy recommendations require a decision batch")
-            if args.item and update_studies(mon, root, day, args):
+            if args.item and update_studies(mon, root, day, args, report_id):
                 discovery.save(path, state)
-            report = mon.get("studies", {}).get(args.due)
+            report = mon.get("studies", {}).get(report_id)
             if report is None:
                 raise ValueError("no registered studies for this weekly report")
-            print(json.dumps(dict(due=args.due, summary=study_summary({args.due: report}), **report),
+            selector = "report_id" if args.report_id else "due"
+            print(json.dumps({selector: report_id, "summary": study_summary({report_id: report}), **report},
                              ensure_ascii=False, indent=2))
         elif args.action == "complete":
             complete(state, root, day, args)
             discovery.save(path, state)
-            print("practice-monitor:", args.period, args.due, "review recorded")
+            print("practice-monitor:", args.period, args.report_id or args.due, "review recorded")
         else:
             mon = state["monitor"]
             value = (brief(state, args.period, day, folder) if args.action == "brief" else

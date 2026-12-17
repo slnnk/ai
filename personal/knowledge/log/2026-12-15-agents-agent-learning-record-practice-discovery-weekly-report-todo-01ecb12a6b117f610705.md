@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-15
+checked: 2026-12-16
 tags: [agents, learning]
 ---
 # Agent learning: practice-discovery-weekly-report-todo
@@ -12,7 +12,7 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
-  "counterexample": "When the user has not answered last week, keep its report open and investigate five new eligible leads for this week. Do not replace the first report or treat silence as acceptance.",
+  "counterexample": "When the user has not answered last week, keep its report open and investigate a new batch within the current capacity. Do not replace the first report or treat silence as acceptance.",
   "created": "2026-12-15T02:01:44.465909+00:00",
   "decisions": [
     {
@@ -23,6 +23,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "expected": "Preserve one dated TODO per weekly practice review with recommendations. Keep the next batch independent. Revisit deferred ideas monthly and require explicit implementation approval. Record user decisions, dates, implementation status and result links per report and study in the monitor. Update after implementation and reconcile the TODO.",
       "revision": 2,
       "source": "personal/knowledge/log/2026-12-15-agents-practice-decisions.md#task: user approved tracking decisions and implementation separately in local state and backfilling the five studies.",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
+      "when": "Saving or following up on a weekly agent practice report."
+    },
+    {
+      "at": "2026-12-15T21:38:10.133514+00:00",
+      "counterexample": "When the user has not answered last week, keep its report open and investigate a new batch within the current capacity. Do not replace the first report or treat silence as acceptance.",
+      "decision": "adopted",
+      "exception": "Only weekly reports get this automatic decision task. Keep an existing task on retry. Do not invent studies when suitable leads are missing.",
+      "expected": "Preserve one dated TODO per weekly practice review with recommendations. Keep the next batch independent. Revisit deferred ideas monthly and require explicit implementation approval. Record user decisions, dates, implementation status and result links per report and study in the monitor. Update after implementation and reconcile the TODO.",
+      "revision": 3,
+      "source": "personal/knowledge/log/2026-12-16-agents-weekly-practice-capacity.md#task",
       "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
       "when": "Saving or following up on a weekly agent practice report."
     }
@@ -78,13 +89,13 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 2,
+  "revision": 3,
   "scope": "global",
   "summary": "The user wants to return to unanswered reports and continue receiving fresh weekly studies.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
   "task_id": "",
-  "updated": "2026-12-15T02:59:26.959166+00:00",
+  "updated": "2026-12-15T21:38:10.133514+00:00",
   "version": 1,
   "when": "Saving or following up on a weekly agent practice report."
 }

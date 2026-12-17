@@ -419,7 +419,7 @@ Add a dependency only for a concrete need that the existing options cannot meet.
 | `general/scripts/fact_watch.py check` | [Local observation pilot](../skills/agent-learning/references/fact-observation.md) for a small opt-in set of measured facts. No automatic knowledge edits. |
 | `general/scripts/notice_watch.py status` | [Review notice pilot](knowledge-base/setup-another-pc.md#review-notice-observation) with local counters only. No notification suppression. |
 | `general/scripts/practice_discovery.py --help` | [On-demand practice discovery](knowledge-base/setup-another-pc.md#on-demand-practice-discovery) from public listings, revision tracking and a local review queue |
-| `general/scripts/practice_monitor.py status` | Daily collection receipt and scheduled [practice reviews](../skills/agent-learning/references/practice-reviews.md). Use `decisions --due YYYY-MM-DD` to [check or update study results](../skills/agent-learning/references/practice-reviews.md#record-decisions-and-results). |
+| `general/scripts/practice_monitor.py status` | Daily collection receipt and dates of [practice reviews](../skills/agent-learning/references/practice-reviews.md). The weekly brief shows a 20-study total and flexible category targets. Use `decisions --due YYYY-MM-DD` for scheduled and legacy reports, or `decisions --report-id YYYY-MM-DD-N` for an additional weekly report. |
 | `general/scripts/agent_lint.py [--force] [paths ...]` | report-only agnix for changed instructions/skills/settings; successful input hashes and sanitized report in `~/ai-data/agnix/`; sync fallback runs before same-day Git skip |
 | `general/scripts/agnix_update.py [--force]` | daily official stable agnix check and verified local update; machine-local state in `~/ai-data/agnix/` |
 | `general/scripts/token_usage.py [--days N] [--kb] [--brief]` | Claude Code and Codex totals by project/model and top sessions. Weekly `--kb` counts requests (kb_find, search, INDEX, full vs partial), matching read results and large command outputs. Node.js/Acorn extracts nested Codex shell sites with explicit coverage. Full KiB estimates current sizes. [Review signals](../skills/agent-learning/references/operations.md#daily-improvement-checks) from `personal/usage/` without inferring savings. |
@@ -573,6 +573,11 @@ permission evidence before the dependent action.
 - No permission is needed for editing local files (including files in a repository
   checkout), or for read-only commands: `terraform plan`, `--check`/`--diff`, `kubectl get`,
   GET requests, reading logs.
+- If an external write has an uncertain outcome, first use a read-only check of the
+  actual state by operation or resource ID or by the intended effect. If the check
+  confirms success, do not repeat the write. If the outcome stays unknown, stop and
+  report the uncertainty. If the check confirms that the write did not take effect,
+  retry only within the existing authorization.
 
 ## Knowledge retrieval
 

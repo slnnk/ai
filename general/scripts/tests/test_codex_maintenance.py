@@ -14,6 +14,30 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[1]
 SESSION = "fixture-thread"
 TURN = "fixture-turn"
+FIXTURE_CLOCK = """
+import datetime
+import runpy
+import sys
+import time
+
+instant = datetime.datetime.fromisoformat(sys.argv.pop(1)).astimezone()
+del sys.argv[0]
+
+class FixtureDate(datetime.date):
+    @classmethod
+    def today(cls):
+        return instant.date()
+
+class FixtureDateTime(datetime.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return instant.astimezone(tz) if tz is not None else instant.replace(tzinfo=None)
+
+datetime.date = FixtureDate
+datetime.datetime = FixtureDateTime
+time.time = instant.timestamp
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -34,6 +58,9 @@ class MaintenanceTests(unittest.TestCase):
         self.note = self.root / "personal/knowledge/log/2026-01-01-lab-test.md"
         self.note.write_text("---\nsystem: lab\nstatus: verified\nchecked: 2026-01-01\n---\n# Fixture\n")
         self.env = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CODEX_THREAD_ID": SESSION}
+        if "TZ" in os.environ:
+            self.env["TZ"] = os.environ["TZ"]
+        self.fixture_time = None
         self.day = datetime.date.today().isoformat()
         self.calls = self.home / "calls"
         self.state = self.data / "codex-maintenance" / (hashlib.sha256(SESSION.encode()).hexdigest() + ".json")
@@ -46,7 +73,8 @@ class MaintenanceTests(unittest.TestCase):
         (self.scripts / "ai_git_sync.sh").write_text(
             'echo git >> "$HOME/calls"\n'
             'if [ -e "$HOME/fail" ]; then echo fixture-secret >&2; exit 1; fi\n'
-            'date +%F > .last-sync\n')
+            'if [ -n "${CODEX_TEST_SYNC_DAY:-}" ]; then printf "%s\\n" "$CODEX_TEST_SYNC_DAY"; '
+            'else date +%F; fi > .last-sync\n')
         self.git = self.scripts / "ai_git_sync.sh"
         (self.data / "agent-metrics").mkdir(parents=True)
         self.metrics = self.data / "agent-metrics"
@@ -56,20 +84,30 @@ class MaintenanceTests(unittest.TestCase):
         for name in ("agnix_update.py", "practice_monitor.py"):
             (self.scripts / name).write_text('raise RuntimeError("no inline network")\n')
 
+    def python_fixture(self, script, *, isolated=False):
+        command = [sys.executable, "-IB" if isolated else "-B"]
+        env = self.env.copy()
+        if self.fixture_time is not None:
+            command.extend(["-c", FIXTURE_CLOCK, self.fixture_time.isoformat()])
+            env["CODEX_TEST_SYNC_DAY"] = self.fixture_time.date().isoformat()
+        return command + [str(script)], env
+
     def fire(self, name, **more):
         event = dict(session_id=SESSION, hook_event_name=name, turn_id=TURN, cwd=str(self.root),
                      prompt="private prompt sentinel")
         event.update(more)
-        r = subprocess.run([sys.executable, "-IB", str(self.entry)], input=json.dumps(event),
-                           env={**self.env, "AI_ROOT": "/wrong", "GIT_INDEX_FILE": "/wrong"},
+        command, env = self.python_fixture(self.entry, isolated=True)
+        r = subprocess.run(command, input=json.dumps(event),
+                           env={**env, "AI_ROOT": "/wrong", "GIT_INDEX_FILE": "/wrong"},
                            text=True, capture_output=True, check=True, timeout=10)
         self.assertNotIn("private prompt", r.stdout)
         self.assertEqual(r.stderr, "")
         return json.loads(r.stdout)
 
     def cli(self, name, *args):
-        return subprocess.run([sys.executable, "-B", str(self.scripts / name), *args],
-                              env=self.env, cwd=self.home, text=True, capture_output=True, timeout=10)
+        command, env = self.python_fixture(self.scripts / name)
+        return subprocess.run(command + list(args), env=env, cwd=self.home,
+                              text=True, capture_output=True, timeout=10)
 
     def submit(self):
         out = self.fire("UserPromptSubmit")
@@ -138,8 +176,11 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_notice_pilot_only_counts_repeats_and_preserves_delivery(self):
         shutil.copyfile(SCRIPTS / "notice_watch.py", self.scripts / "notice_watch.py")
+        # Isolate weekly delivery from the independent daily metrics child.
+        (self.scripts / "agent_metrics.py").write_text("raise SystemExit(0)\n")
+        self.fixture_time = datetime.datetime(2026, 12, 15, 23, 59, 59).astimezone()
         status = self.practice / "state.json"
-        status.write_text(json.dumps({"monitor": {"periods": {"weekly": {"due": self.day}}}}))
+        status.write_text(json.dumps({"monitor": {"periods": {"weekly": {"due": "2026-12-15"}}}}))
         original = status.read_bytes()
         baseline = self.submit()
         end = self.fire("Stop")
@@ -150,6 +191,16 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual(self.fire("Stop", turn_id=turn), end)
         totals = json.loads(self.cli("notice_watch.py", "status").stdout)
         self.assertEqual((totals["observed"], totals["candidates"]), (4, 2))
+        self.fixture_time += datetime.timedelta(seconds=1)
+        turn = "after-midnight"
+        self.assertEqual(self.fire("UserPromptSubmit", turn_id=turn), baseline)
+        self.assertEqual(self.fire("Stop", turn_id=turn), end)
+        totals = json.loads(self.cli("notice_watch.py", "status").stdout)
+        self.assertEqual((totals["observed"], totals["candidates"]), (6, 2))
+        watch = self.metrics / "notice-watch.json"
+        days = json.loads(watch.read_text())["days"]
+        self.assertEqual(list(days), ["2026-12-15", "2026-12-16"])
+        self.assertEqual(days["2026-12-16"], {"submit": {"first": 1}, "stop": {"first": 1}})
         self.assertEqual(status.read_bytes(), original)
         self.note.write_text(self.note.read_text() + "\nupdated\n")
         self.fire("PostToolUse", tool_name="apply_patch", turn_id=turn,
@@ -157,7 +208,7 @@ class MaintenanceTests(unittest.TestCase):
         result = self.fire("Stop", turn_id=turn)
         self.assertEqual(result["decision"], "block")
         self.assertEqual(json.loads(self.cli("notice_watch.py", "status").stdout), totals)
-        (self.metrics / "notice-watch.json").write_text("corrupt")
+        watch.write_text("corrupt")
         self.assertEqual(self.fire("UserPromptSubmit", turn_id="followup-3"), baseline)
         self.assertEqual(self.fire("Stop", turn_id="followup-3"), end)
 

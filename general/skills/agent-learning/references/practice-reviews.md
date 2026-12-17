@@ -32,20 +32,32 @@ Never manufacture reports for missed weeks. A review stays open until saved.
    classify unread entries or use `mark` to bypass weekly completion.
 4. Consider both new leads and `practice_discovery.py queue --kept` for
    in-depth work. Use [research-agent-practices](../../research-agent-practices/SKILL.md)
-   and aim for five fresh studies every week, two confirmed needs, two promising
-   developments and one unexpected idea. An unanswered report never consumes
-   slots or delays another review. External finds count against the same limits.
-   Search with generic terms only. Explain any unfilled slots. Check for changes on
-   promotion. Document the screening counts, exclusion reasons, retained leads,
-   findings and limitations. Give the user a short summary and propose useful
-   changes with local evidence, expected benefit and a verification method.
-   Wait for approval before implementation. An empty week is valid.
+   and complete 20 detailed studies when enough suitable candidates are available.
+   Start with eight confirmed needs, eight promising developments and four
+   unexpected ideas. Reassign unfilled places to another category with suitable
+   candidates. A category without suitable candidates does not by itself
+   justify a shortfall. An unanswered report never consumes places or delays
+   another review. Assign external finds to these same categories in the report.
+   Repeat `--need`, `--explore` or `--surprise` for each studied queue ID.
+   Every completed study counts, including those with a recommendation to
+   decline adoption. Initial screening alone does not count. The monitor
+   limits all recommendations, including external studies, to 20 in total.
+   Search with generic terms only. Check for changes on promotion. Document the
+   screening counts, exclusion reasons, retained leads, findings and limits.
+   When fewer than 20 studies are complete, include a nonempty
+   `## Study shortfall` section. Explain the fresh and retained coverage, the
+   checks for suitable alternatives in other categories, and why there were too
+   few candidates or adequate sources. Zero studies is valid with an explanation.
+   Include a table of every study from this report in the note and in the final
+   answer. Give the ID, category, mechanism and source, local conclusion and
+   recommendation. Propose useful changes with local evidence, expected benefit
+   and a verification method. Wait for approval before implementation.
 5. Monthly: inspect the weekly reports, coverage gaps, missed examples, noisy
    sources and actual useful contributions. Check new authors through bylines,
    project maintainers and papers. Propose source changes with evidence.
    Revisit every item in `deferred_studies` from open weekly report tasks,
    including older reports. Read its linked evidence. Record what changed
-   or why it should stay deferred. Keep this outside the weekly five slots.
+   or why it should stay deferred. Keep this outside the weekly study limit.
    Compare useful, proposed, accepted, implemented and verified improvements,
    repeated errors and first-attempt outcomes with known denominators. Separate
    collector costs from agent review costs. Use actual measurements only. The
@@ -67,12 +79,20 @@ Never manufacture reports for missed weeks. A review stays open until saved.
    Include the selected IDs and source URLs. Use a separate note for each date.
    Write a substantive report even if no proposal is warranted.
 
+On explicit request, apply the weekly checks to an additional review. Use a
+separate note for each additional review, including when several happen on the
+same local date. Use the full marker `practice-review weekly YYYY-MM-DD-N`,
+where the date is today and `N` is a positive sequence number unique to the day.
+Reuse verified evidence when the source revision and local applicability still
+match. Assess changed versions against the current queue.
+
 ## Weekly recommendations and user decisions
 
 For weekly reports include a `## Recommendations` section. Give each study one
 plain line with its queue ID, name and a short reason. Use `external-1` through
-`external-5` for studies outside the queue. Put links and detailed evidence in
-Findings. Example with synthetic IDs:
+`external-20` for studies outside the queue. Put links, the complete study
+table and detailed evidence in Findings. Keep recommendation lines for the
+backlog and study decisions. Example with synthetic IDs:
 
 ~~~markdown
 ## Recommendations
@@ -100,8 +120,8 @@ closing it. Do not edit the archived report to record later decisions.
 Weekly completion registers each recommendation with a pending user decision.
 On an explicit decision, record the affected items together in the local
 monitor. Update the same entries after a pilot or implementation. Use the
-report's due date, the exact study ID, the actual decision date and a local
-task log link with the evidence. Keep that decision date when only the
+report's due date or additional review ID, the exact study ID, the actual
+decision date and a local task log link with the evidence. Keep that decision date when only the
 implementation changes. If the user changes their decision, preserve the
 earlier evidence in the task log and supply the new date.
 
@@ -117,7 +137,9 @@ Use `deferred` with `not_started` or `pilot`, and `rejected` with
 Do not infer a decision from the original recommendation or from silence.
 This command records evidence only and cannot authorize implementation.
 
-Read back with `decisions --due YYYY-MM-DD` without items. Reconcile open
+Read back with `decisions --due YYYY-MM-DD` without items. For additional
+reviews, use `decisions --report-id YYYY-MM-DD-N` for updates and readback.
+Use `--due YYYY-MM-DD` for scheduled and legacy reports. Reconcile open
 follow-ups in the central TODO and check `brief monthly` for the expected
 `deferred_studies`. Only open weekly TODO entries supply that reminder.
 For a legacy receipt missing recommendations, supply one `--original ID KIND`
@@ -139,6 +161,16 @@ python3 ~/ai/general/scripts/practice_monitor.py complete weekly \
   --need FIRST_ID --explore SECOND_ID --surprise THIRD_ID
 ```
 
+For an explicitly requested additional weekly review, pass
+`--early --report-id YYYY-MM-DD-N` in place of `--due`. Use the same ID in
+the report marker and a separate source path per report. Completion checks the
+same screening and study requirements and records its own TODO entry. Both
+scheduled dates and their reporting intervals stay in place, including when a
+scheduled review is already pending. Reuse the same ID and source if retrying
+an interrupted save.
+
 If both periods are due, finish weekly first, then refresh the monthly brief.
-Confirm the dates with `practice_monitor.py status`. A successful command checks
-structure and selected versions, not the quality of the reasoning.
+Confirm the dates with `practice_monitor.py status`. Completion checks the
+report structure, selected versions, total count and presence of an explanation
+when the count is under 20. The reviewing agent checks the explanation and
+reconciles all study IDs in the table with the recommendations.

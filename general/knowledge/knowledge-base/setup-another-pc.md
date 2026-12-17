@@ -279,8 +279,14 @@ as JSON lines. `--changed` filters to the last run, and `--all` includes past
 decisions. Use `queue --unscreened` to find all pending versions due for
 first screening and `queue --kept` to revisit retained leads. The weekly
 review checks every new version. It records `skip` for excluded entries,
-keeps promising ones `pending`, and marks up to five investigated items
-`reviewed`. Weekly completion adds one dated task in the Knowledge base
+keeps promising ones `pending`, and marks investigated queue items
+`reviewed`. The weekly brief exposes `study_limit` and `slot_targets`.
+Aim to complete 20 detailed studies, including external finds, when enough
+suitable candidates are available. Start with eight confirmed needs, eight
+developments and four unexpected ideas, and reassign unused places across
+categories. A report below 20 needs a `## Study shortfall` explanation
+before completion.
+Weekly completion adds one dated task in the Knowledge base
 section of `TODO.md` and refreshes its Russian title. Open report tasks leave
 the next review independent. Monthly briefs include deferred studies from
 all open reports, even after the 90-day receipt history expires. On another
@@ -299,12 +305,14 @@ can hide an upstream edit. Review the primary source before reuse. This is a
 bounded sample, so an item that leaves the window between scans can be missed.
 Keep the state while continuity is needed. It retains one record per URL,
 including bylines where supplied, and 90 days of compact run summaries
-and review receipts. The separate `monitor.studies` index retains the latest
+and review receipts. It holds no page bodies or conversation logs.
+The separate `monitor.studies` index retains the latest
 decision, implementation status and local evidence link per weekly report
 and study ID across receipt expiry and source updates. Copy it as part of
 the same private state file. Check a migrated report with
-`python3 ~/ai/general/scripts/practice_monitor.py decisions --due YYYY-MM-DD`.
-It holds no page bodies or conversation logs.
+`python3 ~/ai/general/scripts/practice_monitor.py decisions --due YYYY-MM-DD`
+for scheduled and legacy reports. For additional weekly reviews, use
+`decisions --report-id YYYY-MM-DD-N` with that report's full ID.
 
 #### On-demand Graphify
 
