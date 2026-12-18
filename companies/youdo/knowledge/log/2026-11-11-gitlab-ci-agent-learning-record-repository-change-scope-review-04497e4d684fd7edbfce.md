@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-14
+checked: 2026-12-18
 tags: [agents, learning]
 ---
 # Agent learning: repository-change-scope-review
@@ -13,7 +13,16 @@ Correction evidence and scoped application history. Canonical instructions remai
 ```agent-learning-json
 {
   "created": "2026-11-11T17:55:29.770539+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-18T17:16:59.286165+00:00",
+      "decision": "adopted",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain the actual publication approval for the reviewed diff and record applicable first-attempt outcomes with source evidence.",
+      "revision": 2,
+      "source": "Codex thread 01a28a20-e490-7680-a4c4-969c28e7f548, 2026-12-18 decisions: routine local approval removed and one explicit approval to publish the reviewed diff retained.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-12T16:32:52.111215+00:00",
@@ -129,7 +138,7 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
     }
   ],
-  "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain both approvals, and record applicable first-attempt outcomes with source evidence.",
+  "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain the actual publication approval for the reviewed diff and record applicable first-attempt outcomes with source evidence.",
   "key": "repository-change-scope-review",
   "kind": "explicit",
   "layer": "current",
@@ -145,13 +154,13 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "current",
-  "summary": "User prioritized learning the quality and scope of repository changes under supervised approvals.",
+  "summary": "User prioritized learning the quality and scope of repository changes and kept explicit diff approval before publication.",
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md",
   "task_id": "",
-  "updated": "2026-12-14T14:56:40.915910+00:00",
+  "updated": "2026-12-18T17:16:59.286165+00:00",
   "version": 1
 }
 ```

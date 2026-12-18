@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-14
+checked: 2026-12-18
 tags: [agents, learning]
 ---
 # Agent learning: create-ready-gitlab-merge-requests
@@ -13,7 +13,16 @@ Correction evidence and scoped application history. Canonical instructions remai
 ```agent-learning-json
 {
   "created": "2026-11-18T15:05:40.405489+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-18T17:16:59.440918+00:00",
+      "decision": "adopted",
+      "expected": "Create new MRs as Ready and prepare conventional metadata independently. Include pending checks in the check results. Explain deployment dependencies when they affect authorization or scope. Existing MR readiness changes require explicit approval.",
+      "revision": 2,
+      "source": "Codex thread 01a28a20-e490-7680-a4c4-969c28e7f548, 2026-12-18 publication decision. The user narrowed ordinary review to the actual diff and check results while retaining the existing Ready convention and separate authorization.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-18T16:09:25.765961+00:00",
@@ -41,7 +50,7 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
     }
   ],
-  "expected": "Propose and create new MRs as Ready. State pending checks and dependencies separately. Existing MR readiness changes require explicit approval.",
+  "expected": "Create new MRs as Ready and prepare conventional metadata independently. Include pending checks in the check results. Explain deployment dependencies when they affect authorization or scope. Existing MR readiness changes require explicit approval.",
   "key": "create-ready-gitlab-merge-requests",
   "kind": "explicit",
   "layer": "current",
@@ -57,13 +66,13 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "current",
   "summary": "User requires new GitLab MRs to be created without Draft",
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md",
   "task_id": "",
-  "updated": "2026-12-14T14:56:41.179769+00:00",
+  "updated": "2026-12-18T17:16:59.440918+00:00",
   "version": 1
 }
 ```

@@ -145,7 +145,7 @@ Published work and superseded proposals are recorded in the source note. The fol
 
 - [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
 
-- [ ] DevOps-931: disable CI/CD redeployment of legacy VK Nomad jobs (2026-12-17) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#current-closeout-decision-2026-12-17)
+- [x] DevOps-931: disable CI/CD redeployment of legacy VK Nomad jobs. Shared singleton route and both custom staging jobs disabled after merge. Moderation BERT staging was already disabled on the active CI branch (2026-12-18) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#legacy-nomad-staging-ci-closed-locally-2026-12-18)
 
 - [x] DevOps-884 (closed by user, YouTrack Fixed 2026-12-03): continue staged rollout of 18 shared services in dev-single, with the doc-generator B2B cutover, ai-qa Nexus publication and ai-qa master rollout verified (scope updated 2026-11-26) — [src](current/knowledge/log/2026-11-19-dev-deployment-devops-884-all-services-plan.md)
 
@@ -429,6 +429,11 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 - [x] Jenkins test2/test3/test7 deployment and BuildAPI follow-up closed by user on 2026-10-20: deployment now works correctly and BuildAPI updates; historical failures5828/5829/5830 retained as evidence, no new fixes or independent checks claimed;5831/test8SUCCESS was followed by user-approved retirement — [src](current/knowledge/log/2026-10-16-nomad-test-recovery-comment-completeness-recheck.md)
 
+### Nomad production / periodic jobs
+
+- [ ] Proposed follow-up: diagnose the production `recommended-tasks-generator` Turi Create crash and verify recommendation freshness (2026-12-18) — [src](current/knowledge/log/2026-12-18-nomad-prod-recommended-tasks-generator-segfault.md)
+
+
 ### Nomad cron image recovery (DevOps-895; base dependency DevOps-891)
 
 - [x] Accept user-reported DevOps-895 closure: all eight cron image references restored; four post-restore parents/worker image identity and eighteen retained-history caveats remain documented, not additional restoration blockers. Cleaner excluded; further runtime audit only on separate user request (2026-10-14) — [src](companies/youdo/knowledge/log/2026-10-14-nexus-nomad-cron-runtime-audit.md)
@@ -706,28 +711,200 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
-- [ ] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md)
-  - Accepted and implemented `38d9a6b79ee4` Recover task metrics from existing evidence. Reviewed all seven records. Existing values stand and unsupported fields remain unknown. [Evidence](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#metrics-evidence-audit)
-  - Accepted and implemented `f3abae00172e` Diagnose skill routing, adherence, and verification separately. Added the three observations to the learning skill for the next separately authorized evaluation. [Evidence](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#skill-evidence)
-  - rejected `54fe15fe2535` Generate supervised clarification conversations. Keep the existing policy. A future approved replay could use a requirement-revealed control if a repeated clarification failure is documented.
-  - rejected `51619970bf4b` Change model based on premature completion reports. Decline model or activation changes. Resolve carryover by verifying the requested deliverable directly.
+- [x] Review weekly practice report (2026-12-18-2) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-2.md)
+  - rejected `72fdd46fb9bd` Own the Outer Loop. Keep ownership explicit in the existing flow and check the requested outcome before closing.
+  - proposed `02a23329fe12` Get Shit Done. Consider a nonblocking pre-registration check for a missing or open metrics record when already expected for the task. Leave unknown fields unknown and preserve completion eligibility.
+  - rejected `edda20b6e913` Ouroboros. Keep a bounded clarification only for consequential ambiguity.
+  - deferred `8793d978a023` RepoMaster. Compare graph and symbol navigation only on a documented dependency edge missed by the current tooling.
+  - deferred `93cd573a1a9e` Codex #68322. Revisit if a local cold resume actually changes effective model metadata or tool availability.
+  - deferred `5b9492b82d8b` Codex #68323. Revisit when a checked local operation loses its runtime record despite an independent receipt.
+  - deferred `dbdc1ad09b17` Codex #68343. Revisit if a locally reproduced client interruption obscures a known failing action.
+  - deferred `81eb0b7ea76d` Codex #68787. Revisit only on the matching terminal lag symptom and compare both states against build-specific evidence.
+  - deferred `c0f7df85c8d1` Кэширование префикса. Keep any speed estimate unverified and revisit when the primary result and matched local inputs can be checked.
+  - deferred `1eaea9261f9a` Minimo. Revisit with a single-task fixture and verify provider counters and attribution separately before using a dashboard.
+  - rejected `41c0defbc6cf` Что агенты оставляют в репозиториях. Retain the baseline diff and scope check for file ownership.
+  - deferred `06dd32a499ae` AXM. Revisit on a confirmed client version mismatch and verify version and provenance from upstream evidence.
+  - rejected `e187348ad932` Восстановление контекста. Keep local plan and approval readback rules instead of adding a second restore prompt.
+  - rejected `2e600ce4410b` Codex Security в SDLC. Keep evidence, correction scope and publication approval separate in current reviews.
+  - rejected `a514835476ac` Изоляция постоянных агентов. Preserve external authorization across restored context and defer any runtime change to a separate decision.
+  - deferred `c85f89a32510` Muxlio. Revisit for a repeated local interruption that the current command receipt and read-only state checks cannot reconcile.
+  - rejected `b94bea60bad9` Practical Loop Engineering. Keep checking the stated exit condition against the deliverable before spending more attempts.
+  - rejected `967cac99b329` Software Factories, Light and Dark. Retain the actual diff and checks as independent evidence before publication.
+  - deferred `b8f0dc7fa221` Apriel Agent Preview. Revisit when a separately approved offline comparison lacks safe realistic cases and can retain a real holdout.
+  - rejected `009e4dde464e` ARD и AI Catalog. Keep catalog entries as leads and preserve the source and authorization checks independently.
+  - deferred `0801ce55087f` AX. Revisit only for an approved workload that needs portability with documented equivalent controls.
+  - rejected `5833d2094a49` AutoHarness. Retain independent approval for instruction changes and avoid an automatically adapting wrapper.
+  - deferred `a37c8fc76b26` OpenCode. Revisit if OpenCode becomes a requested supported client and compare a scoped instruction with a symlinked global rule.
+  - rejected `628a4d71d394` HarnessRouter. Keep explicit executor scope in the current workflow and avoid a routing service for these reviews.
+  - rejected `66cf89e8c68a` llm-wiki-cli. Keep one canonical KB with dated evidence and explicit supersession.
+  - deferred `40e7565a0e69` Giovanni. Revisit a simple prior-digest comparison only if repeated reading of unchanged versions is measured.
+  - deferred `a7ecab5834d8` dsh-mcp-lens. Revisit if a measured schema or wrong-tool problem warrants a synthetic comparison without activating external tools.
+  - rejected `063edd7fc5b6` LangGraph. Keep operation identity and readback in the existing retry contracts.
+  - rejected `dbec407982da` Letta. Keep canonical Markdown and use transient context as references.
+  - rejected `e7f6b2b1ae3b` Agent Governance Toolkit. Keep testing allowed and disallowed controls in the current resolver and avoid an additional runtime policy layer.
+  - rejected `efc872c4d8f1` Hermes Agent. Retain user approval for promotion while logging observed evidence.
+  - deferred `ec4098fc4334` OpenHands. Revisit for a requested sandbox migration where evidence must survive disposable execution.
+  - rejected `9e96cc0e67dc` Inspect Evals. Reuse matched local inputs and an independent checker for the present workflow.
+  - rejected `ca3f0df1e02b` Vercel Agent Skills. Review individual upstream skills only against a documented gap.
+  - rejected `748197d2b604` Vercel Writing Guidelines. Keep the current editorial check and verify sourced claims in the report itself.
+  - deferred `9251c791412e` Наблюдаемость агентов. Revisit only after a repeated attribution gap, using minimized local metadata and no new upload path.
+  - deferred `89ac83374f57` Визуальная обратная связь. Compare on one approved UI defect if the annotation target is repeatedly lost or misread locally.
+  - deferred `3321df990690` Whiteboard. Revisit when a real cross-file review repeatedly misses a consequential flow and publication effects remain unchanged.
+  - rejected `382bae25b3e2` Agent Self-Evaluation. Keep explicit acceptance checks and preserve the first missed result in metrics.
+  - rejected `2d0969589842` Управление окном контекста. Keep the canonical task pointers and current-client verification when moving large outputs out of the conversation.
+  - rejected `e8c54d4271b2` Формальная проверка результатов. Keep deterministic acceptance tests for configuration and introduce a formal checker only for a separately identified proof requirement.
+  - deferred `6f50756fbe03` Digital World Models. Revisit for a concrete hard-to-simulate failure and retain a hand-authored oracle to check the simulator's result.
+  - rejected `3ac5a6411acc` AuraWorld. Keep isolated controls based on measurable local behavior and avoid transferring a renderer-specific metric.
+  - deferred `4a6659721384` Dormouse. Revisit only if a repeat local review cannot associate displayed output with the active command.
+  - deferred `581fc2f4dff2` Agent Vault. Revisit only for a separately authorized credentialed integration with a specific least-privilege gap.
+  - deferred `da736f769357` Guest Sandbox. Revisit when a recorded environment difference changes an approved local test result.
+  - rejected `2487114dfd57` Sudoer. Keep deterministic shell checks in small local helpers and use the agent for interpretation.
+  - rejected `37b4ae0ccc8f` Pittari. Do not use the broker for KB evidence and keep the data fields visible at any separately authorized boundary.
+  - deferred `510a27e2bc1f` Serena. Revisit on a requested native interface where semantic and visual outputs demonstrably differ.
+  - deferred `38a70170fba1` Ускорение CI для агентов. Revisit only if a measured setup bottleneck persists, preserving the original suite and cold-versus-warm controls.
+  - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-2.md#findings). One procedural reminder accepted and implemented, 24 studies deferred and 25 rejected.
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-18-1) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-1.md)
+  - rejected `a87acf5c2e99` ArchEval unseen baselines. Keep our existing unseen-transfer requirement and avoid importing a domain-specific benchmark.
+  - rejected `748fc00f563e` RoVeRSI rolling verification. Retain the later outcome check and avoid automatic rule promotion.
+  - rejected `ed79a98633fe` DeepSeek Harness plugin architecture. Keep the existing skill entry points and avoid switching runtimes for plugin composition.
+  - deferred `d35339004173` Unresolved annotation carryover. Revisit if a reproducible local resume loses a selection or carries duplicate annotation text.
+  - rejected `6dbbbb38cb2c` Receiving-side agent authorization. Keep receiving-agent authorization independent from identity and delivery in any future design.
+  - deferred `a6bb5acdb55b` Browser refs with a freshness boundary. Compare on one approved UI workflow if repeated stale targets are observed.
+  - rejected `a305d2a1e1b5` FX shell output contract. Keep the current shell output and exit-code contracts.
+  - proposed `cebea361dc51` Stable diagnostics for incomplete practice discovery. Test a local diagnostic for failed and recovered sources against the existing daily scan behavior.
+  - deferred `58cb928f34fb` Audit-qualified model failover. Revisit if an approved hosted gateway evaluation includes a retention requirement.
+  - rejected `56d2bb03180c` Agent Skills verification routing. Keep the existing staged approvals and local test receipts.
+  - rejected `1da4f3212315` Package-local agent instructions. Keep existing local precedence and avoid another instruction layer without a concrete conflict.
+  - rejected `61e96054d7a5` Skills grouped with helper resources. Use the existing skill structure and assess any future imported example individually.
+  - deferred `7454e822d80f` ToolRAG semantic tool selection. Revisit only if tool schema load is measured as a recurring cause of wrong selection.
+  - deferred `93a8c2f4d529` Phoenix datasets tied to trace evidence. Revisit if local evaluations outgrow the current receipt and named-evidence format.
+  - rejected `3ab2a8f79dac` Research questions before URL fan-out. Keep direct source checks and avoid adding a separate research agent to this routine review.
+  - deferred `26b4b10d2db3` Per-key gateway attribution. Revisit if approved model consumption moves through a controlled gateway that permits attribution.
+  - deferred `e32af93d3a0d` Browser performance trace with outbound data controls. Revisit for a concrete frontend performance problem after checking the relevant permissions and telemetry settings.
+  - rejected `6ffd2b6b06ab` Explicit planning and action modes. Keep the current approval rules and avoid a second mode convention.
+  - deferred `627771f05ddb` Opik evaluation in CI. Revisit if a separately authorized recurring model evaluation needs a CI gate.
+  - rejected `50a35b9a8723` Haystack explicit typed component graph. Keep deterministic KB helpers directly testable.
+  - deferred `a9104375cdd1` Single gateway for containerized MCP servers. Revisit only for a documented multi-server maintenance problem.
+  - rejected `161400d79c94` E2B per-session sandboxes. Keep the local permission boundary for this review.
+  - rejected `1f5eb9f54a45` Pi host authentication with isolated tools. Retain the current sandbox and evaluate a new runtime only against a specific isolation requirement.
+  - deferred `af1193555794` Interleaved performance verification. Revisit an interleaved local check when a performance result is disputed or timing noise is observed.
+  - rejected `cbc6ac4a2b5f` AgencyBench simulated-user feedback. Keep simulated feedback limited to offline test evidence.
+  - rejected `e779b5463489` Beads dependency-aware task selection. Keep TODO as the canonical task list.
+  - deferred `90faa717b223` Gemini CLI file checkpoints. Revisit if a confirmed non-Git recovery failure needs a client-local checkpoint.
+  - rejected `f7c7ec5d740a` Separate agent inference from grading. Keep the separation in the existing evidence helper.
+  - rejected `26e45bfb25c3` Terminal-Bench per-task execution environment. Prefer the existing local replay scenarios for regressions in these workflows.
+  - deferred `6706531508a1` GoodMemory source provenance and targeted revision. Revisit only if current rule retrieval repeatedly obscures provenance or status.
+  - deferred `0985754a2172` SkillHub promotion from team scope. Revisit when a concrete multi-team skill distribution need exists.
+  - deferred `415fbb18ddb9` Warm sandbox claims with stable identity. Revisit only for a separately approved isolated runtime service with a measured startup cost.
+  - deferred `c9320af11200` Deep Agents references for large tool outputs. Revisit if a recurring truncation or restart case loses evidence the current local approach cannot preserve.
+  - rejected `791ed71d29f4` LangGraph Bigtool tool IDs before schemas. Retain the existing discovery path for this workspace.
+  - deferred `945b048e4ee2` Versioned prompts with trace comparison. Revisit only for a recurring prompt evaluation that cannot be reconstructed from current task evidence.
+  - rejected `11d5f4ccef89` Letta explicit extractor before grader. Keep explicit extraction and deterministic tests in the existing suite.
+  - rejected `db38f73b4308` Append-only temporal memory retrieval. Keep history and active applicability distinct in the canonical learning records.
+  - rejected `859bf414b943` Playwright persistent browser state with accessibility snapshots. Choose the available inspected browser route for an actual user task.
+  - deferred `9a1f9bace0a3` OpenTelemetry nested evaluation traces. Revisit when a user-approved evaluation needs component attribution and sanitized traces.
+  - deferred `c3e889bbaeda` Local MCP fixture before live debugging. Revisit on the next recurrent MCP transport failure that cannot be isolated with current logs.
+  - rejected `5ede1a6e123a` Discovery catalog separated from approval. Keep catalog entries as leads and inspect primary artifacts before adoption.
+  - deferred `8af69a876918` Persistent open-question index. Revisit if an unresolved question is reproducibly lost in the local client.
+  - rejected `0819206f8175` Handoff and agent-as-tool checked separately. Keep the main agent as owner and give the executor bounded inputs.
+  - rejected `945f19d74f86` Issue state controlling independent workspaces. Keep issue readiness and actual authorization as separate inputs to any future runner.
+  - rejected `995a22914d2d` Harness search at a fixed base model. Retain measured pair comparisons and do not automate rule or harness search here.
+  - rejected `03bd3dbb297b` SWE-bench reproducible gold verification. Keep checking the local baseline and the exact behavior the user requested.
+  - deferred `bcae153094a3` SWE-smith reproducible synthetic repair tasks. Revisit when an approved offline replay lacks safe representative examples.
+  - deferred `7e44cec3b759` Failed UI step paired with retained screenshot. Revisit for a repeated visual regression where current screenshots miss the exact failing step.
+  - rejected `d47e7bcc31e9` Active tool discovery from a named missing capability. Keep on-demand tool discovery and avoid autonomous activation.
+  - rejected `bedf97b0bfdf` Separate propensity checks from capability checks. Keep authorization, behavior and completion as separate checks.
+  - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-1.md#findings). One diagnostic accepted and implemented, 21 studies deferred and 28 rejected.
+  - Deferred studies moved to the monthly practice task.
+- [ ] due 2027-01-15: Review deferred agent practices (66 studies from 5 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
+  - Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
+    - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
+    - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
+    - deferred `13777832aa28` Inspect source matching the installed package. Revisit if incompatible documentation yields a verified KB error and the installed source is unavailable. Compare a pinned source claim to the project's locked version.
+    - deferred `b4496b43b24c` Pair accessibility and visual desktop evidence. Revisit the desktop mechanism with a supported local application defect involving disagreement between semantic state and visual output.
+    - deferred `07685c4cfe66` Test which assumption affects a stale-fact decision. At the existing observation review, revisit only if a wrongly applied fact is found. Vary one condition (such as version or environment) and expect application only in the matching case. Keep the pending evidence boundary.
+    - deferred `a22ccccac03d` Query fact validity and evidence date separately. Defer until a concrete retrospective case appears. Compare validity at the chosen date with the later date when it was verified. No graph migration or raw event retention.
+    - deferred `cdb69d6dbd26` Verify client incidents against the exact affected build. Revisit on the next verified profile/version discrepancy. Reproduce in the matching installed build with exact profile and record lane-specific outcomes.
+    - deferred `e63fcb1f6d72` Require evidence artifacts produced by the tested invocation. Revisit for an authorized generator incident. Use a pre-existing identical-looking artifact and a fresh correct output to distinguish production from mere presence. No new runner.
+    - [Decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up)
+  - Review weekly practice report (2026-12-16-3) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-3.md)
+    - deferred `6cba35aeb17f` Per-turn checkpoint streams. Revisit after a concurrent session recovery problem.
+    - deferred `610f3b0dc0b7` Resume to interactive input. Revisit after a repeatable local resume delay.
+    - deferred `e394ad6f6bc5` Capture a sanitized startup diagnostic. Revisit after a comparable local failure with missing structured output.
+    - deferred `7fe34790a5d5` Calibrate a model-graded rubric. Revisit after diagnosing a verified scoring gap.
+    - deferred `6dc584cb66a2` Use separate reply and delivery deadlines. Revisit for an explicitly timed task with optional input.
+    - deferred `d8939898edc0` Compare semantic code retrieval. Revisit after representative verified symbol search misses.
+    - deferred `040e36aca042` Query large tool output through a local index. Revisit after missed evidence in repeated runs with the existing bounded commands.
+    - deferred `eb6e876743b6` Score fault location and category. Revisit once manual localization review has a measured bottleneck.
+    - deferred `ecd886b36726` Compare per-document attribution. Revisit after repeated attribution errors on evidence-heavy synthesis.
+    - [Decisions](personal/knowledge/log/2026-12-17-agents-weekly-decisions-1216-3.md#findings)
+  - Review weekly practice report (2026-12-16-2) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-2.md)
+    - deferred `4a5be2f3c674` Visible connector authentication blocker. Revisit after a comparable local stall.
+    - deferred `b97b18ee4d99` Cell-level terminal test. Revisit after a rendering or input defect escapes current assertions.
+    - deferred `13abfa0ee516` Emulate event retries. Revisit for a supported integration with an untested deduplication contract.
+    - deferred `aa71383faa45` Sandbox Credential Binding. Revisit when an approved hosted guest has a concrete need for scoped egress authentication.
+    - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216-2.md#findings)
+  - Review weekly practice report (2026-12-18-1) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-1.md)
+    - deferred `d35339004173` Unresolved annotation carryover. Revisit if a reproducible local resume loses a selection or carries duplicate annotation text.
+    - deferred `a6bb5acdb55b` Browser refs with a freshness boundary. Compare on one approved UI workflow if repeated stale targets are observed.
+    - deferred `58cb928f34fb` Audit-qualified model failover. Revisit if an approved hosted gateway evaluation includes a retention requirement.
+    - deferred `7454e822d80f` ToolRAG semantic tool selection. Revisit only if tool schema load is measured as a recurring cause of wrong selection.
+    - deferred `93a8c2f4d529` Phoenix datasets tied to trace evidence. Revisit if local evaluations outgrow the current receipt and named-evidence format.
+    - deferred `26b4b10d2db3` Per-key gateway attribution. Revisit if approved model consumption moves through a controlled gateway that permits attribution.
+    - deferred `e32af93d3a0d` Browser performance trace with outbound data controls. Revisit for a concrete frontend performance problem after checking the relevant permissions and telemetry settings.
+    - deferred `627771f05ddb` Opik evaluation in CI. Revisit if a separately authorized recurring model evaluation needs a CI gate.
+    - deferred `a9104375cdd1` Single gateway for containerized MCP servers. Revisit only for a documented multi-server maintenance problem.
+    - deferred `af1193555794` Interleaved performance verification. Revisit an interleaved local check when a performance result is disputed or timing noise is observed.
+    - deferred `90faa717b223` Gemini CLI file checkpoints. Revisit if a confirmed non-Git recovery failure needs a client-local checkpoint.
+    - deferred `6706531508a1` GoodMemory source provenance and targeted revision. Revisit only if current rule retrieval repeatedly obscures provenance or status.
+    - deferred `0985754a2172` SkillHub promotion from team scope. Revisit when a concrete multi-team skill distribution need exists.
+    - deferred `415fbb18ddb9` Warm sandbox claims with stable identity. Revisit only for a separately approved isolated runtime service with a measured startup cost.
+    - deferred `c9320af11200` Deep Agents references for large tool outputs. Revisit if a recurring truncation or restart case loses evidence the current local approach cannot preserve.
+    - deferred `945b048e4ee2` Versioned prompts with trace comparison. Revisit only for a recurring prompt evaluation that cannot be reconstructed from current task evidence.
+    - deferred `9a1f9bace0a3` OpenTelemetry nested evaluation traces. Revisit when a user-approved evaluation needs component attribution and sanitized traces.
+    - deferred `c3e889bbaeda` Local MCP fixture before live debugging. Revisit on the next recurrent MCP transport failure that cannot be isolated with current logs.
+    - deferred `8af69a876918` Persistent open-question index. Revisit if an unresolved question is reproducibly lost in the local client.
+    - deferred `bcae153094a3` SWE-smith reproducible synthetic repair tasks. Revisit when an approved offline replay lacks safe representative examples.
+    - deferred `7e44cec3b759` Failed UI step paired with retained screenshot. Revisit for a repeated visual regression where current screenshots miss the exact failing step.
+    - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-1.md#findings)
+  - Review weekly practice report (2026-12-18-2) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-2.md)
+    - deferred `8793d978a023` RepoMaster. Compare graph and symbol navigation only on a documented dependency edge missed by the current tooling.
+    - deferred `93cd573a1a9e` Codex #68322. Revisit if a local cold resume actually changes effective model metadata or tool availability.
+    - deferred `5b9492b82d8b` Codex #68323. Revisit when a checked local operation loses its runtime record despite an independent receipt.
+    - deferred `dbdc1ad09b17` Codex #68343. Revisit if a locally reproduced client interruption obscures a known failing action.
+    - deferred `81eb0b7ea76d` Codex #68787. Revisit only on the matching terminal lag symptom and compare both states against build-specific evidence.
+    - deferred `c0f7df85c8d1` Кэширование префикса. Keep any speed estimate unverified and revisit when the primary result and matched local inputs can be checked.
+    - deferred `1eaea9261f9a` Minimo. Revisit with a single-task fixture and verify provider counters and attribution separately before using a dashboard.
+    - deferred `06dd32a499ae` AXM. Revisit on a confirmed client version mismatch and verify version and provenance from upstream evidence.
+    - deferred `c85f89a32510` Muxlio. Revisit for a repeated local interruption that the current command receipt and read-only state checks cannot reconcile.
+    - deferred `b8f0dc7fa221` Apriel Agent Preview. Revisit when a separately approved offline comparison lacks safe realistic cases and can retain a real holdout.
+    - deferred `0801ce55087f` AX. Revisit only for an approved workload that needs portability with documented equivalent controls.
+    - deferred `a37c8fc76b26` OpenCode. Revisit if OpenCode becomes a requested supported client and compare a scoped instruction with a symlinked global rule.
+    - deferred `40e7565a0e69` Giovanni. Revisit a simple prior-digest comparison only if repeated reading of unchanged versions is measured.
+    - deferred `a7ecab5834d8` dsh-mcp-lens. Revisit if a measured schema or wrong-tool problem warrants a synthetic comparison without activating external tools.
+    - deferred `ec4098fc4334` OpenHands. Revisit for a requested sandbox migration where evidence must survive disposable execution.
+    - deferred `9251c791412e` Наблюдаемость агентов. Revisit only after a repeated attribution gap, using minimized local metadata and no new upload path.
+    - deferred `89ac83374f57` Визуальная обратная связь. Compare on one approved UI defect if the annotation target is repeatedly lost or misread locally.
+    - deferred `3321df990690` Whiteboard. Revisit when a real cross-file review repeatedly misses a consequential flow and publication effects remain unchanged.
+    - deferred `6f50756fbe03` Digital World Models. Revisit for a concrete hard-to-simulate failure and retain a hand-authored oracle to check the simulator's result.
+    - deferred `4a6659721384` Dormouse. Revisit only if a repeat local review cannot associate displayed output with the active command.
+    - deferred `581fc2f4dff2` Agent Vault. Revisit only for a separately authorized credentialed integration with a specific least-privilege gap.
+    - deferred `da736f769357` Guest Sandbox. Revisit when a recorded environment difference changes an approved local test result.
+    - deferred `510a27e2bc1f` Serena. Revisit on a requested native interface where semantic and visual outputs demonstrably differ.
+    - deferred `38a70170fba1` Ускорение CI для агентов. Revisit only if a measured setup bottleneck persists, preserving the original suite and cold-versus-warm controls.
+    - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-2.md#findings)
+- [x] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
   - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
   - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
-  - rejected `0302b901c50c` Add a skill lockfile and restoration client. Decline a second lock workflow. Reuse content verification if an approved third-party skill later requires reproduction.
   - deferred `13777832aa28` Inspect source matching the installed package. Revisit if incompatible documentation yields a verified KB error and the installed source is unavailable. Compare a pinned source claim to the project's locked version.
-  - rejected `cf6d643ed44f` Install another browser automation CLI. Decline another CLI. Preserve the reusable fresh-state verification step on a supported browser path.
   - deferred `b4496b43b24c` Pair accessibility and visual desktop evidence. Revisit the desktop mechanism with a supported local application defect involving disagreement between semantic state and visual output.
-  - rejected `d063c67bd7f4` Move recovery to a durable hosted runtime. Decline runtime migration. Keep the existing resumption strategy.
-  - rejected `ed7df2058ce0` Build a graph orchestrator for research workflows. Decline framework adoption. Retain the idea of deterministic receipt checks in the existing helper.
-  - rejected `5bf9dea83439` Allow live harness self-updates. Decline automatic live rewrites. Preserve controlled change and explicit rollback.
-  - rejected `fe0a13609053` Route recovery through risk-scored models. Decline automated model routing. Current evidence-driven repair covers the transferable effect.
   - deferred `07685c4cfe66` Test which assumption affects a stale-fact decision. At the existing observation review, revisit only if a wrongly applied fact is found. Vary one condition (such as version or environment) and expect application only in the matching case. Keep the pending evidence boundary.
-  - rejected `0a8ce58e2d72` Render a generated interactive review UI. Decline a generated interface. Reconsider schema-constrained rendering if an authorized consumer needs it.
   - deferred `a22ccccac03d` Query fact validity and evidence date separately. Defer until a concrete retrospective case appears. Compare validity at the chosen date with the later date when it was verified. No graph migration or raw event retention.
   - deferred `cdb69d6dbd26` Verify client incidents against the exact affected build. Revisit on the next verified profile/version discrepancy. Reproduce in the matching installed build with exact profile and record lane-specific outcomes.
   - deferred `e63fcb1f6d72` Require evidence artifacts produced by the tested invocation. Revisit for an authorized generator incident. Use a pre-existing identical-looking artifact and a fresh correct output to distinguish production from mere presence. No new runner.
-  - rejected `e9dff8107644` Add library documentation retrieval service. Decline another service. Use installed or upstream source by version for specialized claims.
-- [ ] Review weekly practice report (2026-12-16-3) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-3.md)
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-16-3) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-3.md)
   - deferred `6cba35aeb17f` Per-turn checkpoint streams. Revisit after a concurrent session recovery problem.
   - deferred `610f3b0dc0b7` Resume to interactive input. Revisit after a repeatable local resume delay.
   - deferred `e394ad6f6bc5` Capture a sanitized startup diagnostic. Revisit after a comparable local failure with missing structured output.
@@ -738,12 +915,14 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - deferred `eb6e876743b6` Score fault location and category. Revisit once manual localization review has a measured bottleneck.
   - deferred `ecd886b36726` Compare per-document attribution. Revisit after repeated attribution errors on evidence-heavy synthesis.
   - [Decisions](personal/knowledge/log/2026-12-17-agents-weekly-decisions-1216-3.md#findings). Eleven studies rejected, nine deferred for monthly review.
-- [ ] Review weekly practice report (2026-12-16-2) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-2.md)
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-16-2) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early-2.md)
   - deferred `4a5be2f3c674` Visible connector authentication blocker. Revisit after a comparable local stall.
   - deferred `b97b18ee4d99` Cell-level terminal test. Revisit after a rendering or input defect escapes current assertions.
   - deferred `13abfa0ee516` Emulate event retries. Revisit for a supported integration with an untested deduplication contract.
   - deferred `aa71383faa45` Sandbox Credential Binding. Revisit when an approved hosted guest has a concrete need for scoped egress authentication.
   - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216-2.md#findings). Items 2, 5 and 9 completed within their approved local scope. Items 4, 7, 8, 10 and 12 rejected.
+  - Deferred studies moved to the monthly practice task.
 - [ ] Review weekly practice report (2026-12-16) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early.md)
   - deferred `51fd6a5c8ad1` Separate evidence-retention scoring. Revisit during the next separately approved context experiment. No experiment or implementation is approved.
   - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216.md#findings). Item 1 implemented. Items 2, 4 and 5 rejected.

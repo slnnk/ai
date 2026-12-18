@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-17
+checked: 2026-12-18
 tags: []
 ---
 # December 17 practice decisions and evidence audit
@@ -54,6 +54,33 @@ Both approved pieces of work are implemented. The metrics audit produced no corr
 
 Keep first delivery, later recovery, and the evidence available for each separate. An expected skip, an unobserved skill decision, and an inapplicable downstream step represent different observations.
 
+## December 18 follow-up
+
+The user approved the dispositions for the 18 pending studies on December 18, 2026. Eight are deferred and ten rejected. The two decisions recorded on December 17 retain their dates and evidence. The earlier pending count describes the state before this update.
+
+The table preserves the original study order and records the reason or condition for each decision. The monthly review will check the eight deferred items against those conditions. The [existing backlog entry](../../../TODO.md#knowledge-base) tracks them together. Any future evaluation or implementation needs its own authorization.
+
+| Study | Decision | Scope or condition |
+| --- | --- | --- |
+| `54fe15fe2535` | Rejected | Generate supervised clarification conversations. Keep the existing policy. A future approved replay could use a requirement-revealed control if a repeated clarification failure is documented. |
+| `51619970bf4b` | Rejected | Change model based on premature completion reports. Decline model or activation changes. Resolve carryover by verifying the requested deliverable directly. |
+| `074aa8999c0b` | Deferred | Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction. |
+| `aa3ba23245c2` | Deferred | Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now. |
+| `0302b901c50c` | Rejected | Add a skill lockfile and restoration client. Decline a second lock workflow. Reuse content verification if an approved third-party skill later requires reproduction. |
+| `13777832aa28` | Deferred | Inspect source matching the installed package. Revisit if incompatible documentation yields a verified KB error and the installed source is unavailable. Compare a pinned source claim to the project's locked version. |
+| `cf6d643ed44f` | Rejected | Install another browser automation CLI. Decline another CLI. Preserve the reusable fresh-state verification step on a supported browser path. |
+| `b4496b43b24c` | Deferred | Pair accessibility and visual desktop evidence. Revisit the desktop mechanism with a supported local application defect involving disagreement between semantic state and visual output. |
+| `d063c67bd7f4` | Rejected | Move recovery to a durable hosted runtime. Decline runtime migration. Keep the existing resumption strategy. |
+| `ed7df2058ce0` | Rejected | Build a graph orchestrator for research workflows. Decline framework adoption. Retain the idea of deterministic receipt checks in the existing helper. |
+| `5bf9dea83439` | Rejected | Allow live harness self-updates. Decline automatic live rewrites. Preserve controlled change and explicit rollback. |
+| `fe0a13609053` | Rejected | Route recovery through risk-scored models. Decline automated model routing. Current evidence-driven repair covers the transferable effect. |
+| `07685c4cfe66` | Deferred | Test which assumption affects a stale-fact decision. At the existing observation review, revisit only if a wrongly applied fact is found. Vary one condition (such as version or environment) and expect application only in the matching case. Keep the pending evidence boundary. |
+| `0a8ce58e2d72` | Rejected | Render a generated interactive review UI. Decline a generated interface. Reconsider schema-constrained rendering if an authorized consumer needs it. |
+| `a22ccccac03d` | Deferred | Query fact validity and evidence date separately. Defer until a concrete retrospective case appears. Compare validity at the chosen date with the later date when it was verified. No graph migration or raw event retention. |
+| `cdb69d6dbd26` | Deferred | Verify client incidents against the exact affected build. Revisit on the next verified profile/version discrepancy. Reproduce in the matching installed build with exact profile and record lane-specific outcomes. |
+| `e63fcb1f6d72` | Deferred | Require evidence artifacts produced by the tested invocation. Revisit for an authorized generator incident. Use a pre-existing identical-looking artifact and a fresh correct output to distinguish production from mere presence. No new runner. |
+| `e9dff8107644` | Rejected | Add library documentation retrieval service. Decline another service. Use installed or upstream source by version for specialized claims. |
+
 ## Task metrics: agents-practice-decisions-20261217-1
 
 ```agent-task-metrics-json
@@ -72,8 +99,8 @@ Keep first delivery, later recovery, and the evidence available for each separat
   "critical_events": null,
   "tokens": null,
   "active_seconds": null,
-  "evidence": "personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#findings",
-  "updated": "2026-12-17T23:53:46.269698+03:00",
+  "evidence": "personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up",
+  "updated": "2026-12-18T00:06:50.472302+03:00",
   "operations": {
     "weekly-practice-decisions": "2026-12-17T23:53:46.269643+03:00"
   }

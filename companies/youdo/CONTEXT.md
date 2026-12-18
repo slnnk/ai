@@ -40,7 +40,7 @@ and diagnostics.
 
 ## Continuous learning and supervised review
 
-User decision 2026-11-11: learn from all available substantive discussions and evaluate application during subsequent tasks. Prioritize actual repository changes, branch/commit/MR naming and YouTrack comments. Use the shared agent-learning cycle; retain both repository approvals and explicit confirmation of the exact YouTrack comment before posting/updating. Review results on 2026-11-20; the date does not automatically change permissions.
+User decision 2026-11-11: learn from all available substantive discussions and evaluate application during subsequent tasks. Prioritize actual repository changes, branch/commit/MR naming and YouTrack comments. Use the shared agent-learning cycle and retain explicit confirmation of the exact YouTrack comment before posting/updating. The repository mode changed by user decision on 2026-12-18. When implementation is requested and the scope, repository, branch and base are clear, announce the local plan and proceed. For ordinary publication, present the actual diff and check results for one explicit approval. Choose commit and MR text using project conventions. Inspect CI effects and obtain explicit approval for any release, deployment or other risky effect.
 
 For each repository task, keep original/final scope, branch/base, commit subject, MR title/body, user corrections, approvals, actual staged diff and publication verification in the existing task log. Apply gitlab-workflow conventions; before completion record applicable first-attempt rule outcomes, including failures, using agent_learning.py. Several commits/MRs for one task do not inflate its evaluation count.
 
@@ -84,7 +84,7 @@ Completed on 2026-12-07. The [five-task review](knowledge/log/2026-11-20-gitlab-
   are shared stands. Treat anything named prod as change-controlled.
 - Company skills live in `~/ai/current/skills/`: `rp` (daily and sprint reports from
   Mattermost and YouTrack), `android-dig` (Android CI infrastructure diagnosis),
-  `gitlab-workflow` (local-first Git/GitLab work with two supervised approvals).
+  `gitlab-workflow` (local-first Git/GitLab work with supervised publication).
 - Secrets for tooling are in `~/ai/current/.env` (GitLab, YouTrack, Jenkins, Nomad,
   Consul, Zabbix tokens). Never copy values elsewhere.
 - Android farm maps follow the extended template in `general/knowledge/README.md`.
@@ -97,7 +97,7 @@ Completed on 2026-12-07. The [five-task review](knowledge/log/2026-11-20-gitlab-
 ## Operational scripts
 
 - `scripts/gitlab_repo.py`: local checkout discovery/inspection, explicit clone/fetch and publication proposal snapshots. See `--help`; inspection performs no network calls.
-- `scripts/gitlab_task_mr.py`: GitLab task publication helper (`inspect`, `publish`, `verify`; see `--help`). Uses the existing company GitLab token environment variable without printing its value. Publication requires the supervised approvals in `skills/gitlab-workflow/SKILL.md`; MR and optional pipeline verification results are separate.
+- `scripts/gitlab_task_mr.py`: GitLab task publication helper (`inspect`, `publish`, `verify`; see `--help`). Uses the existing company GitLab token environment variable without printing its value. Publication requires explicit approval per `skills/gitlab-workflow/SKILL.md`; MR and optional pipeline verification results are separate.
 - `scripts/gitlab_ci_lint.py`: read-only GitLab CI lint/dry-run helper; see `--help`. Validates parent/child configuration without creating a real pipeline.
 - `skills/android-dig/scripts/gitlab_job.py`: read GitLab job metadata by URL with `--metadata-only`, or collect a sanitized trace for analysis. Reuse for single-job inspection across projects when the available fields suffice.
 - `scripts/gitlab_runner_jobs.py`: collect GitLab runner jobs overlapping a specified time window for Nexus request attribution. See `--help` and the [Nexus system map](knowledge/systems/nexus.md#request-limit-check-2026-11-10).

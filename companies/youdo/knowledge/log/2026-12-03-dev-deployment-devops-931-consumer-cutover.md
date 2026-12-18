@@ -1,7 +1,7 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-12-17
+checked: 2026-12-18
 tags: []
 ---
 # DevOps-931 shared service consumers and cutover plan
@@ -73,6 +73,14 @@ The central TODO remains open. The two custom CI changes take effect after separ
 ### Registry updates verified for both staging-job branches (2026-12-18)
 
 Both approved branch builds succeeded. The GitLab trace of Daily Compilations build `3394279` confirms that `devops-931-disable-nomad-staging` and `latest` were pushed to `registry.youdo.sg/data/daily-compilations` with the same digest `sha256:7a0d7565e4a1225b1f5c7d23a35487fe96936a9fc88ef8818bc80f4278d913a6`. The trace of Predictor build `3394280` confirms pushes of both tags to `registry.youdo.sg/data/subcategory-predictor` with digest `sha256:c1a6dd93ecf59892f3989bc3e0697ad8377c153af8921af39566308c5f161def`. Final readback confirmed both source push pipelines succeeded. Daily Compilations 146027 passed `build` and `lint:nomad`. Predictor 146028 passed `build` (3394280), `test` (3394282), `lint:nomad` (3394283) and `lint:apib` (3394284). Both MRs remained open. No jobs were retried, and neither pipeline included deployment or release jobs. No raw traces or credentials retained.
+
+### Legacy Nomad staging CI closed locally (2026-12-18)
+
+GitLab verified the user merged [Daily Compilations !11](https://gitlab.youdo.sg/data/daily-compilations/-/merge_requests/11) at 00:03:48 MSK and [Subcategory Predictor !25](https://gitlab.youdo.sg/data/subcategory-predictor/-/merge_requests/25) at 00:04:05 MSK. The corresponding merge commits were current master at readback. Daily Compilations `e737e1978ffd16c25dc1b3d534c74642376647fd` defines `deploy:staging` with `when: never`. Predictor `8f207d758983634b2d8d38d89a410e9329848b84` defines `staging` with `when: never`. The user-merge master pipelines [146029](https://gitlab.youdo.sg/data/daily-compilations/-/pipelines/146029) and [146030](https://gitlab.youdo.sg/data/subcategory-predictor/-/pipelines/146030) were running at closeout readback. Daily Compilations had one active build. Predictor had an active build with test and both lint jobs created. Neither job list contained a release or deployment. The verified source push pipelines succeeded.
+
+Moderation BERT default master `78a3bdfc017e300713463ad31a3b7772597d6447` has no CI configuration, which explains the earlier 404. The active development branch is `UV2-6841-offline-training-parity` at `51b8bfc4a548fbe9e7463b3f5cda6401722ea8b4`, the target and merge SHA of [MR !1](https://gitlab.youdo.sg/data/moderation-bert/-/merge_requests/1). GitLab shows `fead48c7fd1cc1a50d86e7d9f8b029f063f5e5b5` in this branch and tags `0.1.7-dev` and `0.1.7.1-dev`. The active CI configuration overrides the sole inherited staging deploy, `deploy:staging`, with `when: never`. Real tag pipelines [144773](https://gitlab.youdo.sg/data/moderation-bert/-/pipelines/144773) and [144780](https://gitlab.youdo.sg/data/moderation-bert/-/pipelines/144780) confirm there is no Nomad staging job. Both Helm deployments succeeded and the Nomad production job was manual. The legacy staging HCL remains in source. It contains job ID `moderation-bert`. The VK test Nomad list across all namespaces showed no BERT job among 323 entries, and the exact job request in `default` returned 404.
+
+The known CI paths in DevOps-931 are disabled for future staging pipelines. Pipelines already instantiated with earlier configurations retain their job definitions. The local backlog item is closed based on the verified template and repository changes. No repository write, merge, CI launch, deployment or YouTrack change was performed by the agent in this follow-up.
 
 ## B2B Doc Generator plan (2026-12-15)
 

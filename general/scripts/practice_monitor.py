@@ -18,10 +18,22 @@ from kb_find import markdown_headings
 
 
 PERIODS = ("weekly", "monthly")
-SLOT_TARGETS = {"need": 8, "explore": 8, "surprise": 4}
+SLOT_TARGETS = {"need": 20, "explore": 20, "surprise": 10}
 WEEKLY_LIMIT = sum(SLOT_TARGETS.values())
+MAX_SCAN_ATTEMPTS = 2
+SOURCE_ERROR_CLASSES = frozenset({
+    "AttributeError", "BadGzipFile", "BadStatusLine", "ConnectionAbortedError",
+    "ConnectionRefusedError", "ConnectionResetError", "EOFError", "HTTPException",
+    "IncompleteRead", "JSONDecodeError", "KeyError", "LookupError", "OSError",
+    "ParseError", "RemoteDisconnected", "TimeoutError", "TypeError", "UnicodeDecodeError",
+    "URLError", "ValueError",
+})
 REPORT = "Review weekly practice report"
+MONTHLY_TASK = "Review deferred agent practices"
+MONTHLY_SOURCE = "general/skills/agent-learning/references/practice-reviews.md"
+MOVED = "  - Deferred studies moved to the monthly practice task."
 REPORT_DEADLINE = re.compile(r"^due [0-9]{4}-[0-9]{2}-[0-9]{2}: ")
+REPORT_ID = re.compile(r"^Review weekly practice report \(([0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[1-9][0-9]*)?)\)")
 EARLY_REPORT_ID = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[1-9][0-9]*")
 EXTERNAL_ID_PATTERN = "|".join(f"external-{number}" for number in range(1, WEEKLY_LIMIT + 1))
 OUTCOME = re.compile(rf"- (proposed|deferred|rejected) `([a-f0-9]{{12}}|{EXTERNAL_ID_PATTERN})` (\S.+)")
@@ -61,6 +73,27 @@ def weekly_report_text(line):
     return ""
 
 
+def todo_block_end(rows, start):
+    end = start + 1
+    while end < len(rows) and rows[end].startswith(("  ", "\t")) and not todo.CHECKBOX.match(rows[end]):
+        end += 1
+    return end
+
+
+def save_todo(path, original, updated):
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as tmp:
+        try:
+            tmp.write(updated)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            os.fchmod(tmp.fileno(), path.stat().st_mode & 0o777)
+            if path.read_text(encoding="utf-8") != original:
+                raise ValueError("TODO changed during review, retry the operation")
+            os.replace(tmp.name, path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+
+
 def report_task(root, report_id, source, outcomes):
     """Write the cache first, then the task, before acknowledging the review."""
     path = root / "TODO.md"
@@ -68,9 +101,12 @@ def report_task(root, report_id, source, outcomes):
     header = f"- [ ] {REPORT} ({report_id}) — [src]({source})"
     # A retry after a failed state save must leave the previous task intact.
     matches = []
-    for line in original.splitlines():
+    rows = original.splitlines()
+    for index, line in enumerate(rows):
         text = weekly_report_text(line)
         if text.startswith(REPORT + " (") and (f"({report_id})" in text or f"[src]({source})" in text):
+            if line.startswith("- [x] ") and MOVED in rows[index + 1:todo_block_end(rows, index)]:
+                raise ValueError("weekly report already linked in monthly follow-up")
             matches.append(line)
     if matches:
         if (len(matches) != 1 or not matches[0].startswith("- [ ] ")
@@ -93,38 +129,60 @@ def report_task(root, report_id, source, outcomes):
         updated = "".join(rows)
     if (("Knowledge base",), item) not in todo.entries(updated):
         raise ValueError("weekly report TODO differs from the saved recommendations or section")
-    display = (todo.DEFAULT_DISPLAY if root == todo.DEFAULT_FILE.parent else
-               root.parent / (root.name + "-todo") / "display-ru.json")
+    display = todo_display(root)
     cache = todo.load_display(display)
     cache.setdefault("headings", {}).setdefault("Knowledge base", "База знаний")
     titles = cache.setdefault("tasks", {})
     key = todo.task_key(item)
-    title = "Разобрать еженедельный отчёт об ИИ-агентах"
-    if EARLY_REPORT_ID.fullmatch(report_id):
-        date, serial = report_id.rsplit("-", 1)
-        title += f" за {dt.date.fromisoformat(date):%d.%m.%Y}, досрочный выпуск {serial}"
-    elif todo.DUE_DATE.match(header):
+    title = weekly_title(report_id, header)
+    if not EARLY_REPORT_ID.fullmatch(report_id) and todo.DUE_DATE.match(header):
         if todo.valid_description(titles.get(key)):
             title = titles[key]
-    else:
-        title += " за " + dt.date.fromisoformat(report_id).strftime("%d.%m.%Y")
     titles[key] = title
     todo.render([(("Knowledge base",), item)], cache)
     display.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     discovery.save(display, cache)
     if updated != original:
-        with tempfile.NamedTemporaryFile("w", dir=root, encoding="utf-8", delete=False) as tmp:
-            try:
-                tmp.write(updated)
-                tmp.flush()
-                os.fsync(tmp.fileno())
-                os.fchmod(tmp.fileno(), path.stat().st_mode & 0o777)
-                if path.read_text(encoding="utf-8") != original:
-                    raise ValueError("TODO changed during review, retry completion")
-                os.replace(tmp.name, path)
-            finally:
-                Path(tmp.name).unlink(missing_ok=True)
+        save_todo(path, original, updated)
     return title
+
+
+def todo_display(root):
+    return (todo.DEFAULT_DISPLAY if root == todo.DEFAULT_FILE.parent else
+            root.parent / (root.name + "-todo") / "display-ru.json")
+
+
+def weekly_title(report_id, header):
+    title = "Разобрать еженедельный отчёт об ИИ-агентах"
+    if EARLY_REPORT_ID.fullmatch(report_id):
+        date, serial = report_id.rsplit("-", 1)
+        return title + f" за {dt.date.fromisoformat(date):%d.%m.%Y}, досрочный выпуск {serial}"
+    if todo.DUE_DATE.match(header):
+        return title
+    return title + " за " + dt.date.fromisoformat(report_id).strftime("%d.%m.%Y")
+
+
+def monthly_groups(lines):
+    groups = {}
+    for line in lines:
+        if line.startswith("  - "):
+            header = line[4:]
+            match = REPORT_ID.match(header)
+            if not match or match[1] in groups:
+                raise ValueError("invalid or duplicate monthly report group")
+            group = groups[match[1]] = [header]
+        elif line.startswith("    - ") and groups:
+            group.append(line)
+        else:
+            raise ValueError("invalid monthly report continuation")
+    return groups
+
+
+def deferred_rows(header, lines):
+    for line in lines:
+        match = OUTCOME.fullmatch(line.strip())
+        if match and match[1] == "deferred":
+            yield dict(report=header, id=match[2], reason=match[3])
 
 
 def deferred_studies(root):
@@ -133,13 +191,126 @@ def deferred_studies(root):
     for _, task in todo.entries((root / "TODO.md").read_text(encoding="utf-8")):
         header, *lines = task.splitlines()
         report = weekly_report_text(header)
-        if not header.startswith("- [ ] ") or not report.startswith(REPORT + " ("):
-            continue
-        for line in lines:
-            match = OUTCOME.fullmatch(line.strip())
-            if match and match[1] == "deferred":
-                pending.append(dict(report=report, id=match[2], reason=match[3]))
+        if report.startswith(MONTHLY_TASK + " ("):
+            for group in monthly_groups(lines).values():
+                pending.extend(deferred_rows(group[0], group[1:]))
+        elif REPORT_ID.match(report):
+            pending.extend(deferred_rows(report, lines))
     return pending
+
+
+def update_monthly_task(root, monitor, report_ids=()):
+    """Move resolved report follow-ups and refresh the scheduled monthly task."""
+    path = root / "TODO.md"
+    original = path.read_text(encoding="utf-8")
+    source_rows = original.splitlines(keepends=True)
+    rows = original.splitlines()
+    sections = [i for i, level, title, _ in markdown_headings(source_rows)
+                if level == 2 and title == "Knowledge base"]
+    if len(sections) != 1:
+        raise ValueError("expected one Knowledge base heading in TODO.md")
+    positions = [number - 1 for number, headings, item in todo.source_entries(original)
+                 if weekly_report_text(item.splitlines()[0]).startswith(MONTHLY_TASK + " (")]
+    if len(positions) > 1:
+        raise ValueError("duplicate monthly practice task")
+    start = positions[0] if positions else sections[0] + 1
+    end = todo_block_end(rows, start) if positions else start
+    groups = monthly_groups(rows[start + 1:end]) if positions else {}
+    edits = {}
+    titles = {}
+
+    for report_id in report_ids:
+        report = monitor["studies"][report_id]
+        items = report["items"]
+        matches = [(index, weekly_report_text(line)) for index, line in enumerate(rows)
+                   if (match := REPORT_ID.match(weekly_report_text(line))) and match[1] == report_id]
+        if not matches and report_id not in groups:
+            continue
+        if len(matches) != 1:
+            raise ValueError("expected one source TODO for weekly report " + report_id)
+        index, header = matches[0]
+        stop = todo_block_end(rows, index)
+        details = rows[index + 1:stop]
+        moved = rows[index].startswith("- [x] ") and MOVED in details
+        if not moved and not rows[index].startswith("- [ ] "):
+            continue
+        if f"[src]({report['source']})" not in header:
+            raise ValueError("weekly report TODO source does not match " + report_id)
+        keys = [key for key, item in items.items() if item["decision"] == "deferred"]
+        unresolved = any(item["decision"] == "pending" or
+                         (item["decision"] in ("accepted", "merged")
+                          and item["implementation"] != "implemented") for item in items.values())
+        if unresolved or (not moved and not keys):
+            if moved:
+                group = groups.pop(report_id, [])
+                reasons = {row["id"]: row["reason"] for row in deferred_rows(header, group[1:])}
+                reopened = [rows[index].replace("- [x] ", "- [ ] ", 1)]
+                for line in details:
+                    if line == MOVED:
+                        continue
+                    match = OUTCOME.fullmatch(line.strip())
+                    if match and match[2] in items:
+                        decision = items[match[2]]["decision"]
+                        kind = decision if decision in ("deferred", "rejected") else "proposed"
+                        line = f"  - {kind} `{match[2]}` {reasons.get(match[2], match[3])}"
+                    reopened.append(line)
+                edits[index] = (stop, reopened)
+                titles["\n".join(reopened)] = weekly_title(report_id, reopened[0])
+            continue
+        previous = groups.get(report_id, [])
+        reasons = {}
+        for line in details:
+            match = OUTCOME.fullmatch(line.strip())
+            if match:
+                reasons[match[2]] = match[3]
+        reasons.update((row["id"], row["reason"]) for row in deferred_rows(header, previous[1:]))
+        if any(key not in reasons for key in keys):
+            raise ValueError("missing deferred study condition in TODO for " + report_id)
+        if keys:
+            current = set(keys)
+            ordered = [key for key in reasons if key in current]
+            links = dict.fromkeys(items[key]["result"] for key in ordered)
+            groups[report_id] = [header, *(f"    - deferred `{key}` {reasons[key]}" for key in ordered),
+                                 *(f"    - [Decisions]({link})" for link in links if link)]
+        else:
+            groups.pop(report_id, None)
+        if not moved:
+            edits[index] = (stop, [rows[index].replace("- [ ] ", "- [x] ", 1), *details, MOVED])
+
+    count = sum(1 for group in groups.values() for _ in deferred_rows(group[0], group[1:]))
+    replacement = []
+    if count:
+        due_date = monitor["periods"]["monthly"]["due"]
+        study_count = f"{count} {'study' if count == 1 else 'studies'}"
+        report_count = f"{len(groups)} {'report' if len(groups) == 1 else 'reports'}"
+        replacement.append(f"- [ ] due {due_date}: {MONTHLY_TASK} ({study_count} from {report_count})"
+                           f" — [src]({MONTHLY_SOURCE})")
+        for header, *details in groups.values():
+            replacement.extend([f"  - {header}", *details])
+    patches = sorted([(index, stop, lines) for index, (stop, lines) in edits.items()]
+                     + [(start, end, replacement)], key=lambda patch: (patch[0], patch[1]), reverse=True)
+    for index, stop, lines in patches:
+        source_rows[index:stop] = [line + "\n" for line in lines]
+    updated = "".join(source_rows)
+    if replacement:
+        entry = "\n".join(replacement)
+        titles[entry] = f"Пересмотреть отложенные идеи об ИИ-агентах (идей — {count}, отчётов — {len(groups)})"
+    if titles:
+        display = todo_display(root)
+        cache = todo.load_display(display)
+        cache.setdefault("headings", {}).setdefault("Knowledge base", "База знаний")
+        entries = [(("Knowledge base",), entry) for entry in titles]
+        if not set(entries).issubset(todo.entries(updated)):
+            raise ValueError("practice tasks must remain under Knowledge base")
+        cached_titles = cache.setdefault("tasks", {})
+        wanted = {todo.task_key(entry): title for entry, title in titles.items()}
+        if any(cached_titles.get(key) != title for key, title in wanted.items()):
+            cached_titles.update(wanted)
+            todo.render(entries, cache)
+            display.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            discovery.save(display, cache)
+    if updated != original:
+        save_todo(path, original, updated)
 
 
 def study_report_key(receipt):
@@ -247,6 +418,15 @@ def start(day):
         p: dict(since=str(day), due=str(next_due(p, day, day.day))) for p in PERIODS})
 
 
+def source_error_categories(errors):
+    return sorted({error for error in errors if error in SOURCE_ERROR_CLASSES
+                   or re.fullmatch(r"HTTP [1-5][0-9]{2}", error)})
+
+
+def retry_pending(run):
+    return run["attempts"] < MAX_SCAN_ATTEMPTS
+
+
 def prepare(state, day):
     """Reuse a full same-day scan. Retry only failed feeds, once on the next task."""
     key = str(day)
@@ -258,7 +438,7 @@ def prepare(state, day):
     catalog = discovery.sources(day)
     previous = days.get(key)
     if previous:
-        if not previous["failed"] or previous["attempts"] >= 2:
+        if not previous["failed"] or not retry_pending(previous):
             return False
         catalog = {name: catalog[name] for name in previous["failed"] if name in catalog}
         if not catalog:
@@ -281,6 +461,15 @@ def prepare(state, day):
     if previous:
         summary["recovered"] = sorted(set(summary["failed"]) - set(failed))
     summary["failed"] = failed
+    categories = {}
+    for name in failed:
+        known = source_error_categories(last["sources"][name]["errors"])
+        if known:
+            categories[name] = known
+    if categories:
+        summary["failure_categories"] = categories
+    else:
+        summary.pop("failure_categories", None)
     summary["empty"] = sorted((set(summary["empty"]) - set(catalog)) |
                               {n for n, s in last["sources"].items() if s["status"] == "empty"})
     if fresh and reuse:
@@ -298,7 +487,12 @@ def due(monitor, day):
 def reminders(monitor, day):
     today = monitor["days"].get(str(day), {})
     if today.get("failed"):
-        print("practice-monitor: incomplete sources:", ", ".join(today["failed"]))
+        sources = []
+        for name in today["failed"]:
+            categories = source_error_categories(today.get("failure_categories", {}).get(name, []))
+            sources.append(f"{name} ({', '.join(categories)})" if categories else name)
+        retry = "retry on the next task" if retry_pending(today) else "daily retry exhausted"
+        print("practice-monitor: incomplete sources:", ", ".join(sources), "—", retry)
     for p in due(monitor, day):
         print("practice-monitor:", p, "review pending:", monitor["periods"][p]["due"],
               "— follow agent-learning Practice reviews; run practice_monitor.py brief", p)
@@ -464,6 +658,8 @@ def main(argv=None):
                            help="record one study with a local task log link, repeat for a batch")
     decisions.add_argument("--original", action="append", nargs=2, default=[], metavar=("ID", "KIND"),
                            help="recover documented recommendations for legacy receipts only")
+    reconcile = sub.add_parser("reconcile-deferred", help="Move existing resolved report follow-ups")
+    reconcile.add_argument("report_ids", nargs="+", metavar="REPORT_ID")
     sub.add_parser("brief", help="Review evidence, including prior daily reports").add_argument(
         "period", choices=PERIODS)
     done = sub.add_parser("complete", help="Acknowledge a saved review and its selected versions")
@@ -511,8 +707,10 @@ def main(argv=None):
             report_id = args.report_id or args.due
             if args.original and not args.item:
                 raise ValueError("legacy recommendations require a decision batch")
-            if args.item and update_studies(mon, root, day, args, report_id):
-                discovery.save(path, state)
+            if args.item:
+                if update_studies(mon, root, day, args, report_id):
+                    discovery.save(path, state)
+                update_monthly_task(root, mon, (report_id,))
             report = mon.get("studies", {}).get(report_id)
             if report is None:
                 raise ValueError("no registered studies for this weekly report")
@@ -521,13 +719,24 @@ def main(argv=None):
                              ensure_ascii=False, indent=2))
         elif args.action == "complete":
             complete(state, root, day, args)
+            if args.period == "monthly":
+                update_monthly_task(root, state["monitor"])
             discovery.save(path, state)
             print("practice-monitor:", args.period, args.report_id or args.due, "review recorded")
+        elif args.action == "reconcile-deferred":
+            mon = state["monitor"]
+            if not all(report_id in mon.get("studies", {}) for report_id in args.report_ids):
+                raise ValueError("unknown weekly report")
+            update_monthly_task(root, mon, dict.fromkeys(args.report_ids))
+            print("practice-monitor: monthly deferred task reconciled")
         else:
             mon = state["monitor"]
+            today = mon["days"].get(str(day))
+            if today and today["failed"]:
+                today = dict(today, retry_pending=retry_pending(today))
             value = (brief(state, args.period, day, folder) if args.action == "brief" else
                      dict(start=mon["start"], periods=mon["periods"], pending=due(mon, day),
-                          today=mon["days"].get(str(day))))
+                          today=today))
             if args.action == "brief" and args.period == "monthly":
                 value["deferred_studies"] = deferred_studies(root)
             print(json.dumps(value, ensure_ascii=False, indent=2))

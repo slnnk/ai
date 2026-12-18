@@ -272,6 +272,11 @@ After drafting, reread the complete text and apply the Humanizer edits before
 delivery. Preserve the facts, citations, technical terms, tone and requested
 format. Use embedded mode when the writing is part of another task.
 
+Read `~/ai/general/skills/humanizer/SKILL.md` and use embedded mode for the
+final pass on every merge request (MR) description, including one-sentence
+descriptions. Do this before saving the final description when creating or
+revising an MR.
+
 ## Verifiable results
 
 Before nontrivial changes, define the expected result and a proportionate way to
@@ -380,29 +385,42 @@ Add a dependency only for a concrete need that the existing options cannot meet.
   `git merge`, `git rebase`, `git reset`, `git stash`, ...) in any repository unless the
   user explicitly asks for it in the current task. Read-only commands (`status`, `diff`,
   `log`, `show`, `fetch`) are fine.
-- Exceptions: the existing daily KB sync (the same Git phase via the trusted
-  Codex prompt hook or `ai-sync.sh`) and explicitly confirmed training stages.
+- An explicit implementation request authorizes needed local branch setup and
+  task edits under the procedure below. The existing daily KB sync (via the
+  trusted Codex prompt hook or `ai-sync.sh`) and explicitly approved publication
+  also carry their own scoped Git permissions.
 
 ### Supervised Git/MR training (started 2026-10-08)
 
-- Keep two approvals until the user explicitly chooses a different mode. The early
-  report was delivered on 2026-10-19; the date alone never changes permissions.
-- Before repository task edits, propose repository, branch/reuse and base branch;
-  wait for explicit confirmation. The entire `~/ai` agent-instructions repository,
-  including instructions, skills and scripts, and KB bookkeeping are exempt from
-  this first gate. Other Git and external-change permissions still apply;
-  The shared daily Git phase handles `~/ai` commits and synchronization.
-- Before publication, present the actual diff, checks, commit message, MR title/body,
-  source/target and CI effects; wait for explicit confirmation. One confirmation covers
-  task-only staging, commit, push and MR creation/update. Do not ask per command again.
-  Material changes to names, scope, source/target or effects require renewed approval.
-- Neither gate authorizes merge, auto-merge, target-branch push, force push, tags,
-  history rewriting or deployment. Triggered release/deployment effects need explicit
-  approval covering them. Preserve unrelated user changes, including pre-staged edits.
+- The user changed the mode on 2026-12-18 to remove routine confirmation before
+  local repository edits. When the user requests implementation and the scope,
+  repository, branch creation/reuse and base are clear, announce the repository,
+  branch and base, then create, switch to or reuse the local branch as needed
+  and make the requested edits. Ask before proceeding if a material choice remains
+  unclear or an actual conflict blocks safe work. Discussion and planning authorize
+  investigation only.
+- The entire `~/ai` agent-instructions repository, including instructions, skills
+  and scripts, and KB bookkeeping are exempt from the branch announcement. Other
+  Git and external-change permissions still apply. The shared daily Git phase
+  handles `~/ai` commits and synchronization.
+- For ordinary publication, present only the actual task diff and check results,
+  and ask for approval to publish that diff. One explicit confirmation covers
+  task-only staging, commit, source-branch push and MR creation/update. Choose
+  commit and MR text using project conventions. Check the source, target and
+  CI effects before asking. Resolve material uncertainty before any triggering
+  write and obtain fresh approval for a changed diff. A discussion or request
+  for local work or review alone grants no permission to publish.
+- Local implementation and publication approval leave separate authorization
+  requirements for merge, auto-merge, target-branch push, force push, tags,
+  history rewriting and deployment. If publishing triggers a release, deployment,
+  Terraform apply or destructive action, explain its effect and obtain explicit
+  approval covering it before triggering the write. Preserve unrelated user
+  changes, including pre-staged edits. After publication verify the MR and report
+  its link and independently observed pipeline status.
 - Detailed workflow and naming conventions are canonical in the
   skill `~/ai/current/skills/gitlab-workflow/SKILL.md`; training history and the early report
   are linked from system map `~/ai/current/knowledge/systems/gitlab-ci/agent-git-workflow.md`.
-  Record original/final proposals, both approvals, corrections and outcomes in task logs.
+  Record original/final proposals, applicable approvals, corrections and outcomes in task logs.
 
 ## Scripts
 
@@ -568,7 +586,7 @@ permission evidence before the dependent action.
   YouTrack, Zabbix, cloud providers, ...).
 - Say what the command changes and where, then wait for an explicit yes. A yes covers only
   that action. [Daily sync](#daily-sync) has standing approval for its own knowledge-base
-  Git operations. The second training-stage approval above covers commit + branch push +
+  Git operations. The publication approval above covers commit + branch push +
   MR creation/update for the reviewed task together.
 - No permission is needed for editing local files (including files in a repository
   checkout), or for read-only commands: `terraform plan`, `--check`/`--diff`, `kubectl get`,

@@ -42,7 +42,7 @@ fetch the specific needed ref explicitly, then verify its SHA. Use `git show`,
 Honor sandbox/network approval requirements if clone/fetch cannot run normally.
 
 Detached HEAD is reported explicitly. A dirty checkout is not an automatic stop
-for read-only work. Before any approved switch/edit, determine whether the user's
+for read-only work. Before switching branches or editing, determine whether the user's
 changes conflict. Explain an actual conflict before moving or discarding anything;
 do not stash/reset or create a worktree as an automatic workaround.
 

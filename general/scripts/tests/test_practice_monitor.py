@@ -138,8 +138,15 @@ class MonitorTests(unittest.TestCase):
 
     def test_only_one_retry_failed_sources(self):
         self.down.add("b")
-        for _ in range(3):
-            self.assertIn("incomplete sources: b", self.prepare(START))
+        first = self.prepare(START)
+        self.assertIn("incomplete sources: b (HTTP 503) — retry on the next task", first)
+        status = json.loads(self.cli(START, "status"))["today"]
+        self.assertTrue(status["retry_pending"])
+        self.assertEqual(status["failure_categories"], {"b": ["HTTP 503"]})
+        exhausted = self.prepare(START)
+        self.assertIn("incomplete sources: b (HTTP 503) — daily retry exhausted", exhausted)
+        self.assertEqual(self.prepare(START), exhausted)
+        self.assertFalse(json.loads(self.cli(START, "status"))["today"]["retry_pending"])
         self.assertCountEqual(self.calls, ["a", "b", "b"])
         self.assertEqual(len(self.read()["records"]), 1)
         self.down.clear()
@@ -150,11 +157,33 @@ class MonitorTests(unittest.TestCase):
         self.down.add("a")
         self.prepare(START)
         self.down.clear()
-        self.prepare(START)
-        self.prepare(START)
+        self.assertEqual(self.prepare(START), "")
+        self.assertEqual(self.prepare(START), "")
         run = self.read()["monitor"]["days"][str(START)]
         self.assertEqual((run["requests"], run["new"], run["failed"]), (3, 2, []))
         self.assertEqual(run["recovered"], ["a"])
+        status = json.loads(self.cli(START, "status"))["today"]
+        self.assertEqual(status["recovered"], ["a"])
+        self.assertNotIn("failure_categories", status)
+        self.assertNotIn("retry_pending", status)
+
+    def test_notice_uses_only_known_categories_and_accepts_older_receipts(self):
+        unknown = "HTTP 503 private data"
+        failed = result([], True)[1]
+        failed["errors"] = [unknown, "TimeoutError", "HTTP 429"]
+        with patch.object(m.discovery, "collect", return_value=([], failed)):
+            self.assertIn("a (HTTP 429, TimeoutError)", self.prepare(START))
+            self.assertIn("daily retry exhausted", self.prepare(START))
+        status = json.loads(self.cli(START, "status"))["today"]
+        self.assertEqual(status["failure_categories"], {
+            "a": ["HTTP 429", "TimeoutError"], "b": ["HTTP 429", "TimeoutError"]})
+        self.assertNotIn(unknown, self.cli(START, "status"))
+        state = self.read()
+        del state["monitor"]["days"][str(START)]["failure_categories"]
+        m.discovery.save(self.state, state)
+        old_receipt = self.state.read_bytes()
+        self.assertIn("incomplete sources: a, b — daily retry exhausted", self.prepare(START))
+        self.assertEqual(self.state.read_bytes(), old_receipt)
 
     def test_missed_monday_and_saved_ack(self):
         self.prepare(START)
@@ -348,6 +377,45 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(brief["study_results"]["summary"], result["summary"])
         self.assertEqual([x["id"] for x in brief["deferred_studies"]], [a])
 
+    def test_resolved_report_moves_to_monthly_task_and_rolls_over(self):
+        cmd, a, b, link = self.decision_fixture()
+        original, = m.deferred_studies(self.root)
+        first = ["--item", a, "deferred", "not_started", str(MONDAY), link]
+        self.cli(MONDAY, *cmd, *first)
+        self.assertNotIn(m.MONTHLY_TASK, self.backlog.read_text())
+        self.assertIn("- [ ] " + m.REPORT, self.backlog.read_text())
+
+        last = ["--item", b, "rejected", "not_applicable", str(MONDAY), link]
+        self.cli(MONDAY, *cmd, *last)
+        self.assertIn("- [x] " + m.REPORT, self.backlog.read_text())
+        self.assertIn(f"- [ ] due {MONTH}: {m.MONTHLY_TASK} (1 study from 1 report)", self.backlog.read_text())
+        self.assertEqual(m.deferred_studies(self.root), [original])
+        before = self.backlog.read_bytes()
+        self.cli(MONDAY, *cmd, *last)
+        self.assertEqual(self.backlog.read_bytes(), before)
+
+        self.prepare(MONTH)
+        self.cli(MONTH, *self.note("monthly", MONTH))
+        later = self.read()["monitor"]["periods"]["monthly"]["due"]
+        self.assertNotEqual(later, str(MONTH))
+        self.assertIn(f"- [ ] due {later}:", self.backlog.read_text())
+        self.assertEqual(m.deferred_studies(self.root), [original])
+        entries = list(m.todo.entries(self.backlog.read_text()))
+        cache = m.todo.load_display(self.root.parent / "kb-todo/display-ru.json")
+        self.assertIn(f"{later} — Пересмотреть отложенные идеи об ИИ-агентах (идей — 1, отчётов — 1)",
+                      m.todo.render(entries, cache))
+        self.cli(MONTH, *cmd, "--item", a, "rejected", "not_applicable", str(MONTH), link)
+        self.assertNotIn(m.MONTHLY_TASK, self.backlog.read_text())
+        self.assertEqual(m.deferred_studies(self.root), [])
+        self.cli(MONTH, *cmd, "--item", a, "accepted", "not_started", str(MONTH), link)
+        reopened = self.backlog.read_text()
+        self.assertIn("- [ ] " + m.REPORT, reopened)
+        self.assertNotIn(f"- deferred `{a}`", reopened)
+        self.assertEqual(m.deferred_studies(self.root), [])
+        self.assertIn("Разобрать еженедельный отчёт об ИИ-агентах",
+                      m.todo.render(list(m.todo.entries(reopened)), m.todo.load_display(
+                          self.root.parent / "kb-todo/display-ru.json")))
+
     def test_invalid_decision_leaves_whole_batch_unchanged(self):
         cmd, a, b, link = self.decision_fixture()
         first = ["--item", a, "accepted", "pilot", str(MONDAY), link]
@@ -519,20 +587,20 @@ class MonitorTests(unittest.TestCase):
         self.cli(START, *second)
         self.assertEqual(len(list(m.todo.entries(self.backlog.read_text()))), 2)
 
-    def test_weekly_redistributes_twenty_studies_and_rejects_overflow(self):
+    def test_weekly_redistributes_fifty_studies_and_rejects_overflow(self):
         self.prepare(START)
         state = self.read()
-        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(19)]
+        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(49)]
         m.discovery.merge(state["records"], {"a": result(extra)}, CAT, "extra")
         m.discovery.save(self.state, state)
         self.prepare(MONDAY)
         brief = json.loads(self.cli(MONDAY, "brief", "weekly"))
-        self.assertEqual(brief["study_limit"], 20)
-        self.assertEqual(brief["slot_targets"], {"need": 8, "explore": 8, "surprise": 4})
+        self.assertEqual(brief["study_limit"], 50)
+        self.assertEqual(brief["slot_targets"], {"need": 20, "explore": 20, "surprise": 10})
         ids = [row["id"] for row in self.read()["records"].values()]
-        studied, spare = ids[:20], ids[20]
+        studied, spare = ids[:50], ids[50]
         args = self.note("weekly", MONDAY, studied)
-        for slot, group in (("explore", studied[:16]), ("surprise", studied[16:])):
+        for slot, group in (("explore", studied[:40]), ("surprise", studied[40:])):
             for key in group:
                 args.extend(["--" + slot, key])
         keep = ["--keep", spare]
@@ -542,11 +610,11 @@ class MonitorTests(unittest.TestCase):
             self.cli(MONDAY, *args, "--need", ids[0], *keep)
         note = Path(args[3])
         original = note.read_text().replace("- proposed", "- rejected", 3)
-        note.write_text(original + f"- proposed `{spare}` Twenty-first queue study.\n")
-        with self.assertRaisesRegex(ValueError, "at most 20 studies"):
+        note.write_text(original + f"- proposed `{spare}` Fifty-first queue study.\n")
+        with self.assertRaisesRegex(ValueError, "at most 50 studies"):
             self.cli(MONDAY, *args, "--explore", spare)
-        note.write_text(original + "- proposed `external-1` Twenty-first recommendation.\n")
-        with self.assertRaisesRegex(ValueError, "at most 20 studies"):
+        note.write_text(original + "- proposed `external-1` Fifty-first recommendation.\n")
+        with self.assertRaisesRegex(ValueError, "at most 50 studies"):
             self.cli(MONDAY, *args, *keep)
         self.assertEqual(self.state.read_bytes(), before)
         self.assertEqual(self.backlog.read_bytes(), backlog)
@@ -556,21 +624,21 @@ class MonitorTests(unittest.TestCase):
         state = self.read()
         receipt = state["monitor"]["history"][-1]
         self.assertEqual({slot: len(selected) for slot, selected in receipt["selected"].items()},
-                         {"need": 0, "explore": 16, "surprise": 4})
+                         {"need": 0, "explore": 40, "surprise": 10})
         self.assertCountEqual(receipt["outcomes"], studied)
         self.assertEqual(list(receipt["outcomes"].values()).count("rejected"), 3)
         self.assertCountEqual([row["id"] for row in state["records"].values()
                                if row["review"] == "reviewed"], studied)
         self.assertEqual(len(list(m.todo.entries(self.backlog.read_text()))), 1)
 
-    def test_early_weekly_nineteen_mixed_studies_require_a_shortfall_explanation(self):
+    def test_early_weekly_forty_nine_mixed_studies_require_a_shortfall_explanation(self):
         self.prepare(START)
         state = self.read()
-        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(18)]
+        extra = [m.discovery.entry(f"https://example.org/study/{i}", f"Study {i}") for i in range(48)]
         m.discovery.merge(state["records"], {"a": result(extra)}, CAT, "extra")
         m.discovery.save(self.state, state)
         ids = [row["id"] for row in self.read()["records"].values()]
-        selected, retained, excluded = ids[:18], ids[18], ids[19]
+        selected, retained, excluded = ids[:48], ids[48], ids[49]
         args = self.early_note(START, 1, [*selected, "external-1"])
         for key in selected:
             args.extend(["--surprise", key])
@@ -591,10 +659,10 @@ class MonitorTests(unittest.TestCase):
         note.write_text(original)
         self.cli(START, *args)
         receipt = self.read()["monitor"]["history"][-1]
-        self.assertEqual(receipt["screening"], {"total": 20, "selected_new": 18, "kept": 1, "skipped": 1})
-        self.assertEqual(len(receipt["outcomes"]), 19)
+        self.assertEqual(receipt["screening"], {"total": 50, "selected_new": 48, "kept": 1, "skipped": 1})
+        self.assertEqual(len(receipt["outcomes"]), 49)
         monthly = json.loads(self.cli(START, "brief", "monthly"))
-        self.assertEqual(monthly["study_results"]["summary"]["total"], 19)
+        self.assertEqual(monthly["study_results"]["summary"]["total"], 49)
 
     def test_weekly_accepts_explained_zero_studies_after_full_screening(self):
         self.prepare(START)
@@ -606,19 +674,19 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(receipt["screening"], {"total": 2, "selected_new": 0, "kept": 1, "skipped": 1})
         self.assertEqual(receipt["outcomes"], {})
 
-    def test_weekly_accepts_twenty_external_studies_and_tracks_last_deferral(self):
+    def test_weekly_accepts_fifty_external_studies_and_tracks_last_deferral(self):
         self.prepare(START)
         self.prepare(MONDAY)
-        ids = [f"external-{number}" for number in range(1, 21)]
+        ids = [f"external-{number}" for number in range(1, 51)]
         args = self.note("weekly", MONDAY, ids)
         args += ["--keep", *(r["id"] for r in self.read()["records"].values())]
         note = Path(args[3])
-        valid = note.read_text().replace("- proposed `external-20`", "- deferred `external-20`")
+        valid = note.read_text().replace("- proposed `external-50`", "- deferred `external-50`")
         before = self.state.read_bytes()
         backlog = self.backlog.read_bytes()
-        for invalid_id in ("external-0", "external-01", "external-21"):
+        for invalid_id in ("external-0", "external-01", "external-51"):
             with self.subTest(invalid_id=invalid_id), self.assertRaisesRegex(ValueError, "distinct study ID"):
-                note.write_text(valid.replace("`external-20`", f"`{invalid_id}`"))
+                note.write_text(valid.replace("`external-50`", f"`{invalid_id}`"))
                 self.cli(MONDAY, *args)
         self.assertEqual(self.state.read_bytes(), before)
         self.assertEqual(self.backlog.read_bytes(), backlog)
@@ -627,12 +695,12 @@ class MonitorTests(unittest.TestCase):
         self.cli(MONDAY, *args)
         self.assertTrue(all(row["review"] == "pending" for row in self.read()["records"].values()))
         decision = json.loads(self.cli(MONTH, "decisions", "--due", str(MONDAY),
-                                       "--item", "external-20", "deferred", "not_started",
+                                       "--item", "external-50", "deferred", "not_started",
                                        str(MONTH), str(note)))
         self.assertCountEqual(decision["items"], ids)
-        self.assertEqual(decision["items"]["external-20"]["decision"], "deferred")
+        self.assertEqual(decision["items"]["external-50"]["decision"], "deferred")
         brief = json.loads(self.cli(MONTH, "brief", "monthly"))
-        self.assertEqual([row["id"] for row in brief["deferred_studies"]], ["external-20"])
+        self.assertEqual([row["id"] for row in brief["deferred_studies"]], ["external-50"])
 
     def test_retry_after_interrupted_state_save_reuses_task(self):
         self.prepare(START)

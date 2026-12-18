@@ -1,0 +1,50 @@
+---
+system: gitlab
+status: verified
+checked: 2026-12-18
+tags: [agents, learning]
+---
+# Agent learning: mr-description-humanizer
+
+## Summary
+
+Correction evidence and scoped application history. Canonical instructions remain authoritative.
+
+```agent-learning-json
+{
+  "counterexample": "A routine MR with a single-sentence description still gets the final Humanizer pass before saving its body. A title-only edit does not touch the MR description.",
+  "created": "2026-12-18T17:21:37.919020+00:00",
+  "decisions": [],
+  "evaluations": [],
+  "exception": "This rule applies to MR description prose and does not change general writing rules for other fields or grant approval to publish.",
+  "expected": "Read and apply Humanizer in embedded mode as the final pass before saving each new or revised MR description, including one-sentence descriptions. Preserve the facts, required format and task link.",
+  "key": "mr-description-humanizer",
+  "kind": "explicit",
+  "layer": "personal",
+  "occurrences": [
+    {
+      "agent": "codex",
+      "at": "2026-12-18T17:21:37.919020+00:00",
+      "cause": "",
+      "counterexample": "A routine MR with a single-sentence description still gets the final Humanizer pass before saving its body. A title-only edit does not touch the MR description.",
+      "decision_point": "",
+      "event_id": "2026-12-18-mr-description-humanizer",
+      "exception": "This rule applies to MR description prose and does not change general writing rules for other fields or grant approval to publish.",
+      "expected": "Read and apply Humanizer in embedded mode as the final pass before saving each new or revised MR description, including one-sentence descriptions. Preserve the facts, required format and task link.",
+      "source": "User follow-up in the 2026-12-18 discussion on Humanizer for Git merge request descriptions",
+      "summary": "The user requires Humanizer for every merge request description.",
+      "when": "The agent prepares or revises a merge request description."
+    }
+  ],
+  "repo": "",
+  "revision": 1,
+  "scope": "global",
+  "summary": "The user requires Humanizer for every merge request description.",
+  "system": "gitlab",
+  "target": "/home/slnnk/ai/general/knowledge/README.md#writing",
+  "task_id": "",
+  "updated": "2026-12-18T17:21:37.919020+00:00",
+  "version": 1,
+  "when": "The agent prepares or revises a merge request description."
+}
+```

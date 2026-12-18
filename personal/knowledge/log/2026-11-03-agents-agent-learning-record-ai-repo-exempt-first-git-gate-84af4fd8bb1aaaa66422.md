@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-11-14
+checked: 2026-12-18
 tags: [agents, learning]
 ---
 # Agent learning: ai-repo-exempt-first-git-gate
@@ -12,8 +12,21 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
+  "counterexample": "For a requested edit to a skill in ~/ai, edit in place and leave its publication to daily sync. For an equally clear implementation request in a service repository, state the repository, branch and base before beginning local work.",
   "created": "2026-11-03T23:18:05.180033+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-18T17:12:06.691971+00:00",
+      "counterexample": "For a requested edit to a skill in ~/ai, edit in place and leave its publication to daily sync. For an equally clear implementation request in a service repository, state the repository, branch and base before beginning local work.",
+      "decision": "adopted",
+      "exception": "For implementation in another repository, follow the ordinary local branch announcement and checkout safety rules.",
+      "expected": "Skip routine branch announcement for edits anywhere in ~/ai and KB bookkeeping. Preserve the existing daily Git sync and all other authorization boundaries.",
+      "revision": 2,
+      "source": "Codex thread 01a28a20-e490-7680-a4c4-969c28e7f548, 2026-12-18 Git workflow decision. The general confirmation rule changed while the existing ai repository exemption and daily sync remained in scope.",
+      "target": "/home/slnnk/ai/AGENTS.md",
+      "when": "The user authorizes edits to the ai instruction repository or KB bookkeeping."
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-13T22:35:00.064569+00:00",
@@ -27,7 +40,8 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
-  "expected": "Do not request first-gate repository, branch/reuse and base confirmation for edits anywhere in ~/ai; preserve other Git and external-change permissions and ai-sync publication handling.",
+  "exception": "For implementation in another repository, follow the ordinary local branch announcement and checkout safety rules.",
+  "expected": "Skip routine branch announcement for edits anywhere in ~/ai and KB bookkeeping. Preserve the existing daily Git sync and all other authorization boundaries.",
   "key": "ai-repo-exempt-first-git-gate",
   "kind": "explicit",
   "layer": "personal",
@@ -43,13 +57,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "global",
-  "summary": "User excluded the ai agent-instructions repository from the branch and base confirmation gate before repository edits.",
+  "summary": "The ai instruction repository and KB bookkeeping are exempt from the local branch announcement.",
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-11-13T22:35:00.064569+00:00",
-  "version": 1
+  "updated": "2026-12-18T17:12:06.691971+00:00",
+  "version": 1,
+  "when": "The user authorizes edits to the ai instruction repository or KB bookkeeping."
 }
 ```

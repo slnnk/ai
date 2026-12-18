@@ -1,36 +1,34 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-11-11
+checked: 2026-12-18
 tags: [agents, gitlab, training, workflow]
 ---
 # GitLab: supervised agent workflow and training
 
 ## Summary
 Supervised policy approved on 2026-10-08; the original review date was 2026-10-30.
-Local-first workflow, two approvals and detailed conventions are maintained in the
+The local-first workflow and detailed conventions are maintained in the
 [gitlab-workflow skill](../../../skills/gitlab-workflow/SKILL.md), implemented on 2026-10-19.
-The user received the early review and chose on 2026-10-19 to retain both approvals while automating information gathering and preparation of review materials. The follow-up review was delivered on 2026-11-04. The user approved observing the next five tasks with publication, followed by a comparison; the five-task threshold was reached, retrospectively reconciled on 2026-11-11; [comparison delivered on November 11](../../log/2026-11-11-gitlab-ci-agent-git-training-comparison.md); both approvals are retained.
-Two approvals: branch before repository edits; commit message and MR title before publication.
-No automatic transition on the deadline: the user decides after reviewing training results.
+The user received the early review and chose on 2026-10-19 to retain both approvals while automating information gathering and preparation of review materials. The follow-up review was delivered on 2026-11-04. The user approved observing the next five tasks with publication, followed by a comparison; the five-task threshold was reached, retrospectively reconciled on 2026-11-11; [comparison delivered on November 11](../../log/2026-11-11-gitlab-ci-agent-git-training-comparison.md). Both approvals stayed active during that training period.
 Global entry point: `~/ai/AGENTS.md`. Baseline: [weekly review](../../log/2026-10-08-gitlab-ci-agent-git-workflow-review.md).
 
 ## Continuous supervised learning from November 11
-The [user decision and implementation](../../log/2026-11-11-gitlab-ci-continuous-learning-supervised.md) require ongoing learning from all available substantive discussions, especially repository scope, branch/commit/MR naming and YouTrack comment content. Apply the shared agent-learning capture/retrieve/evaluate cycle in each relevant task, retaining first-attempt failures and source evidence. Both repository approvals and exact-comment confirmation remain active. The [November 20 review](../../log/2026-11-20-gitlab-ci-continuous-learning-review.md) completed the dated central TODO item. It documents later scope/naming and publication checks, repeated coverage misses, and insufficient comparable first-delivery evidence to reduce supervision. The earlier five-publication experiment remains historical and complete.
+The [user decision and implementation](../../log/2026-11-11-gitlab-ci-continuous-learning-supervised.md) require ongoing learning from all available substantive discussions, especially repository scope, branch/commit/MR naming and YouTrack comment content. Apply the shared agent-learning capture/retrieve/evaluate cycle in each relevant task, retaining first-attempt failures and source evidence. Exact-comment confirmation remains active. The [November 20 review](../../log/2026-11-20-gitlab-ci-continuous-learning-review.md) completed the dated central TODO item. It documents later scope/naming and publication checks, repeated coverage misses, and insufficient comparable first-delivery evidence to reduce supervision. The earlier five-publication experiment remains historical and complete.
 
 ## Active workflow
 The canonical executable instructions are now the [gitlab-workflow skill](../../../skills/gitlab-workflow/SKILL.md).
 Read its [repository procedure](../../../skills/gitlab-workflow/references/repository.md) for local-first
 checkout/revision selection, [conventions](../../../skills/gitlab-workflow/references/conventions.md)
-for branch approval, names and CI effects, and [publication procedure](../../../skills/gitlab-workflow/references/publication.md)
-for the second approval, task-only staging, remote verification and training records.
+for local branch selection, names and CI effects, and [publication procedure](../../../skills/gitlab-workflow/references/publication.md)
+for publication approval, task-only staging, remote verification and training records.
 This map retains history and task evidence; do not maintain a competing operational policy here.
-Both supervised approvals remain active. The skill implementation does not authorize unattended publication.
+On 2026-12-18 the user removed routine pre-edit confirmation when implementation is requested and the repository, branch, base and scope are clear. Announce the selection and proceed with local work. Material ambiguity or an actual checkout conflict still calls for clarification. In a separate decision on 2026-12-18, the user kept explicit approval for ordinary publication and limited its review to the actual task diff and check results. The agent chooses commit and MR text using project conventions, still inspects CI effects, and reports the verified MR link and pipeline status. Risky effects retain explicit authorization.
 [Implementation and offline checks](../../log/2026-10-19-gitlab-ci-gitlab-workflow-skill.md).
 
 ## Five-task follow-up approved on November 4
 
-The user approved observing the next five tasks with Git/MR publication after the November 4 report. Both approval gates remain active. This is an observation stage using existing controls, not permission to execute backlog tasks, publish, merge or deploy autonomously. There is no calendar deadline or background scheduler.
+The user approved observing the next five tasks with Git/MR publication after the November 4 report. Both approval gates applied to that observation stage. It granted no further authority to execute backlog tasks, publish, merge or deploy. There is no calendar deadline or background scheduler.
 
 For each task, use its existing work log to record the minimal requested deliverable and intended diff scope before editing; before publication inspect actual CI targets, inherited variables and automatic external effects; retain user corrections, original/final proposals, both approvals, validation or explicit scoped waivers, and actual publication/verification outcomes. Apply the existing canonical workflow; do not create additional skills or broaden task scope for this review.
 
@@ -47,12 +45,12 @@ Observed threshold: **5/5 reached**. Reconciled on 2026-11-11 after the user cha
 | DevOps-913 | [Client headers MR1391](../../log/2026-11-10-automation-services-devops-913-client-headers.md) | November 10: user corrected initial port-forwarding proposal; final three-line diff, both approvals, scoped checks and verified publication. |
 | DevOps-916 | [Stand settings MR130/MR131](../../log/2026-11-10-nomad-test-devops-916-call-masking-config.md) | November 10: user corrected template placement; branch-base conflict handled with renewed approval, unrelated files preserved, both publications verified; one task. |
 
-This reconciliation reads existing records only; it is not a new GitLab/API audit or the full comparison. The initial prospective counter was never updated despite these task logs. The [comparison with the November 4 baseline](../../log/2026-11-11-gitlab-ci-agent-git-training-comparison.md) was delivered on November 11 at the user request; the central TODO action is closed. Both approvals remain active; no additional five publications are required.
+This reconciliation reads existing records only; it is not a new GitLab/API audit or the full comparison. The initial prospective counter was never updated despite these task logs. The [comparison with the November 4 baseline](../../log/2026-11-11-gitlab-ci-agent-git-training-comparison.md) was delivered on November 11 at the user request; the central TODO action is closed. Both approvals stayed in place for that review. The experiment required no additional publications.
 
 Original observation deliverable, completed on November 11: prepare a concise comparison with the November 4 baseline: repeated user interventions, scope corrections, approval compliance, naming changes, task-only staging, CI-effect predictions and verified publication outcomes. Assess what preparation can be automated; do not change permissions without an explicit user decision. The completed review action is retained in [central TODO](../../../../../TODO.md).
 
 ## Correction-application audit on November 11
-The [audit](../../log/2026-11-11-gitlab-ci-correction-application-audit.md) traces seven correction families to later applicable work. Checkout preservation, naming/MR text and master-based base-images tags have distinct-task application evidence; scope expansion recurred. Local builds and clickable links have within-task application evidence. Historical rule-read evidence is unknown. The zero counter and zero registered outcome evaluations before this audit demonstrate failed ongoing measurement. Publication counts are not learning scores; both approvals remain active.
+The [audit](../../log/2026-11-11-gitlab-ci-correction-application-audit.md) traces seven correction families to later applicable work. Checkout preservation, naming/MR text and master-based base-images tags have distinct-task application evidence; scope expansion recurred. Local builds and clickable links have within-task application evidence. Historical rule-read evidence is unknown. The zero counter and zero registered outcome evaluations before this audit demonstrate failed ongoing measurement. Publication counts were not treated as learning scores. Both approvals stayed in place after that audit.
 
 ## Training corrections
 - 2026-10-08, DevOps-882: use the existing checkout rather than separate worktrees;

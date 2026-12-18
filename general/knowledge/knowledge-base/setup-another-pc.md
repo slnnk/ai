@@ -281,10 +281,10 @@ first screening and `queue --kept` to revisit retained leads. The weekly
 review checks every new version. It records `skip` for excluded entries,
 keeps promising ones `pending`, and marks investigated queue items
 `reviewed`. The weekly brief exposes `study_limit` and `slot_targets`.
-Aim to complete 20 detailed studies, including external finds, when enough
-suitable candidates are available. Start with eight confirmed needs, eight
-developments and four unexpected ideas, and reassign unused places across
-categories. A report below 20 needs a `## Study shortfall` explanation
+Aim to complete 50 detailed studies, including external finds, when enough
+suitable candidates are available. Start with 20 confirmed needs, 20
+developments and 10 unexpected ideas, and reassign unused places across
+categories. A report below 50 needs a `## Study shortfall` explanation
 before completion.
 Weekly completion adds one dated task in the Knowledge base
 section of `TODO.md` and refreshes its Russian title. Open report tasks leave
@@ -313,6 +313,9 @@ the same private state file. Check a migrated report with
 `python3 ~/ai/general/scripts/practice_monitor.py decisions --due YYYY-MM-DD`
 for scheduled and legacy reports. For additional weekly reviews, use
 `decisions --report-id YYYY-MM-DD-N` with that report's full ID.
+The [monthly follow-up](../../skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions)
+groups deferred studies by report in `TODO.md`. Check their sources and
+conditions with `practice_monitor.py brief monthly` after restoring the state.
 
 #### On-demand Graphify
 
@@ -556,7 +559,7 @@ instructions run normal sync automatically.
 ```
 
 Normal sync checks agnix and prepares daily metrics before the same-day Git skip.
-If it reports `daily analysis pending`, follow the [daily metrics workflow](../../skills/agent-learning/SKILL.md#daily-metrics).
+If it reports `daily analysis pending`, follow the [daily metrics workflow](../../skills/agent-learning/SKILL.md#daily-metrics). See the [snapshot and review receipt reference](../../skills/agent-learning/references/operations.md#task-metrics-and-daily-review).
 The [daily checks](../../scripts/agent_review.py) use the local review receipt
 and latest weekly usage summary. A new machine can report existing findings
 on its first review. Check the backlog before suggesting the same change again.

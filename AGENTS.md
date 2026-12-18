@@ -52,17 +52,16 @@ for decisions. Apply Humanizer last per "Writing".
   Preserve unrelated edits. Check staged diff including mixed/pre-staged edits.
   Commit only task changes unless asked otherwise.
 - Read-only Git including fetch is allowed. Mutations require an explicit task request,
-  daily KB sync or a confirmed stage below.
+  daily KB sync or publication approval.
 - Read "Supervised Git/MR training" before repo edits or publication.
-  Both gates remain until the user changes mode, regardless of date.
-  1. Before repo task edits propose repo, branch/reuse and base. Await confirmation.
-     Only this gate exempts `~/ai` and KB bookkeeping.
-  2. Before publication show actual diff, checks, commit message, MR title/body,
-     source/target and CI effects. Await confirmation for task-only stage/commit/push/MR.
-     Material name, scope, branch or effect changes require reapproval.
-  Neither covers merge/auto-merge, target push, force push, tags, history rewrite
-  or deployment. Release/deployment effects need explicit approval.
-  Log proposals, approvals, corrections and outcomes.
+  For clear implementation requests, announce repo, branch/reuse and base, then do
+  local branch setup and edits. Clarify material ambiguity or actual conflicts first.
+  Discussion grants no edit permission. `~/ai` and KB bookkeeping need no announcement.
+- For ordinary publication show only actual diff and checks. Explicit approval
+  covers task-only stage/commit/source push/MR. Choose commit/MR text yourself.
+  Reapprove changed diffs. Local/review-only requests grant no publication.
+  Check CI risks. Merge, auto-merge, target/force push, tags, history rewrite
+  and risky CI effects need separate explicit approval. Log decisions and results.
 
 ## External changes
 

@@ -1,14 +1,16 @@
-# Company conventions and branch approval
+# Company conventions and local branch selection
 
 These are the canonical detailed conventions. Respect project-level exceptions.
 
-## First approval
+## Local implementation
 
-Investigate read-only, inspect project instructions, origin, identity, working tree,
-existing branches/MRs and base/target. Propose the repository, branch name and base
-branch. Obtain explicit confirmation before creating/switching the branch or editing
-task files. Obtain approval to reuse an existing branch too. KB bookkeeping is exempt.
-Discussion or a corrected name alone is not authorization for implementation/publication.
+Inspect project instructions, origin, identity, working tree, existing branches/MRs,
+and base/target. When the user requests implementation and the scope and branch
+selection are clear, announce the repository, new or reused branch and base. Then
+create, switch to or reuse the local branch as needed and make the requested edits.
+Ask first if a material choice is unresolved or checkout changes actually conflict.
+KB bookkeeping is exempt from the announcement. Discussion or a corrected name
+alone does not authorize implementation. Publication requires its own approval.
 
 Implement only the requested change. Preserve unrelated index/worktree changes and
 user edits within task files. Optional refactors, helpers, hardening and cleanup belong
@@ -27,16 +29,18 @@ limited to the targeting/configuration needed for the requested run.
   split independent changes when useful. Avoid vague subjects such as `changes`.
 - MR title: task ID plus short English summary, normally matching the commit subject.
 - MR description: one short Russian paragraph explaining the change, then the task
-  link, and nothing else. Keep checks, dependencies, other MRs and CI details in the
+  link, and nothing else. Apply Humanizer in embedded mode before saving the final
+  description for creation or revision. Preserve the format, facts and task link.
+  Keep checks, dependencies, other MRs and CI details in the
   approval summary/work log. No separate Closes rule. Project-mandated templates take
   precedence if they conflict; do not silently adopt a generic upstream template.
 - Assign the user; do not invent reviewers or labels. Inspect actual project defaults.
   Observed infra defaults were target master, squash off and source deletion on merge
   on; YouDoApp uses develop and squash on. These are observations, not universal defaults.
-- Propose and create new MRs as Ready. Present pending checks and deployment
-  dependencies separately with the publication proposal. Change an existing MR's
-  readiness only with explicit user approval. A skipped pipeline or successful
-  merge is not runtime proof.
+- Create new MRs as Ready. Choose commit and MR text using project conventions.
+  Include pending checks in the check results. Disclose deployment dependencies
+  when they affect authorization or scope. Change an existing MR's readiness only
+  with explicit user approval. A skipped pipeline or successful merge is not runtime proof.
 
 ## CI and releases
 
@@ -49,7 +53,7 @@ publication. A proposal field asserting an effect is not a check of the actual C
 
 Merge, auto-merge, target/protected-branch push, force push, remote branch deletion,
 tags, rewriting history, tracker writes, deployment and manual job retry/play are outside
-the two training approvals. Deletion-on-merge settings do not authorize deletion now.
+the local implementation and publication permissions. Deletion-on-merge settings do not authorize deletion now.
 Separate external actions retain their existing per-action approval requirements.
 
 For `DEPLOY_PROD_MODE=manual`, prefer the standard fresh release tag at the merged

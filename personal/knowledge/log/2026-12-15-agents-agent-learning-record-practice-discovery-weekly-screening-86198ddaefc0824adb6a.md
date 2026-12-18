@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-16
+checked: 2026-12-18
 tags: [agents, learning]
 ---
 # Agent learning: practice-discovery-weekly-screening
@@ -12,7 +12,7 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
-  "counterexample": "When there are no confirmed needs but sixteen suitable developments and four unexpected ideas, complete all twenty studies and continue accounting for every fresh version. A larger raw queue alone does not establish that it has twenty suitable studies.",
+  "counterexample": "When there are no confirmed needs but 40 suitable developments and 10 unexpected ideas, complete all 50 studies and continue accounting for every fresh version. A larger raw queue alone does not establish that it has 50 suitable studies.",
   "created": "2026-12-15T01:40:10.885141+00:00",
   "decisions": [
     {
@@ -36,6 +36,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "source": "personal/knowledge/log/2026-12-16-agents-weekly-practice-review-flexible-capacity.md#task",
       "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md",
       "when": "Completing a scheduled or additional weekly practice review."
+    },
+    {
+      "at": "2026-12-18T16:56:08.168390+00:00",
+      "counterexample": "When there are no confirmed needs but 40 suitable developments and 10 unexpected ideas, complete all 50 studies and continue accounting for every fresh version. A larger raw queue alone does not establish that it has 50 suitable studies.",
+      "decision": "adopted",
+      "exception": "Fewer studies are valid when suitable candidates or evidence remain insufficient after reallocating places. Explain the shortage in the report. An empty category alone is insufficient. Previously screened pending versions may remain in reserve, and changed versions need screening again.",
+      "expected": "Account for every fresh version separately from in-depth studies. Complete 50 detailed studies when enough suitable candidates are available, reassigning unused 20/20/10 category places. Count all completed recommendations, including rejected studies and external finds. Give a complete table for this report and explain any shortfall.",
+      "revision": 4,
+      "source": "User asked on 2026-12-18 to increase the weekly practice count from 20 to 50. See personal/knowledge/log/2026-12-18-agents-weekly-practice-fifty-studies.md",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md",
+      "when": "Completing a scheduled or additional weekly practice review."
     }
   ],
   "evaluations": [
@@ -55,7 +66,7 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "exception": "Fewer studies are valid when suitable candidates or evidence remain insufficient after reallocating places. Explain the shortage in the report. An empty category alone is insufficient. Previously screened pending versions may remain in reserve, and changed versions need screening again.",
-  "expected": "Account for every fresh version separately from in-depth studies. Complete twenty detailed studies when enough suitable candidates are available, reassigning unused 8/8/4 category places. Count all completed recommendations, including rejected studies and external finds. Give a complete table for this report and explain any shortfall.",
+  "expected": "Account for every fresh version separately from in-depth studies. Complete 50 detailed studies when enough suitable candidates are available, reassigning unused 20/20/10 category places. Count all completed recommendations, including rejected studies and external finds. Give a complete table for this report and explain any shortfall.",
   "key": "practice-discovery-weekly-screening",
   "kind": "explicit",
   "layer": "personal",
@@ -75,13 +86,13 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 3,
+  "revision": 4,
   "scope": "global",
   "summary": "The user approved weekly screening for every new discovery entry and inclusion of the full existing harness catalog.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md",
   "task_id": "",
-  "updated": "2026-12-15T22:06:03.926440+00:00",
+  "updated": "2026-12-18T16:56:08.168390+00:00",
   "version": 1,
   "when": "Completing a scheduled or additional weekly practice review."
 }
