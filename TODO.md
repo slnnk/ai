@@ -431,7 +431,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### Nomad production / periodic jobs
 
-- [ ] Proposed follow-up: diagnose the production `recommended-tasks-generator` Turi Create crash and verify recommendation freshness (2026-12-18) — [src](current/knowledge/log/2026-12-18-nomad-prod-recommended-tasks-generator-segfault.md)
+- [x] Close our proposed follow-up on the production `recommended-tasks-generator` Turi Create crash and recommendation freshness. The user will pass the findings to colleagues for follow-up. Contact and incident resolution remain unverified (2026-12-19) — [src](current/knowledge/log/2026-12-18-nomad-prod-recommended-tasks-generator-segfault.md)
 
 
 ### Nomad cron image recovery (DevOps-895; base dependency DevOps-891)
@@ -711,6 +711,57 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
+- [ ] Review weekly practice report (2026-12-19-1) — [src](personal/knowledge/log/2026-12-19-agents-practice-review-weekly-early-1.md)
+  - rejected `150b07592b31` CAMEL role and environment ablations. Keep any future delegation comparison controlled by task, model and environment.
+  - rejected `9e60d6a162ac` CoGrow controller-matched subtask size. Use acceptance checks at existing phase boundaries without changing agent skills automatically.
+  - rejected `59cd071f698d` RedRSI stage resource handoffs. Keep executor work bounded by actual resource and file ownership.
+  - deferred `44a63b41b6aa` OpenEvolve diversity archive. Revisit for a separately approved offline comparison that lacks representative alternative fixtures.
+  - rejected `e4782173ba94` DeerFlow workspace artifacts. Keep a durable local report as the review deliverable.
+  - rejected `faf470ba0a3d` CUGA app and action declarations. Retain the existing per-tool scope and permissions.
+  - deferred `f7f89ae8664d` DeepSeek Recipe message serialization tests. Revisit if a provider integration drops or reshapes a known message field.
+  - rejected `89e8d3ee025a` Evolver experience capsules. Keep history and promotion authority separate in the current record.
+  - rejected `d0ee08678a43` OpenHarness channel adapters. Keep weekly practice decisions in the existing local workflow.
+  - rejected `1472562461c8` Reef feedback paired with model calls. Keep sanitized task evidence and require separate authorization for training or automatic changes.
+  - rejected `36e39ae55ed4` Codex programmable agent entry points. Verify the installed entry point for a reported mismatch and keep the current client.
+  - deferred `a19865d221bc` Codex quota reading before and after a turn. Revisit only on a reproducible local discrepancy with comparable counters.
+  - deferred `de005ba9f60b` Codex disabled composer as distinct UI state. Revisit if an actual client blocks user input while displaying an apparently ready thread.
+  - deferred `f1ade4b13168` Codex terminal mode cleanup at exit. Revisit if a local supported terminal reproduces persistent input changes after exit.
+  - deferred `7bada5331d76` Codex attachment discovery versus transfer status. Revisit for a matching transfer failure and confirm file presence before running the analyzer.
+  - deferred `b883c30c1c1a` Codex app MCP transport regression. Revisit only when a local supported app reproduces the intermittent transport failure.
+  - deferred `37ce3c89d985` Codex Windows process creation after approval. Revisit only for a matching local Windows execution failure after an approval transition.
+  - deferred `7e5f8cda2edf` Codex sleep interrupt evidence. Revisit with platform timestamps and matching setting if a suspended run cannot be reconciled.
+  - rejected `947acef7c22a` Orkas project context ownership. Keep ownership explicit in the current bounded delegation.
+  - rejected `b1319651328d` Prime Agent prompt references instead of full context. Continue using local evidence references for long investigations.
+  - rejected `79a03ccd76cc` ToolGen tool names as model vocabulary. Keep existing tool identities and on-demand selection outside the model vocabulary.
+  - rejected `ed657ef21ebc` LlamaIndex parsing separated from retrieval. Keep the current Markdown search unless a new document format creates a verified retrieval gap.
+  - rejected `dccd4995f253` LoopGate outcome gating of independent attempts. Keep automated checks and user authorization separate in the existing flow.
+  - rejected `94c47b7a3ae7` Agentlog decision ledger before model recall. Keep scoped canonical lookup before reasoning over a decision.
+  - deferred `552d84cf39a9` MCP Guardian exposure policy before retrieval. Revisit only for a documented local overexposure problem and use synthetic controls.
+  - rejected `2a112eb96ce5` R2R hybrid retrieval for structured evidence. Keep exact identifier retrieval and measure a real retrieval gap before evaluation.
+  - rejected `162c2cbf9e24` SWE-agent interface tuned for repository work. Retain the workspace-specific controls and evaluate interface size only for a demonstrated problem.
+  - rejected `c8f1f9f9720b` Claude-Mem selective index and detail retrieval. Keep purpose-limited evidence and scoped retrieval.
+  - deferred `b114f3546d7d` ClawBench reproducible browser result traces. Revisit only for an approved synthetic browser comparison where changing site state is explicitly controlled.
+  - rejected `b09f2481bd2d` Cognee linked passage storage. Keep exact source-note references for decisions.
+  - deferred `2808406aa3c0` Paseo persistent backend continuity. Revisit only for an approved requirement to preserve remote sessions across clients.
+  - rejected `f299fc8daaa8` YYLO task state and code branches. Keep the existing TODO and Git approval boundaries.
+  - rejected `6f79db603bfc` Substrate tester handoff through an assistant. Keep feedback intake distinct from implementation authority.
+  - rejected `4d48fee4b876` Enterprise agent SDLC evidence stages. Keep reporting evidence, local verification and actual release outcomes separately.
+  - rejected `8779e9be7df3` Vybelog content-addressed shared decisions. Keep explicit dated decisions in the existing knowledge layer.
+  - rejected `31fedab95f3a` PolyAct simultaneous independent task outcomes. Keep one executor and separate file ownership in workflows where delegation is authorized.
+  - rejected `d47bc7fc0cb6` Coffeehouse outbound message approval. Keep explicit outbound approval and existing local channels.
+  - rejected `40f517929a1c` Parallel stable editing areas. Keep checking the actual affected files before coordinating independent local edits.
+  - rejected `2de40927f7f6` Track deliberation as a separate review cost. Record elapsed and model cost separately only when a repeatable comparison supplies both.
+  - rejected `b821135565cd` Conversational goal shaping. Preserve the accepted deliverable across refinements.
+  - deferred `01d99645ef3d` Vercel cache initialization separated from build. Revisit only on a measured cache-initialization bottleneck in an authorized environment.
+  - rejected `f44b64f8c0c1` Vercel tail latency as a separate release signal. Use a defined cohort and sample size before reporting percentile improvements.
+  - deferred `0d2ae63c5141` Vercel Terraform short-lived identity exchange. Revisit only for a separately authorized credentialed Terraform workflow with a documented need.
+  - rejected `30e90dda7a55` Claude Code separate action classifier. Keep explicit approvals available and treat classifier results as separate product evidence.
+  - rejected `ecf375b2866a` Claude containment by deployment surface. Preserve distinct local and external permission boundaries during handoff.
+  - deferred `ffc8fc448b90` SWELSP symbol-linked shell results. Revisit if known callers are missed or costly intermediate reads recur despite current navigation.
+  - deferred `d5a4cc2536e2` Self-induced context livelock. Revisit only if bounded observations show repeated reads and compaction without completing a known subgoal.
+  - rejected `0d6f1a9ccf28` Paperplan plan review payload. Keep the documented local ambiguity and publication approvals without adding a remote plan inbox.
+  - deferred `ad7f76722750` Aitopsy unsupported completion claims. Use the report receipt and TODO as evidence in the next separately approved existing comparison. Avoid capturing transcripts or adding a parallel auditor.
+  - rejected `b2d6d2a20a73` Vercel observability denominator revision. Keep metric definitions attached to their collection window and treat changed denominators as a comparison break.
 - [x] Review weekly practice report (2026-12-18-2) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-2.md)
   - rejected `72fdd46fb9bd` Own the Outer Loop. Keep ownership explicit in the existing flow and check the requested outcome before closing.
   - proposed `02a23329fe12` Get Shit Done. Consider a nonblocking pre-registration check for a missing or open metrics record when already expected for the task. Leave unknown fields unknown and preserve completion eligibility.
