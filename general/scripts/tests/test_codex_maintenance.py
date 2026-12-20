@@ -1,5 +1,6 @@
 """Offline, disposable hook event tests. No real Git remote, feed or model."""
 import datetime
+import fcntl
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 
@@ -51,13 +53,46 @@ class MaintenanceTests(unittest.TestCase):
         self.scripts.mkdir(parents=True)
         for layer in ("general", "current", "personal"):
             (self.root / layer / "knowledge/log").mkdir(parents=True)
-        for name in ("codex_maintenance.py", "agent_metrics.py", "agent_learning.py", "agent_review.py",
+        for name in ("codex_maintenance.py", "codex_delegation.py", "session_pilot.py", "agent_metrics.py", "agent_learning.py", "agent_review.py",
                      "kb_lint.py", "build_index.py", "kb_paths.py", "kb_find.py"):
             shutil.copyfile(SCRIPTS / name, self.scripts / name)
         self.entry = self.scripts / "codex_maintenance.py"
         self.note = self.root / "personal/knowledge/log/2026-01-01-lab-test.md"
         self.note.write_text("---\nsystem: lab\nstatus: verified\nchecked: 2026-01-01\n---\n# Fixture\n")
         self.env = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CODEX_THREAD_ID": SESSION}
+        bin_path = self.home / "bin"
+        bin_path.mkdir()
+        codex = bin_path / "codex"
+        codex.write_text(f"#!{sys.executable}\n" + """
+import json, sys, time
+from pathlib import Path
+
+assert sys.argv[1:] == ["app-server", "--listen", "stdio://", "--disable", "hooks", "--disable", "plugins"]
+for line in sys.stdin:
+    request = json.loads(line)
+    if request["method"] == "initialize":
+        print(json.dumps({"id": request["id"], "result": {}}), flush=True)
+    elif request["method"] == "initialized":
+        continue
+    elif request["method"] == "account/rateLimits/read":
+        with (Path.home() / "rate-calls").open("a") as log:
+            log.write("read\\n")
+        while (Path.home() / "rate-hold").exists():
+            time.sleep(0.01)
+        meter = Path.home() / "weekly-used"
+        result = {}
+        if meter.exists():
+            result = {"rateLimits": {"limitId": "codex", "primary": {
+                "usedPercent": float(meter.read_text()), "windowDurationMins": 10080,
+                "resetsAt": int(time.time()) + 600000,
+            }}}
+        print(json.dumps({"id": request["id"], "result": result}), flush=True)
+    else:
+        raise AssertionError("Unexpected RPC")
+""")
+        codex.chmod(0o700)
+        self.env["PATH"] = str(bin_path) + os.pathsep + self.env["PATH"]
+        self.addCleanup(self.drain_delegation)
         if "TZ" in os.environ:
             self.env["TZ"] = os.environ["TZ"]
         self.fixture_time = None
@@ -104,6 +139,21 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(r.stderr, "")
         return json.loads(r.stdout)
 
+    def drain_delegation(self):
+        (self.home / "rate-hold").unlink(missing_ok=True)
+        path = self.data / "codex-maintenance/delegation/lock"
+        if path.exists():
+            with path.open("a") as lock:
+                deadline = time.monotonic() + 5
+                while True:
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        return
+                    except BlockingIOError:
+                        if time.monotonic() >= deadline:
+                            self.fail("background delegation worker did not exit")
+                        time.sleep(0.01)
+
     def cli(self, name, *args):
         command, env = self.python_fixture(self.scripts / name)
         return subprocess.run(command + list(args), env=env, cwd=self.home,
@@ -119,6 +169,11 @@ class MaintenanceTests(unittest.TestCase):
         return self.fire("PostToolUse", tool_name="apply_patch",
                          tool_input={"command": "*** Update File: " + name})
 
+    def test_pilot_hook(self):
+        self.fixture_time = datetime.datetime(2026, 12, 28, 12, tzinfo=datetime.timezone.utc)
+        self.assertIn("session pilot week 1", self.submit()["hookSpecificOutput"]["additionalContext"])
+        self.assertNotIn("session pilot", self.submit()["hookSpecificOutput"]["additionalContext"])
+
     def test_startup_has_no_git_and_prompt_is_idempotent(self):
         self.assertEqual(self.fire("SessionStart", source="startup"), {})
         self.assertEqual(self.calls.read_text(), "lint\n")
@@ -128,6 +183,51 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(self.fire("Stop"), {})
         self.assertEqual(self.fire("UserPromptSubmit", agent_id="sub"), {})
         self.assertEqual(self.calls.read_text().count("git"), 1)
+
+    def test_delegation_mode_cache_and_transitions(self):
+        used = self.home / "weekly-used"
+        used.write_text("2")
+        hold = self.home / "rate-hold"
+        hold.touch()
+        first = self.submit()
+        self.assertIn("for this prompt: soft.", first["hookSpecificOutput"]["additionalContext"])
+        self.assertNotIn("systemMessage", first)
+        # The hook process has exited. The detached worker must still be able
+        # to complete its account RPC and publish the cached result.
+        self.drain_delegation()
+        cached = self.fire("UserPromptSubmit", turn_id="next")
+        self.assertIn("for this prompt: solo.", cached["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(cached.get("systemMessage"), "Codex delegation changed from soft to solo.")
+        calls = self.home / "rate-calls"
+        self.assertEqual(calls.read_text().splitlines(), ["read"])
+
+        saved = self.data / "codex-maintenance/delegation/state.json"
+        expired = json.loads(saved.read_text())
+        expired["attempt"] -= 61
+        saved.write_text(json.dumps(expired))
+        used.write_text("70")
+        hold.touch()
+        pending = self.fire("UserPromptSubmit", turn_id="pending")
+        self.assertIn("for this prompt: solo.", pending["hookSpecificOutput"]["additionalContext"])
+        self.assertNotIn("systemMessage", pending)
+        concurrent = self.fire("UserPromptSubmit", turn_id="concurrent")
+        self.assertIn("for this prompt: solo.", concurrent["hookSpecificOutput"]["additionalContext"])
+        self.drain_delegation()
+        changed = self.fire("UserPromptSubmit", turn_id="changed")
+        self.assertIn("for this prompt: strict.", changed["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(changed.get("systemMessage"), "Codex delegation changed from solo to strict.")
+        replay = self.fire("UserPromptSubmit", turn_id="changed")
+        self.assertIn("KB_SYNC_HANDLED", replay["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("for this prompt: strict.", replay["hookSpecificOutput"]["additionalContext"])
+        self.assertNotIn("systemMessage", replay)
+        self.assertEqual(calls.read_text().splitlines(), ["read", "read"])
+        self.assertEqual(self.calls.read_text().count("git"), 5)
+        self.assertEqual(self.fire("UserPromptSubmit", turn_id="sub", agent_type="sol_executor"), {})
+
+    def test_unavailable_meter_shares_existing_sync_context(self):
+        out = self.submit()["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("KB_SYNC_HANDLED", out)
+        self.assertIn("for this prompt: soft.", out)
 
     def test_failure_is_sanitized_and_retried_on_next_prompt(self):
         (self.home / "fail").touch()

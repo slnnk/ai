@@ -27,7 +27,7 @@ and diagnostics.
   (production Loki `loki.infra.youdo.corp` runs in `mks-infra`; dev Loki `loki.dev.youdo.corp`); Sentry; Jaeger tracing;
   Elasticsearch.
 - Product: .NET services and base images; MSSQL and PostgreSQL; RabbitMQ, Redis, Hangfire
-  (on PostgreSQL); Temporal (dev, in progress); iOS and Android apps.
+  (on PostgreSQL); Temporal (test only, unused as of 2026-12-20); iOS and Android apps.
 - Test infrastructure: Android device farm (Selenium Grid, Appium, ADB, emulators and
   physical devices), iOS runners with fastlane, autotest repositories per product.
 - Tracking and chat: YouTrack (DevOps tickets `DevOps-832`, product tickets like

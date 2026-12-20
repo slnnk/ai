@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offer agent architecture reviews from the shared, locked daily sync."""
 
+import fcntl
 import os
 import re
 import stat
@@ -69,6 +70,7 @@ def offer(today):
     if notices:
         print(f"ai-sync: offer {' and '.join(notices)}; TODO.md updated. Wait for user agreement.")
         with Path(".sync-notes").open("a", encoding="utf-8") as notes:
+            fcntl.flock(notes, fcntl.LOCK_EX)
             for notice in notices:
                 notes.write(f"- knowledge-base: offered {notice}; TODO.md updated\n")
 

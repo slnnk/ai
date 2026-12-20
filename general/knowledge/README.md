@@ -355,6 +355,31 @@ implementation and external changes still apply.
 
 ### Simplicity
 
+Before choosing an architecture, consider materially different ways to meet
+the goal. Compare their benefits and limitations against the same criteria
+and recommend one with reasons. If only one approach is viable, explain
+which constraints rule out the alternatives. Do this independently within
+existing approval boundaries.
+
+When choosing an architecture, resolving conflicting goals or hitting a
+significant constraint, revisit the approach before committing to it. Skip
+these questions for routine changes without such tradeoffs.
+
+1. What was the original goal? Could this change make the outcome worse
+   by the user's own measure?
+2. Under what conditions does each option work best? If the preferred option
+   changes with observable conditions, would switching automatically justify
+   the added complexity?
+3. What must be available before the next step, and how fresh must it be?
+   What can be prepared in advance or refreshed in the background without
+   compromising correctness or safety?
+4. Before extending a timeout, retrying or adding an exception, can we remove
+   the dependency causing the problem or take it out of the critical path?
+
+For example, a prompt may need an immediate routing decision while a recent
+usage reading or a safe fallback suffices. A decision requiring fresh
+authorization must wait for that check.
+
 Prefer the simplest solution that meets the request and verified system constraints.
 Add conditions, exceptions, configuration options or abstractions only for a concrete
 requirement or demonstrated need, not hypothetical scenarios or future flexibility.
@@ -548,17 +573,37 @@ permission evidence before the dependent action.
   planning, approvals, decisions, required instruction reads, evidence review
   and the final answer. It can run a known helper directly for a [standalone
   local report](#standalone-local-reports).
-- Delegate technical execution to one `sol_executor` (`gpt-6.2-sol`, medium),
-  including short technical checks, research, web and documentation lookups,
-  commands, edits and tests. Supply the goal, permitted actions, constraints and
-  acceptance checks. Reuse the executor for follow-ups and corrections. Verify
-  its evidence before reporting success.
-- If the role is unavailable, explicitly request the same model and effort
-  when supported. Otherwise disclose the limitation and proceed locally.
-  Explicit user overrides and task-specific exceptions take precedence.
-  Subagents do not delegate. Only add other
-  agents on explicit request or for [Review evidence](#review-evidence).
-  Delegation preserves all approval gates.
+- Apply the latest `CODEX_DELEGATION_MODE` supplied for the current prompt,
+  superseding earlier delegation defaults in resumed chats. The trusted
+  `UserPromptSubmit` hook selects it from the percentage remaining in the
+  ChatGPT Codex weekly allowance. This affects the main agent's routing only.
+
+  | Weekly allowance remaining | Mode | Technical execution |
+  | --- | --- | --- |
+  | More than 60% | `solo` | Astra executes directly. |
+  | More than 30%, through 60%, or unavailable | `soft` | Astra handles short checks, lookups and small edits directly. Delegate substantial implementation or sustained diagnostics to one Sol executor. |
+  | 0% through 30% | `strict` | Delegate technical execution, including short checks, research, lookups, commands, edits and tests, to one Sol executor. At 0%, respect the service limit and any user instructions. Never route around a reached limit. |
+
+- The prompt reads a local snapshot without waiting for the account request.
+  Prompts can trigger a background refresh at most once per minute. A missing
+  reading, a reading at least five minutes old, or a passed weekly reset
+  selects `soft` until fresh data is available. Only the presence of a new
+  prompt can trigger another refresh.
+- Without the current hook marker, before technical execution run
+  `python3 -B ~/ai/general/scripts/codex_delegation.py --mode` once locally.
+  On an error or missing result use `soft`. Avoid running the fallback when
+  the current hook has already provided a mode. Report a mode change only when
+  the helper signals a transition. The existing `KB_SYNC_HANDLED` mechanism
+  independently determines whether daily sync is needed.
+- When delegating, use one `sol_executor` (`gpt-6.2-sol`, medium), give it the
+  goal, permitted actions, constraints and acceptance checks, and reuse it for
+  follow-ups and corrections. Verify its evidence. If the role is unavailable,
+  request the same model and effort when supported. Otherwise disclose the
+  limitation and proceed locally.
+- Explicit user overrides, task-specific exceptions, standalone local reports,
+  project rules and approval gates apply in every mode. Subagents do not
+  delegate. Only add other agents on explicit request or for
+  [Review evidence](#review-evidence).
 - Each approved [agent architecture review](../skills/knowledge-review/references/protocol.md#codex-second-opinion)
   also uses one fresh Codex subagent for a critical second opinion. The single
   executor remains responsible for technical work.
@@ -915,6 +960,7 @@ reports. All previous permissions, Git safeguards and approval boundaries apply.
 | --- | --- |
 | SessionStart | Check for changed instruction inputs locally on start or resume. On resume or compact, restore registered open-task references. Opening a client alone does not publish or fetch feeds. |
 | UserPromptSubmit | Run change-aware lint and daily metrics preparation. Invoke the shared Git phase before edits. Its local date check handles midnight and retries. |
+| Codex UserPromptSubmit, four-week pilot | Check the next [session review](../skills/agent-learning/references/session-pilot.md) date and receipt locally. On a due notice follow that procedure after daily metrics. Keep session scanning outside the hook. |
 | UserPromptSubmit, two background commands | Run practice monitoring and the agnix update independently, with 50 and 90 second limits. Their own daily state prevents repeated successful downloads. A newly installed linter is detected at the next check. |
 | PostToolUse for apply_patch | Existing targeted Markdown feedback and a separate forced lint for recognized instruction edits. |
 | PreCompact | Preserve pointers to open metrics records for the current thread. |
@@ -1002,8 +1048,14 @@ with `build_index.py --check`, then appends and reads back the summary once.
 Do not append it again. A nonzero status means closeout is incomplete. Keep the
 original exit code visible, fix task findings and rerun. Do not mask failures
 with a trailing command or pipe. A standalone index check returning 1 means
-the indexes need rebuilding. For substantive work without KB edits write the
-summary directly and verify the line.
+the indexes need rebuilding. For substantive work without KB edits, append
+the summary while holding the same file lock as the sync and verify the line.
+
+```bash
+result='- system: result to record'
+(python3 -B -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)' &&
+  printf '%s\n' "$result" >&8) 8>> "$HOME/ai/.sync-notes"
+```
 
 Append one concise final summary to `~/ai/.sync-notes` for a substantive result
 such as a change, decision or investigation. Skip routine displays and cache-only
@@ -1015,7 +1067,10 @@ separate work lines for each stage. Do not combine unrelated tasks into one resu
 The message helper removes exact duplicate records, groups distinct records by system
 without dropping descriptions, and adds file counts with up to eight reference-note paths.
 Additional changed paths remain available through `git show --stat`.
-`.sync-notes` is emptied after the commit; both state files are per machine and ignored.
+After a successful commit, sync removes the recorded prefix of `.sync-notes`.
+Entries appended in the meantime stay queued for the next commit. If the prefix
+changed, sync leaves the notes intact and reports the conflict. Both state files
+are per machine and ignored.
 
 `--force` runs regardless of the date. `--dry-run` uses a disposable copy of the Git index
 and object storage, computes rebuilt knowledge indexes in memory and prints the proposed

@@ -43,6 +43,7 @@ class SyncLintTests(unittest.TestCase):
         bins.mkdir()
         git = bins / 'git'
         git.write_text('''#!/usr/bin/env python3
+import fcntl
 import os
 import sys
 from pathlib import Path
@@ -74,6 +75,17 @@ if args[:2] == ['remote', 'get-url']:
     if os.environ.get('FIXTURE_NO_REMOTE'):
         raise SystemExit(2)
     print('https://example.invalid/fixture.git')
+if args[0] == 'commit':
+    Path('committed-message.txt').write_bytes(Path(args[-1]).read_bytes())
+    update = os.environ.get('FIXTURE_NOTES_DURING_COMMIT')
+    if update:
+        with Path('.sync-notes').open('a+') as notes:
+            fcntl.flock(notes, fcntl.LOCK_EX)
+            if update == 'replace':
+                notes.truncate(0)
+            notes.write('- fixture: recorded during commit\\n')
+    if os.environ.get('FIXTURE_COMMIT_FAIL'):
+        raise SystemExit(1)
 if args[:2] == ['push', '-q'] and os.environ.get('FIXTURE_PUSH_FAIL'):
     raise SystemExit(1)
 ''')
@@ -130,6 +142,43 @@ if args[:2] == ['push', '-q'] and os.environ.get('FIXTURE_PUSH_FAIL'):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('push (commit is saved locally', result.stdout)
         self.assertEqual(self.state.read_text(), '2000-01-01\n')
+
+    def run_with_notes_during_commit(self, update='append'):
+        self.env['FIXTURE_NOTES_DURING_COMMIT'] = update
+        shutil.copyfile(SCRIPTS / 'ai_sync_message.py', self.scripts / 'ai_sync_message.py')
+        return self.run_sync('print("kb-lint: 0 errors, 0 warnings (staged files only)")\n')
+
+    def test_commit_consumes_snapshot_and_preserves_concurrent_append(self):
+        result, calls = self.run_with_notes_during_commit()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = (self.root / 'committed-message.txt').read_text()
+        self.assertIn('preserve on failure', message)
+        self.assertNotIn('recorded during commit', message)
+        self.assertEqual(self.notes.read_text(), '- fixture: recorded during commit\n')
+        self.assertTrue(any(c.startswith('push ') for c in calls))
+
+    def test_divergent_notes_are_preserved(self):
+        result, calls = self.run_with_notes_during_commit('replace')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('notes prefix changed', result.stderr)
+        self.assertEqual(self.notes.read_text(), '- fixture: recorded during commit\n')
+        self.assertEqual(self.state.read_text(), '2000-01-01\n')
+        self.assertFalse(any(c.startswith(('pull ', 'push ')) for c in calls))
+
+    def test_commit_failure_preserves_snapshot_and_concurrent_append(self):
+        self.env['FIXTURE_COMMIT_FAIL'] = '1'
+        result, calls = self.run_with_notes_during_commit()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.index.read_bytes(), b'original staging')
+        self.assertEqual(self.notes.read_text(),
+                         '- fixture: preserve on failure\n- fixture: recorded during commit\n')
+        self.assertFalse(any(c.startswith(('pull ', 'push ')) for c in calls))
+
+    def test_notes_created_during_commit_keep_new_entries(self):
+        self.notes.unlink()
+        result, _ = self.run_with_notes_during_commit()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.notes.read_text(), '- fixture: recorded during commit\n')
 
     def test_hook_and_normal_sync_share_one_daily_publication(self):
         (self.scripts / 'kb_lint.py').write_text(

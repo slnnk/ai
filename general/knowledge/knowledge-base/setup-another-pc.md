@@ -397,6 +397,26 @@ another machine's trust entries. A session with no prompt receipt uses
 is never scheduled on its own. See [Daily sync](../README.md#daily-sync).
 Per-session data in `~/ai-data/codex-maintenance/` is machine-local.
 
+With Codex on `PATH` and signed into ChatGPT, the synchronous UserPromptSubmit
+handler injects the [current delegation mode](../README.md#economical-tool-use).
+It uses the [read-only App Server RPC](https://learn.chatgpt.com/docs/app-server#6-rate-limits-chatgpt) without starting
+a model turn. A new prompt can start a short-lived background refresh at most
+once per minute, including after failure. The prompt does not wait for the RPC.
+No process polls while Codex is idle. Each attempt has a four-second deadline.
+A successful cached reading can be used for up to five minutes and never past
+its weekly reset. The first prompt after a long gap uses `soft` until a fresh
+reading is available. The daily sync receipt remains independent of the
+selected mode. If the hook is inactive, use the same local fallback in
+Economical tool use. The hook registration and model permissions stay the same.
+
+`python3 -B ~/ai/general/scripts/codex_delegation.py --stats` reads local usage
+observations without contacting Codex. The aggregate in
+`~/ai-data/codex-maintenance/delegation/` shows percentage-point changes between
+eligible snapshots for each mode and counts uncertain intervals and resets.
+The meter is shared across the account. These observations cannot attribute
+consumption to an individual prompt, mode, chat, or device. No prompt,
+transcript text, account identifier, or credentials are recorded.
+
 The shared Git phase delivers monthly and quarterly agent architecture
 review offers. Open [Knowledge review](../../skills/knowledge-review/SKILL.md)
 directly from the repository when the user agrees to either offer. Skill

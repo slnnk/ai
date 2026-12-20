@@ -1,12 +1,14 @@
 ---
 system: temporal
 status: verified
-checked: 2026-12-01
+checked: 2026-12-20
 tags: [temporal, terraform, infra-tf, yandex-dev, kubernetes, postgresql, helm]
 ---
 # Temporal in VK dev Kubernetes
 
 ## Summary
+
+On 2026-12-20 the user confirmed that Temporal was deployed only in test and nobody uses it. The user cancelled the PVC backup and restore checks and the PostgreSQL 16 image selection. No infrastructure work was performed.
 
 Temporal runs in namespace `temporal` on `vk-ms1-k8s-test`. Read-only Kubernetes checks on December 1 found all six Temporal Deployments ready, including `temporal-frontend` on server image `temporalio/server:1.31.2`. The deployed chart is `temporal-1.6.0`. The `temporal-postgresql` StatefulSet was ready on chart `postgresql-15.5.38`, with `data-temporal-postgresql-0` Bound on `csi-high-iops`.
 
@@ -16,7 +18,7 @@ The September Yandex design remains recorded below. The historical Yandex API at
 
 ## Staleness review (2026-11-04)
 
-Local `infra-tf` snapshot `f57349da0c36` retains `dev/temporal.tf` with chart `1.6.0`, embedded PostgreSQL chart `15.5.38` and `yc-network-ssd`. Its current modified `dev/main.tf` selects Consul state `terraform/yandex-dev-k8s-a`, corroborating the [October recovery record](../log/2026-10-10-yandex-cloud-devops-888-vault-integration.md); `terraform/yandex-k8s-dev` below is the historical September backend. No cluster, Helm release, database or PVC was queried, and the no-apply/live-unverified limitation remains. Existing plan/backup/image follow-up stays in the central backlog.
+Local `infra-tf` snapshot `f57349da0c36` retains `dev/temporal.tf` with chart `1.6.0`, embedded PostgreSQL chart `15.5.38` and `yc-network-ssd`. Its current modified `dev/main.tf` selects Consul state `terraform/yandex-dev-k8s-a`, corroborating the [October recovery record](../log/2026-10-10-yandex-cloud-devops-888-vault-integration.md); `terraform/yandex-k8s-dev` below is the historical September backend. No cluster, Helm release, database or PVC was queried, and the no-apply/live-unverified limitation remains. The follow-up was open at the time of this review. See the [December decision](#summary).
 
 The September and November records cover Yandex design evidence. The December summary records the separate VK deployment.
 

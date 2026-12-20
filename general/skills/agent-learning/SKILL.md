@@ -19,6 +19,31 @@ Apply this cycle to every substantive discussion available in the current task, 
 
 Give repository change scope, branch/commit/MR names and issue-tracker comment content special attention. Apply their project/company conventions and supervised approval process; capture original/final artifacts and user edits in the task log. This is ongoing agent work at task boundaries, not a background trainer or a permission change.
 
+## When the user proposes a better approach
+
+During the discussion, assess substantive alternatives the user suggests, even
+when the original solution worked. Do this without waiting for a complaint,
+a repeat or a separate review request.
+
+1. Compare both options against the same goal and constraints. Identify the
+   concrete benefit and cost. Separate new requirements and one-off preferences
+   from opportunities the agent could reasonably have spotted earlier.
+2. For a missed opportunity, locate the earliest observable choice and what
+   was known then. Check whether relevant guidance existed, was available,
+   was read and applied, or was ambiguous. Mark unsupported causes unknown.
+3. If a reusable lesson remains, briefly explain the missed choice and propose
+   the smallest improvement for approval in the same discussion. Prefer a
+   clearer trigger, a decision example or a process change over a duplicate
+   rule. State when the lesson applies and give a case where it would fail.
+   Record inferred guidance as a hypothesis until approved. Follow the normal
+   correction path for facts and explicit durable instructions.
+4. On the next applicable task, check the first decision against the approved
+   change using the discussion-to-outcome cycle above.
+
+For example, if a safe fallback was already known, a user suggesting background
+refresh after repeated timeouts exposes a missed option. If the user only now
+allows older data, the original freshness constraint explains the earlier choice.
+
 ## Proactively find patterns across tasks
 
 Agents own detecting recurring problems and useful generalizations; do not require the user to label a problem as recurring, state that it applies beyond the current task, or repeat the same correction. Before preparing related artifacts and during discussion closeout, compare relevant prior decisions, accepted examples, rejected proposals and correction evidence across tasks. Use scoped retrieval and bounded knowledge search by topic; read the source context. Task-only query isolation remains intact: cross-task comparison does not make another task's directions automatically applicable.
@@ -33,6 +58,8 @@ Before either model call in a comparison experiment, run the mandatory
 [pair preflight](references/operations.md#pair-preflight) on the final inputs.
 Declare the intended difference or an intentional repeat. Stop on failure.
 Ordinary requests and offline analysis of completed runs skip this check.
+Before a larger evaluation batch with a changed scorer or tool wrapper, run the
+[evaluation replay check](references/operations.md#evaluation-replay-check) on three saved cases.
 
 ## Before related work
 
@@ -101,6 +128,12 @@ When a snapshot includes `fact_observations`, follow the local
 fact that conflicts with current evidence, verify its scope and primary source.
 Observation alone cannot change a note, instruction or permission.
 
+## Codex session pilot
+
+On a trusted Codex session pilot reminder, follow the
+[four-week procedure](references/session-pilot.md) after daily metrics.
+The user approved one fresh reviewer per due week for this pilot only.
+
 ## Practice reviews
 
 In the daily review, turn a confirmed recurring gap into a short search topic
@@ -119,6 +152,8 @@ Before claiming tests passed, check the latest attempt, selected suite, counts
 and relevant edits. For authorized local unittest and pytest runs use
 [test evidence](references/operations.md#test-evidence) to run and verify the
 exact command. Report partial coverage, skips and missing evidence explicitly.
+When reporting a new run for the same task ID, capture the preceding attempt
+before rerunning and require its successor during verification.
 Keep unrelated bookkeeping outside the test inputs.
 
 For aligned recorded runs or fixed plan regression fixtures, use the

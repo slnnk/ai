@@ -324,7 +324,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### Temporal / VK dev Kubernetes
 
-- [ ] Temporal dev (VK): verify PVC backup and restore coverage and choose a maintained PostgreSQL 16 image before production use. Temporal and PostgreSQL are deployed in VK and the PVC is Bound (2026-12-01). [Runtime and remaining checks](current/knowledge/systems/temporal.md#summary).
+- [x] Temporal dev (VK): verify PVC backup and restore coverage and choose a maintained PostgreSQL 16 image before production use. Temporal and PostgreSQL are deployed in VK and the PVC is Bound (2026-12-01). [Deployment and cancellation](current/knowledge/systems/temporal.md#summary). Cancelled without execution on 2026-12-20. The user confirmed that Temporal is unused and deployed only in test.
 
 ### selectel
 
@@ -711,7 +711,112 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
-- [ ] Review weekly practice report (2026-12-19-1) — [src](personal/knowledge/log/2026-12-19-agents-practice-review-weekly-early-1.md)
+- [ ] Evaluate four weekly Codex session reviews and decide whether to continue (2027-01-18) — [src](personal/knowledge/log/2026-12-20-agents-session-review-pilot.md)
+- [x] Review weekly practice report (2026-12-20-2) — [src](personal/knowledge/log/2026-12-20-agents-practice-review-weekly-early-2.md)
+  - deferred `c18479265109` Protect the specification while checking generated code. Revisit a fixed-oracle check for a code-generation pilot only when it has a stable executable specification.
+  - rejected `7779f16b10b8` Evaluate code infilling in a fixed prefix and suffix. Keep whole-task tests for agent evaluation.
+  - proposed `8854a087ab04` Check the evaluation pipeline on three cases. Consider a small pipeline check for a future approved batch with a changed scorer or tool wrapper. Validate first on saved outputs and a deliberately broken fixture.
+  - deferred `ec5ae2d6895a` Read CLI guidance from the installed version. Revisit after a real flag or signature mismatch between a helper and its installed guidance.
+  - rejected `d4ef00d1a1ec` Wait for dictation to finalize before dispatch. Keep as a client diagnosis if it becomes relevant.
+  - deferred `external-1` Bound the scale of a model grader. If grading prose at scale becomes necessary, calibrate the chosen boundaries against a human-labeled holdout.
+  - rejected `external-2` Reconnect a long model request by response ID. Keep existing task status and use the native interface only for projects already using background API responses.
+  - rejected `external-3` Tune semantic end-of-turn detection. Do not change the text-first workflow.
+  - deferred `external-4` Reuse an expected output body when editing a small part. Revisit on a measured latency problem with near-identical outputs and check correctness and billed usage.
+  - deferred `external-5` Narrow allowed tools without changing the catalog. Revisit if building a phased API client and test the tool surface at each phase.
+  - rejected `external-6` Filter document retrieval by file metadata. Keep local scoped retrieval.
+  - rejected `external-7` Explicitly retract the last item in a mutable session. Keep corrections as dated evidence in the shared history.
+  - deferred `external-8` Propagate a critical retrieval error to the application. If the workflow gains a custom tool adapter, test empty, malformed and infrastructure-failure cases before displaying a sourced answer.
+  - rejected `external-9` Block an agent start on a required input check. Keep the existing gate.
+  - deferred `external-10` Group separate traces by conversation. Revisit when instrumenting a maintained multi-run application. Preserve separate task identifiers in trace metadata.
+  - deferred `external-11` Stream only the state changed by a step. Revisit if building a progress event sender. Verify that updates include the actual outcome and required next action.
+  - rejected `external-12` Stop multiple candidates at a reward threshold. Keep source checks and one execution path for this task.
+  - deferred `external-13` Retain failed evaluation attempts across retries. Revisit for a multi-case evaluation where each retry needs to be attributed and read back.
+  - proposed `external-14` Score a task with no agent action. Consider a no-op case in the existing offline completion-evidence examples. Require an untouched fixture to fail and the matching completed fixture to pass with no model calls.
+  - deferred `external-15` Share one assertion across positive and negative cases. If building a reusable dataset, share only a predicate already demonstrated to be equivalent across cases.
+  - rejected `external-16` Factor a matrix into cases and scenario variables. Keep explicit pairs for the current experiments.
+  - deferred `external-17` Distinguish cached evaluation replay from repeated inference. When using any evaluation cache, record whether samples were replayed or newly generated before interpreting repetition.
+  - deferred `external-18` Require an explanation only for a failing score. Revisit if manual review repeatedly omits failure evidence or asks for irrelevant details.
+  - deferred `external-19` Score retrieval and generation independently. Reuse this split when diagnosing repeated scoped retrieval failures on existing evidence.
+  - deferred `external-20` Subscribe to resource changes with advertised support. Revisit when stale remote resource data has a documented cost.
+  - deferred `external-21` Correlate progress updates to one request. Revisit when implementing a long-running MCP client and check overlapping requests with different totals.
+  - deferred `external-22` Handle a late cancellation without losing a completed result. For a later MCP integration, test cancel-before-execution and cancel-after-completion separately before claiming cancellation.
+  - rejected `external-23` Offer argument suggestions within the current prompt context. Do not add an extra completion service to the current workflow.
+  - deferred `external-24` Separate tool execution errors from protocol errors. On the next custom connector, test a valid empty result, a correctable invalid value and a malformed request as separate outcomes.
+  - rejected `external-25` Advertise workspace roots with an explicit scope. Keep managed runtime enforcement.
+  - deferred `external-26` Represent declining input separately from dismissing a dialog. Revisit when a custom elicitation UI needs decision readback. Exercise both dismiss and explicit decline.
+  - deferred `external-27` Differentiate conversation context from task identity. Use the identity contract only if agents begin routing across A2A boundaries.
+  - rejected `external-28` Fail a repeatable run on a stale project lock. Keep tool-native locked checks in projects that use uv.
+  - deferred `external-29` Reject truncated options on state-changing commands. Revisit if a helper starts accepting an ambiguous or unintended short prefix. Check supported invocations before a compatibility change.
+  - rejected `external-30` Test stdout and stderr independently. Use native capture on future affected tests without changing reporting.
+  - deferred `external-31` Verify that check mode actually covers the needed task. When reviewing an affected playbook, confirm actual check-mode coverage and read the overrides before claiming safe behavior.
+  - deferred `external-32` Read a specific saved plan as structured evidence. Revisit on an authorized recurring plan review with an approved redaction path and a known change fixture.
+  - rejected `external-33` Read commit metadata as explicit trailers. Retain current conventions.
+  - deferred `external-34` Attach a short evidence summary to the job. Use only when a repository needs a recurring summary and its job outputs are already authorized.
+  - deferred `external-35` Avoid redundant branch and MR pipelines. Revisit with pipeline evidence and separate approval for triggers affected by migration.
+  - deferred `external-36` Choose queue order for conflicting deployment jobs. Only revisit for a demonstrated deployment ordering problem with authorization and a disposable ordering test.
+  - deferred `external-37` Keep automated test names unique in reports. If CLI and MR counts disagree, inspect report identifiers and compare a representative duplicate case.
+  - deferred `external-38` Distinguish failures before and after a tool starts. Revisit on a measured logging gap. Compare denied, failed and successfully completed commands on harmless fixtures.
+  - rejected `external-39` Check which edits a conversation rewind can undo. Use project-native readback to establish what changed.
+  - rejected `external-40` Keep engineering instructions when changing output style. Keep the writing pass separate from implementation instructions.
+  - deferred `external-41` Use a caller-supplied identity for retries. Use this contract when designing an authorized writable connector. Exercise a dropped response and a reused ID with different intent.
+  - rejected `external-42` Resume from the unsuccessful workflow state. Keep the current receipt-based mechanism.
+  - deferred `external-43` Assert that a rewrite leaves a near miss unchanged. Revisit when a repeated rewrite has a recorded out-of-scope edit and can be exercised on both fixtures.
+  - deferred `756f4b455c06` Use a disposable native Android sandbox for replay. Revisit a non-sensitive Android test requiring a disposable image. Compare the same synthetic APK flow to the existing test route before proposing use of the service.
+  - deferred `external-44` Set retention per CI evidence artifact. Revisit where short-lived screenshots and long-lived acceptance receipts currently share a retention window.
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-20-1) — [src](personal/knowledge/log/2026-12-20-agents-practice-review-weekly-early-1.md)
+  - deferred `90643f89c1e4` Detect repeated reads without a deliverable. Revisit a progress check if a local rollout also shows repeated reads of the same inputs without a new verified artifact.
+  - rejected `855c73c82729` Attribute quota while multiple clients are active. Retain unknown attribution until the service supplies client-level measured usage.
+  - deferred `7ee61bfb8053` Test cache behavior when the output schema changes. If local structured resume appears costly, compare fixed model, effort and prompt with schema as the sole changed factor. Record both cache tokens and JSON validity.
+  - rejected `66f2bf2f8b82` Show the allowance that actually blocks work. Keep the two counters and report the blocking window only when observed.
+  - rejected `45d538f6c40b` Exercise both transports in a provider telemetry fixture. Keep the current telemetry route.
+  - deferred `1102ded38ce9` Filter shared thread history by originator. Revisit when two local clients share a store and origin ambiguity causes a real routing or navigation error.
+  - rejected `470b6d6ef325` Review a selected message package before forwarding. Keep existing task checkpoints and separate send authorization.
+  - deferred `d38f17cae52d` Verify backup restore before repairing migration state. Revisit as a platform-specific restore checklist if that client is migrated. Verify readability using disposable fixtures.
+  - rejected `c713da4c73db` Explain feature availability per task. Keep the client restriction explicit if it affects the active task.
+  - deferred `d94f13ab75a1` Verify remote project removal by host. If it recurs locally, compare both visible lists and the selected host before considering a change.
+  - deferred `d4cee20d413c` Preserve a scene scan baseline while verifying in a copy. Revisit on a Godot task with a known broken reference and compare static findings and a headless check in a trusted copy.
+  - rejected `1fbb8b4cbb9f` Separate learned lookup from agent task memory. Keep the explicit KB decision store.
+  - rejected `1377002fcfd7` Compare draft decoders in a shared evaluation stack. Leave inference tuning with the serving platform.
+  - deferred `e98e25f76e37` Render model output through a registered component catalog. Revisit if several readers need a shared interactive review and the action contract can be verified against a fixed catalog.
+  - deferred `3347c95efd50` Compose UI behavior with focus recovery. Revisit with a keyboard-only fixture covering disappearance of an active control.
+  - rejected `d4e7587bad77` Use a tree and schema view of structured configuration. Keep the established editor and diff.
+  - deferred `c402e0b2f42c` Expose only observation tools through a desktop MCP mode. Revisit with a needed desktop app that lacks a sufficient read API. Verify the exposed tools and a denied mutating call on a disposable fixture.
+  - deferred `b015aaaee0a8` Test a TUI without a live terminal. Revisit after a reproducible interactive failure or a TUI requirement.
+  - rejected `32dae9e2cee5` Export an audit timeline for one incident. Keep the per-task evidence strategy and use the native export only for Vercel incidents.
+  - rejected `e8533aec6445` Opt into a workflow runtime per run. Keep the local workflow.
+  - rejected `a1ebe674ed13` Score decision types on short audio clips. Use the established local outcome dimensions.
+  - deferred `1e73e4e834bc` Check research-task difficulty against the evidence graph. For a future search-quality pilot, compare answers on identical frozen sources and score required claims and attribution separately.
+  - rejected `7735e8a31e17` Check engineering model connections before review. Keep project-native schemas until a model-centric task provides an actual need.
+  - deferred `0a1b165b787f` Generate covered work and give the agent only the gaps. Revisit when three similar scaffolds show repeatable manual work. Compare diff and failing checks against the existing helper across matching inputs.
+  - rejected `external-1` Distinguish a last-failed rerun from a full suite. Record the selected scope whenever using a targeted rerun.
+  - deferred `external-2` Inspect per-action DOM state in a test trace. Revisit for a repeatable browser failure where two plausible steps need different fixes.
+  - rejected `external-3` Test allow and deny paths using substituted inputs. Keep plain examples and use this unit-test pattern if a project already uses Rego.
+  - deferred `external-4` Validate cumulative merge candidates. Revisit only for a project with observed cross-MR breakage and separate approval for queue behavior.
+  - rejected `external-5` Keep nested workflow permissions non-escalating. Use native permission constraints where a repository already calls reusable GitHub workflows.
+  - deferred `external-6` Execute stable documentation examples as tests. Revisit for a deterministic helper whose documented public example has already drifted.
+  - deferred `external-7` Generate transition sequences for persisted decisions. If a transition bug recurs, compare fixed regression cases to generated in-memory sequences that preserve report and study IDs.
+  - deferred `external-8` Verify a consumer contract from both sides. Revisit when mock-provider and live behavior diverge for a supported integration.
+  - rejected `external-9` Quarantine flaky tests with an exit condition. Do not change CI policy without evidence of repeated flakes.
+  - rejected `external-10` Declare the intended hook stage explicitly. Keep the current route and audit the stage when a required check is missed.
+  - deferred `external-11` Lock a single standalone script. Revisit if one portable helper gains a third-party dependency and clean-machine setup becomes a measurable problem.
+  - rejected `external-12` Unlock dependent steps only after predecessors finish. Keep the current linear protocol.
+  - deferred `external-13` Inspect and invert row level database changes. Revisit when row-level inspection and rollback are needed in a local SQLite tool with compatible schemas.
+  - rejected `external-14` Use coverage to locate missed cases. Keep behavioral checks and use coverage as a diagnostic only when applicable.
+  - deferred `external-15` Run an alert timeline against synthetic time series. Revisit with a concrete alerting rule incident and test both firing and recovery times.
+  - deferred `external-16` Correlate scanner findings after source movement. Revisit after observing duplicate findings on an unchanged rule across an unrelated source edit.
+  - deferred `external-17` Compare versions of a reviewed patch series. Compare range-diff and the actual final diff on an authorized series with one intentional and one accidental change.
+  - rejected `external-18` Pin in-flight workflows to compatible workers. Keep the existing local registration mechanism.
+  - rejected `external-19` Keep independent changes order-independent. Keep Git and apply the lesson only to designing separable edits.
+  - rejected `external-20` Keep pending updates visible before proposing a PR. Keep weekly decisions in the central TODO.
+  - deferred `external-21` Link a batch to all contributing traces. Revisit when reviewing a multi-input pipeline that currently loses source attribution.
+  - deferred `external-22` Check build configuration without executing build steps. Revisit for a concrete Dockerfile lint requirement on the installed Buildx version.
+  - rejected `external-23` Combine schema and policy constraints without overrides. Keep existing validators and consider unification only for a project with multiple conflicting schemas.
+  - deferred `external-24` Match variable fields in an otherwise exact snapshot. Revisit when a generated artifact has a concrete snapshot failure caused by known variable fields.
+  - rejected `external-25` Make an unexpected pass visible. Keep existing reporting and apply strict xfail if maintaining a project with that failure mode.
+  - deferred `external-26` Distinguish an untestable revision from a bad revision. Revisit with validated good and bad endpoints and intentionally untestable revisions. Keep checkout mutations under the existing Git approval scope.
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-19-1) — [src](personal/knowledge/log/2026-12-19-agents-practice-review-weekly-early-1.md)
   - rejected `150b07592b31` CAMEL role and environment ablations. Keep any future delegation comparison controlled by task, model and environment.
   - rejected `9e60d6a162ac` CoGrow controller-matched subtask size. Use acceptance checks at existing phase boundaries without changing agent skills automatically.
   - rejected `59cd071f698d` RedRSI stage resource handoffs. Keep executor work bounded by actual resource and file ownership.
@@ -762,6 +867,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - rejected `0d6f1a9ccf28` Paperplan plan review payload. Keep the documented local ambiguity and publication approvals without adding a remote plan inbox.
   - deferred `ad7f76722750` Aitopsy unsupported completion claims. Use the report receipt and TODO as evidence in the next separately approved existing comparison. Avoid capturing transcripts or adding a parallel auditor.
   - rejected `b2d6d2a20a73` Vercel observability denominator revision. Keep metric definitions attached to their collection window and treat changed denominators as a comparison break.
+  - Deferred studies moved to the monthly practice task.
 - [x] Review weekly practice report (2026-12-18-2) — [src](personal/knowledge/log/2026-12-18-agents-practice-review-weekly-early-2.md)
   - rejected `72fdd46fb9bd` Own the Outer Loop. Keep ownership explicit in the existing flow and check the requested outcome before closing.
   - proposed `02a23329fe12` Get Shit Done. Consider a nonblocking pre-registration check for a missing or open metrics record when already expected for the task. Leave unknown fields unknown and preserve completion eligibility.
@@ -868,7 +974,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - rejected `bedf97b0bfdf` Separate propensity checks from capability checks. Keep authorization, behavior and completion as separate checks.
   - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-1.md#findings). One diagnostic accepted and implemented, 21 studies deferred and 28 rejected.
   - Deferred studies moved to the monthly practice task.
-- [ ] due 2027-01-15: Review deferred agent practices (66 studies from 5 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
+- [ ] due 2027-01-15: Review deferred agent practices (140 studies from 8 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
   - Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
     - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
     - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
@@ -945,6 +1051,86 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
     - deferred `510a27e2bc1f` Serena. Revisit on a requested native interface where semantic and visual outputs demonstrably differ.
     - deferred `38a70170fba1` Ускорение CI для агентов. Revisit only if a measured setup bottleneck persists, preserving the original suite and cold-versus-warm controls.
     - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-2.md#findings)
+  - Review weekly practice report (2026-12-20-1) — [src](personal/knowledge/log/2026-12-20-agents-practice-review-weekly-early-1.md)
+    - deferred `90643f89c1e4` Detect repeated reads without a deliverable. Revisit a progress check if a local rollout also shows repeated reads of the same inputs without a new verified artifact.
+    - deferred `7ee61bfb8053` Test cache behavior when the output schema changes. If local structured resume appears costly, compare fixed model, effort and prompt with schema as the sole changed factor. Record both cache tokens and JSON validity.
+    - deferred `1102ded38ce9` Filter shared thread history by originator. Revisit when two local clients share a store and origin ambiguity causes a real routing or navigation error.
+    - deferred `d38f17cae52d` Verify backup restore before repairing migration state. Revisit as a platform-specific restore checklist if that client is migrated. Verify readability using disposable fixtures.
+    - deferred `d94f13ab75a1` Verify remote project removal by host. If it recurs locally, compare both visible lists and the selected host before considering a change.
+    - deferred `d4cee20d413c` Preserve a scene scan baseline while verifying in a copy. Revisit on a Godot task with a known broken reference and compare static findings and a headless check in a trusted copy.
+    - deferred `e98e25f76e37` Render model output through a registered component catalog. Revisit if several readers need a shared interactive review and the action contract can be verified against a fixed catalog.
+    - deferred `3347c95efd50` Compose UI behavior with focus recovery. Revisit with a keyboard-only fixture covering disappearance of an active control.
+    - deferred `c402e0b2f42c` Expose only observation tools through a desktop MCP mode. Revisit with a needed desktop app that lacks a sufficient read API. Verify the exposed tools and a denied mutating call on a disposable fixture.
+    - deferred `b015aaaee0a8` Test a TUI without a live terminal. Revisit after a reproducible interactive failure or a TUI requirement.
+    - deferred `1e73e4e834bc` Check research-task difficulty against the evidence graph. For a future search-quality pilot, compare answers on identical frozen sources and score required claims and attribution separately.
+    - deferred `0a1b165b787f` Generate covered work and give the agent only the gaps. Revisit when three similar scaffolds show repeatable manual work. Compare diff and failing checks against the existing helper across matching inputs.
+    - deferred `external-2` Inspect per-action DOM state in a test trace. Revisit for a repeatable browser failure where two plausible steps need different fixes.
+    - deferred `external-4` Validate cumulative merge candidates. Revisit only for a project with observed cross-MR breakage and separate approval for queue behavior.
+    - deferred `external-6` Execute stable documentation examples as tests. Revisit for a deterministic helper whose documented public example has already drifted.
+    - deferred `external-7` Generate transition sequences for persisted decisions. If a transition bug recurs, compare fixed regression cases to generated in-memory sequences that preserve report and study IDs.
+    - deferred `external-8` Verify a consumer contract from both sides. Revisit when mock-provider and live behavior diverge for a supported integration.
+    - deferred `external-11` Lock a single standalone script. Revisit if one portable helper gains a third-party dependency and clean-machine setup becomes a measurable problem.
+    - deferred `external-13` Inspect and invert row level database changes. Revisit when row-level inspection and rollback are needed in a local SQLite tool with compatible schemas.
+    - deferred `external-15` Run an alert timeline against synthetic time series. Revisit with a concrete alerting rule incident and test both firing and recovery times.
+    - deferred `external-16` Correlate scanner findings after source movement. Revisit after observing duplicate findings on an unchanged rule across an unrelated source edit.
+    - deferred `external-17` Compare versions of a reviewed patch series. Compare range-diff and the actual final diff on an authorized series with one intentional and one accidental change.
+    - deferred `external-21` Link a batch to all contributing traces. Revisit when reviewing a multi-input pipeline that currently loses source attribution.
+    - deferred `external-22` Check build configuration without executing build steps. Revisit for a concrete Dockerfile lint requirement on the installed Buildx version.
+    - deferred `external-24` Match variable fields in an otherwise exact snapshot. Revisit when a generated artifact has a concrete snapshot failure caused by known variable fields.
+    - deferred `external-26` Distinguish an untestable revision from a bad revision. Revisit with validated good and bad endpoints and intentionally untestable revisions. Keep checkout mutations under the existing Git approval scope.
+    - [Decisions](personal/knowledge/log/2026-12-20-agents-practice-decisions-1220-1.md#findings)
+  - Review weekly practice report (2026-12-19-1) — [src](personal/knowledge/log/2026-12-19-agents-practice-review-weekly-early-1.md)
+    - deferred `44a63b41b6aa` OpenEvolve diversity archive. Revisit for a separately approved offline comparison that lacks representative alternative fixtures.
+    - deferred `f7f89ae8664d` DeepSeek Recipe message serialization tests. Revisit if a provider integration drops or reshapes a known message field.
+    - deferred `a19865d221bc` Codex quota reading before and after a turn. Revisit only on a reproducible local discrepancy with comparable counters.
+    - deferred `de005ba9f60b` Codex disabled composer as distinct UI state. Revisit if an actual client blocks user input while displaying an apparently ready thread.
+    - deferred `f1ade4b13168` Codex terminal mode cleanup at exit. Revisit if a local supported terminal reproduces persistent input changes after exit.
+    - deferred `7bada5331d76` Codex attachment discovery versus transfer status. Revisit for a matching transfer failure and confirm file presence before running the analyzer.
+    - deferred `b883c30c1c1a` Codex app MCP transport regression. Revisit only when a local supported app reproduces the intermittent transport failure.
+    - deferred `37ce3c89d985` Codex Windows process creation after approval. Revisit only for a matching local Windows execution failure after an approval transition.
+    - deferred `7e5f8cda2edf` Codex sleep interrupt evidence. Revisit with platform timestamps and matching setting if a suspended run cannot be reconciled.
+    - deferred `552d84cf39a9` MCP Guardian exposure policy before retrieval. Revisit only for a documented local overexposure problem and use synthetic controls.
+    - deferred `b114f3546d7d` ClawBench reproducible browser result traces. Revisit only for an approved synthetic browser comparison where changing site state is explicitly controlled.
+    - deferred `2808406aa3c0` Paseo persistent backend continuity. Revisit only for an approved requirement to preserve remote sessions across clients.
+    - deferred `01d99645ef3d` Vercel cache initialization separated from build. Revisit only on a measured cache-initialization bottleneck in an authorized environment.
+    - deferred `0d2ae63c5141` Vercel Terraform short-lived identity exchange. Revisit only for a separately authorized credentialed Terraform workflow with a documented need.
+    - deferred `ffc8fc448b90` SWELSP symbol-linked shell results. Revisit if known callers are missed or costly intermediate reads recur despite current navigation.
+    - deferred `d5a4cc2536e2` Self-induced context livelock. Revisit only if bounded observations show repeated reads and compaction without completing a known subgoal.
+    - deferred `ad7f76722750` Aitopsy unsupported completion claims. Use the report receipt and TODO as evidence in the next separately approved existing comparison. Avoid capturing transcripts or adding a parallel auditor.
+    - [Decisions](personal/knowledge/log/2026-12-20-agents-practice-decisions-1219-1.md#findings)
+  - Review weekly practice report (2026-12-20-2) — [src](personal/knowledge/log/2026-12-20-agents-practice-review-weekly-early-2.md)
+    - deferred `c18479265109` Protect the specification while checking generated code. Revisit a fixed-oracle check for a code-generation pilot only when it has a stable executable specification.
+    - deferred `ec5ae2d6895a` Read CLI guidance from the installed version. Revisit after a real flag or signature mismatch between a helper and its installed guidance.
+    - deferred `external-1` Bound the scale of a model grader. If grading prose at scale becomes necessary, calibrate the chosen boundaries against a human-labeled holdout.
+    - deferred `external-4` Reuse an expected output body when editing a small part. Revisit on a measured latency problem with near-identical outputs and check correctness and billed usage.
+    - deferred `external-5` Narrow allowed tools without changing the catalog. Revisit if building a phased API client and test the tool surface at each phase.
+    - deferred `external-8` Propagate a critical retrieval error to the application. If the workflow gains a custom tool adapter, test empty, malformed and infrastructure-failure cases before displaying a sourced answer.
+    - deferred `external-10` Group separate traces by conversation. Revisit when instrumenting a maintained multi-run application. Preserve separate task identifiers in trace metadata.
+    - deferred `external-11` Stream only the state changed by a step. Revisit if building a progress event sender. Verify that updates include the actual outcome and required next action.
+    - deferred `external-13` Retain failed evaluation attempts across retries. Revisit for a multi-case evaluation where each retry needs to be attributed and read back.
+    - deferred `external-15` Share one assertion across positive and negative cases. If building a reusable dataset, share only a predicate already demonstrated to be equivalent across cases.
+    - deferred `external-17` Distinguish cached evaluation replay from repeated inference. When using any evaluation cache, record whether samples were replayed or newly generated before interpreting repetition.
+    - deferred `external-18` Require an explanation only for a failing score. Revisit if manual review repeatedly omits failure evidence or asks for irrelevant details.
+    - deferred `external-19` Score retrieval and generation independently. Reuse this split when diagnosing repeated scoped retrieval failures on existing evidence.
+    - deferred `external-20` Subscribe to resource changes with advertised support. Revisit when stale remote resource data has a documented cost.
+    - deferred `external-21` Correlate progress updates to one request. Revisit when implementing a long-running MCP client and check overlapping requests with different totals.
+    - deferred `external-22` Handle a late cancellation without losing a completed result. For a later MCP integration, test cancel-before-execution and cancel-after-completion separately before claiming cancellation.
+    - deferred `external-24` Separate tool execution errors from protocol errors. On the next custom connector, test a valid empty result, a correctable invalid value and a malformed request as separate outcomes.
+    - deferred `external-26` Represent declining input separately from dismissing a dialog. Revisit when a custom elicitation UI needs decision readback. Exercise both dismiss and explicit decline.
+    - deferred `external-27` Differentiate conversation context from task identity. Use the identity contract only if agents begin routing across A2A boundaries.
+    - deferred `external-29` Reject truncated options on state-changing commands. Revisit if a helper starts accepting an ambiguous or unintended short prefix. Check supported invocations before a compatibility change.
+    - deferred `external-31` Verify that check mode actually covers the needed task. When reviewing an affected playbook, confirm actual check-mode coverage and read the overrides before claiming safe behavior.
+    - deferred `external-32` Read a specific saved plan as structured evidence. Revisit on an authorized recurring plan review with an approved redaction path and a known change fixture.
+    - deferred `external-34` Attach a short evidence summary to the job. Use only when a repository needs a recurring summary and its job outputs are already authorized.
+    - deferred `external-35` Avoid redundant branch and MR pipelines. Revisit with pipeline evidence and separate approval for triggers affected by migration.
+    - deferred `external-36` Choose queue order for conflicting deployment jobs. Only revisit for a demonstrated deployment ordering problem with authorization and a disposable ordering test.
+    - deferred `external-37` Keep automated test names unique in reports. If CLI and MR counts disagree, inspect report identifiers and compare a representative duplicate case.
+    - deferred `external-38` Distinguish failures before and after a tool starts. Revisit on a measured logging gap. Compare denied, failed and successfully completed commands on harmless fixtures.
+    - deferred `external-41` Use a caller-supplied identity for retries. Use this contract when designing an authorized writable connector. Exercise a dropped response and a reused ID with different intent.
+    - deferred `external-43` Assert that a rewrite leaves a near miss unchanged. Revisit when a repeated rewrite has a recorded out-of-scope edit and can be exercised on both fixtures.
+    - deferred `756f4b455c06` Use a disposable native Android sandbox for replay. Revisit a non-sensitive Android test requiring a disposable image. Compare the same synthetic APK flow to the existing test route before proposing use of the service.
+    - deferred `external-44` Set retention per CI evidence artifact. Revisit where short-lived screenshots and long-lived acceptance receipts currently share a retention window.
+    - [Decisions](personal/knowledge/log/2026-12-20-agents-practice-decisions-1220-2.md#findings)
 - [x] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
   - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
   - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
@@ -1030,7 +1216,10 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 
 - [x] Review and trust the KB PostToolUse feedback hook in Codex, then verify a supported edit (2026-11-25) — [src](personal/knowledge/log/2026-11-25-knowledge-base-jcode-navigation-feedback.md#codex-activation) — Closed 2026-11-25 after native apply_patch and hook feedback verification.
 
-- [ ] due 2026-12-19: Repeat the independent knowledge-base audit and verify all seven fixes in practice — [launch instructions](personal/knowledge/log/2026-11-19-knowledge-base-independent-audit-fixes.md#run-the-independent-codex-audit). Use a clean Codex profile and read-only access. After this review, set the next full audit reminder three months out. Review affected behavior separately after substantial changes to sync, access rules, or secret handling.
+- [x] Repeat the independent knowledge-base audit and verify all seven fixes in practice (2026-12-19) — [launch instructions](personal/knowledge/log/2026-11-19-knowledge-base-independent-audit-fixes.md#run-the-independent-codex-audit). Closed 2026-12-20 after a delegated read-only review of all seven fixes. The clean profile passed the startup context check. The user chose to proceed without a separate CLI login. [Results](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#seven-fixes).
+- [ ] due 2027-03-20: Repeat the independent knowledge-base audit — [launch instructions](personal/knowledge/log/2026-11-19-knowledge-base-independent-audit-fixes.md#run-the-independent-codex-audit), [src](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#status-and-risks). Use a clean Codex profile and read-only access. After this review, set the next full audit reminder three months out. Review affected behavior separately after substantial changes to sync, access rules, or secret handling.
+- [x] Preserve sync notes appended while the daily commit is being prepared (2026-12-20) — [src](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#preserve-newly-appended-sync-notes), [implementation and tests](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#implementation-on-december-20).
+- [x] Check every address match in portable notes (2026-12-20) — [src](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#inspect-every-address-match-in-portable-notes), [implementation and tests](personal/knowledge/log/2026-12-20-knowledge-base-december-audit-followup.md#implementation-on-december-20).
 
 - [x] Integrate graphyfi into the knowledge base (2026-11-18) — [decision](personal/knowledge/log/2026-11-18-knowledge-base-graphyfi.md#adoption-decision). Closed by the user on 2026-11-19 after the pilots. Adoption declined.
 - [x] Update the knowledge-base setup guide for another PC against the current tools, prerequisites, and setup steps (2026-11-18) — [guide](general/knowledge/knowledge-base/setup-another-pc.md), [verification](personal/knowledge/log/2026-11-18-knowledge-base-setup-guide-audit.md), [maintenance rule](general/knowledge/README.md#task-context-selection)

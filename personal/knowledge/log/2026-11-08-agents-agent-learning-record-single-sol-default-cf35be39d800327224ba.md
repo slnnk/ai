@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-15
+checked: 2026-12-20
 tags: [agents, learning]
 ---
 # Agent learning: single-sol-default
@@ -12,7 +12,7 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
-  "counterexample": "Delegate checking Codex CLI ! support in the official documentation to Sol. For a plain TODO listing, Astra runs the known helper directly.",
+  "counterexample": "At 70% remaining, run a short check directly in Astra. At 25% remaining, that same check goes to the one Sol executor. A plain TODO listing can still use its standalone helper.",
   "created": "2026-11-08T22:20:10.589717+00:00",
   "decisions": [
     {
@@ -44,6 +44,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "source": "2026-12-15 Codex CLI ! support discussion: the user asked to prevent Astra from doing six research tool calls under the short-action exception and approved delegating technical execution of any length to the Sol executor.",
       "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
       "when": "A Codex task requires technical execution, even a single short check."
+    },
+    {
+      "at": "2026-12-19T22:54:15.107252+00:00",
+      "counterexample": "At 70% remaining, run a short check directly in Astra. At 25% remaining, that same check goes to the one Sol executor. A plain TODO listing can still use its standalone helper.",
+      "decision": "adopted",
+      "exception": "Explicit user overrides and task exceptions take precedence. Standalone local reports, independent review, project rules and approval gates apply in every mode; subagents never delegate. Without the current hook marker, use the bounded local selector once; soft if unavailable.",
+      "expected": "Astra owns planning, approvals and final results. When the weekly allowance remaining exceeds 60%, Astra executes directly. At more than 30% through 60% or when unavailable, Astra handles short work directly and uses one Sol for substantial work. At 0% through 30%, delegate technical work including short checks to one Sol; respect service limits at 0%. Reuse the executor and retain approval and review rules.",
+      "revision": 5,
+      "source": "User approved weekly Codex delegation modes on 2026-12-20 after the paired pilot. Evidence: personal/knowledge/log/2026-12-20-agents-codex-weekly-delegation.md.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
+      "when": "The main Codex agent selects execution for the current prompt."
     }
   ],
   "evaluations": [
@@ -103,8 +114,8 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/general/knowledge/README.md"
     }
   ],
-  "exception": "The main agent can run known helpers for standalone local reports. Explicit user overrides and task-specific exceptions take precedence. If the role is unavailable, request the same model and effort when supported. Otherwise disclose the limitation and proceed locally.",
-  "expected": "Keep analysis, planning, approvals, decisions, required instruction reads, evidence review and the final answer with GPT-6.3 Astra medium. Delegate even short technical checks, research, web and documentation lookups, commands, edits and tests to one GPT-6.2 Sol medium sol_executor. Reuse it for follow-ups. Preserve approvals and the independent review rule.",
+  "exception": "Explicit user overrides and task exceptions take precedence. Standalone local reports, independent review, project rules and approval gates apply in every mode; subagents never delegate. Without the current hook marker, use the bounded local selector once; soft if unavailable.",
+  "expected": "Astra owns planning, approvals and final results. When the weekly allowance remaining exceeds 60%, Astra executes directly. At more than 30% through 60% or when unavailable, Astra handles short work directly and uses one Sol for substantial work. At 0% through 30%, delegate technical work including short checks to one Sol; respect service limits at 0%. Reuse the executor and retain approval and review rules.",
   "key": "single-sol-default",
   "kind": "explicit",
   "layer": "personal",
@@ -120,14 +131,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 4,
+  "revision": 5,
   "scope": "global",
-  "summary": "Codex defaults to Astra medium for planning and decisions and one Sol medium executor for technical work of any length.",
+  "summary": "Codex applies the current weekly allowance mode to decide whether Astra works directly or uses one Sol executor.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/knowledge/README.md#economical-tool-use",
   "task_id": "",
-  "updated": "2026-12-15T03:35:36.417657+00:00",
+  "updated": "2026-12-19T22:54:15.107252+00:00",
   "version": 1,
-  "when": "A Codex task requires technical execution, even a single short check."
+  "when": "The main Codex agent selects execution for the current prompt."
 }
 ```

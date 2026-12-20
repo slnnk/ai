@@ -10,6 +10,7 @@
 - [Test evidence](#test-evidence)
 - [Baseline difficulty check](#baseline-difficulty-check)
 - [Pair preflight](#pair-preflight)
+- [Evaluation replay check](#evaluation-replay-check)
 - [Recurring work](#recurring-work)
 - [Daily improvement checks](#daily-improvement-checks)
 - [Task metrics and daily review](#task-metrics-and-daily-review)
@@ -203,6 +204,22 @@ command only. A successful subset cannot support a full-suite claim. If a
 test is skipped, give passed and skipped counts separately. A conflicting
 count, changed input or unknown result needs correction or a new authorized run.
 
+To establish that a rerun actually replaced the previous attempt for the
+same task ID, capture the ID before launching it. The example uses the
+`evidence`, `scope` and `suite` arrays above.
+
+```bash
+previous=$("${evidence[@]}" attempt --task-id example-work) &&
+  "${evidence[@]}" run "${scope[@]}" -- "${suite[@]}" &&
+  "${evidence[@]}" check "${scope[@]}" --after-attempt "$previous" --passed 8 --skipped 1 -- "${suite[@]}"
+```
+
+Capture the baseline again before each rerun, including after a failed attempt.
+The checked receipt must directly follow that ID and still match the exact
+suite, inputs and counts. Use an ordinary `check` to confirm previously
+recorded evidence. On a first run with no previous receipt, use the normal
+run and check sequence.
+
 Only direct unittest and pytest invocations with one recognized summary can
 produce a receipt. For other runners, unsupported summaries, or tests run
 outside the helper, verify the latest evidence manually using the same
@@ -307,6 +324,48 @@ identical prompts are valid for a model-only change. An extra model change in
 a prompt experiment blocks the pair. Only `repeat` permits fully identical
 inputs. The helper cannot prove that a client honored its settings or a model
 used the supplied rules.
+
+## Evaluation replay check
+
+Before a larger evaluation batch with a changed scorer or tool wrapper, use
+three saved cases with expected verdicts fixed in advance. Use one case with
+the required tool succeeding, one without its call and one with its failed
+execution. Feed the cases through the same wrapper and scorer used by the
+batch. Use recorded inputs at the model and tool boundary. Keep this callback
+offline and verify separately that a deliberately broken wrapper or scorer
+blocks the check.
+
+```python
+from agent_preflight import EvaluationCheck, check_evaluation, run_pair
+
+evaluation = EvaluationCheck(evaluate_saved_trace, {
+    "valid": saved_required_tool_success,
+    "missing_required_tool": saved_trace_without_call,
+    "tool_error": saved_required_tool_failure,
+})
+```
+
+For a paired batch, pass the check to the existing driver.
+
+```python
+results = run_pair(
+    left_json, right_json, task_id=task_id, pair_id=pair_id,
+    change="rules", launch=launch_snapshot, evaluation_check=evaluation,
+)
+```
+
+For a non-paired batch, call the check before dispatch.
+
+```python
+check_evaluation(evaluation)
+```
+
+The callback must return the actual verdict as one of the three exact labels.
+Map the scorer's actual result if needed. The expected label belongs in the
+case table and stays outside the callback input. An incomplete specification,
+exception or unexpected verdict raises `Blocked`. Stop before dispatch and
+correct the mismatch. This check covers the evaluator's handling of those
+cases. Pair preflight still checks the launch inputs for paired experiments.
 
 ## Recurring work
 

@@ -20,6 +20,12 @@ refresh_codex_role() {
   python3 -B "${BASH_SOURCE[0]%/*}/codex_role_sync.py" --root "$AI_ROOT" ||
     log "Sol executor profile refresh incomplete (Git sync continues)"
 }
+lock_notes_fd() {
+  # The subshell keeps descriptor 8 open while it reads or appends.
+  python3 -B -c 'import fcntl, signal
+signal.alarm(20)
+fcntl.flock(8, fcntl.LOCK_EX)'
+}
 if already_synced; then refresh_codex_role; exit 0; fi
 
 # Lock the open root directory, including across simultaneous hook and fallback runs.
@@ -47,7 +53,8 @@ if [ "$age" -ge 7 ] && mkdir -p "$USAGE_DIR" \
   mv "$USAGE_DIR/$TODAY.txt.tmp" "$USAGE_DIR/$TODAY.txt"
   brief=$(python3 general/scripts/token_usage.py --days 7 --brief 2>/dev/null)
   log "weekly $brief (personal/usage/$TODAY.txt)"
-  echo "- knowledge-base: weekly $brief, report personal/usage/$TODAY.txt" >> "$NOTES"
+  (lock_notes_fd && printf '%s\n' "- knowledge-base: weekly $brief, report personal/usage/$TODAY.txt" >&8) \
+    8>> "$NOTES" || log "weekly usage summary could not be recorded"
 else
   rm -f "$USAGE_DIR/$TODAY.txt.tmp"
 fi
@@ -115,15 +122,39 @@ commit_changes() (
   0) log "nothing to commit" ;;
   1)
     MSG="$TEMP/message"
+    SNAPSHOT="$TEMP/sync-notes"
+    if [ -f "$NOTES" ]; then
+      (lock_notes_fd && cat <&8) 8< "$NOTES" > "$SNAPSHOT" || fail "snapshot sync notes"
+    fi
     set -o pipefail
-    git diff --cached --name-status | python3 general/scripts/ai_sync_message.py "$TODAY" "$NOTES" > "$MSG" \
+    git diff --cached --name-status | python3 general/scripts/ai_sync_message.py "$TODAY" "$SNAPSHOT" > "$MSG" \
       || fail "compose commit message"
     python3 general/scripts/kb_lint.py --commit-message "$MSG" || fail "commit message check; see .sync-notes and changed-note titles"
     [ "$(git symbolic-ref -q HEAD)" = refs/heads/main ] || fail "current branch changed during sync"
     git commit -q --cleanup=verbatim -F "$MSG" || fail "git commit"
     mv -f -- "$GIT_INDEX_FILE" "$INDEX" || fail "install committed Git index"
     log "$(head -1 "$MSG")"
-    if [ -f "$NOTES" ]; then : > "$NOTES" || fail "clear recorded sync notes"; fi
+    if [ -s "$SNAPSHOT" ]; then
+      # Use the same inode lock as appenders. Retain the bytes added during commit.
+      python3 -B - "$NOTES" "$SNAPSHOT" <<'PY' || fail "consume recorded sync notes; review before retrying"
+import fcntl
+from pathlib import Path
+import signal
+import sys
+
+snapshot = Path(sys.argv[2]).read_bytes()
+with Path(sys.argv[1]).open("r+b") as notes:
+    signal.alarm(20)
+    fcntl.flock(notes, fcntl.LOCK_EX)
+    signal.alarm(0)
+    if notes.read(len(snapshot)) != snapshot:
+        sys.exit("ai-sync: notes prefix changed after the snapshot; leaving notes intact")
+    suffix = notes.read()
+    notes.seek(0)
+    notes.write(suffix)
+    notes.truncate()
+PY
+    fi
     ;;
   *) fail "inspect staged changes" ;;
   esac

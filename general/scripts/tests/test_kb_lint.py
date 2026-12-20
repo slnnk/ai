@@ -75,6 +75,19 @@ class LanguageTests(unittest.TestCase):
         self.assertIn("E leak", result.stdout)
         self.assertNotIn("frontmatter", result.stdout)
 
+    def test_allowed_address_does_not_hide_later_disallowed_match(self):
+        result = self.lint("`192.168.0.1`, `192.168.2.3`, `192.168.2.4`",
+                           layer="general", filename="README.md", header="")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("company identifier '192.168.2.3'", result.stdout)
+        self.assertEqual(result.stdout.count("E leak"), 1)
+
+    def test_portable_readme_allows_multiple_allowed_addresses(self):
+        result = self.lint("`192.168.0.1`, `192.168.1.1` and `172.17.0.2`",
+                           layer="general", filename="README.md", header="")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("E leak", result.stdout)
+
 
 class ReferenceTests(unittest.TestCase):
     def setUp(self):

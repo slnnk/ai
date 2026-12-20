@@ -3,6 +3,7 @@
 
 Use the same task ID across attempts, even for subsets. Run and check require
 the exact command after -- and explicit inputs including tests and sources.
+Use attempt before a rerun and check --after-attempt to verify the new run.
 No shell, transcript inspection, stored commands, source text or test logs.
 """
 import argparse
@@ -90,11 +91,28 @@ def save(path, data):
     learning.atomic_write(path, json.dumps(data, sort_keys=True) + '\n')
 
 
+def attempt_id(value):
+    if not isinstance(value, str) or re.fullmatch(r'[0-9a-f]{32}', value) is None:
+        raise ValueError('invalid test attempt ID')
+    return value
+
+
+def receipt_attempt(path):
+    receipt = json.loads(path.read_text())
+    if not isinstance(receipt, dict) or receipt.get('version') != 1:
+        raise ValueError('invalid test receipt')
+    return attempt_id(receipt.get('attempt'))
+
+
 def run(path, args, command):
     # Invalidate first, including on launch errors and interruption. Never hold
     # a writer lock across a subprocess or let an older run replace a newer one.
     receipt = dict(version=1, attempt=uuid.uuid4().hex, started=stamp(), status='unfinished')
     with learning.locked(path):
+        try:
+            receipt['previous_attempt'] = receipt_attempt(path)
+        except (FileNotFoundError, ValueError):
+            pass
         save(path, receipt)
     runner = suite(command)
     receipt.update(command=identity(command, args.context), inputs=inputs(args.input))
@@ -134,6 +152,11 @@ def check(path, args, command):
             raise ValueError('invalid test receipt')
         if receipt.get('status') != 'verified' or receipt.get('exit') != 0:
             raise ValueError('latest test attempt is not verified')
+        if args.after_attempt is not None:
+            previous = attempt_id(args.after_attempt)
+            if (attempt_id(receipt.get('attempt')) == previous
+                    or receipt.get('previous_attempt') != previous):
+                raise ValueError('no verified rerun directly after the supplied attempt')
         if receipt['command'] != identity(command, args.context):
             raise ValueError('different suite, selection or execution context')
         if receipt['inputs'] != inputs(args.input):
@@ -150,6 +173,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir', type=Path, default=Path.home() / 'ai-data/agent-metrics')
     commands = parser.add_subparsers(dest='action', required=True)
+    attempt = commands.add_parser('attempt', help='read the latest attempt ID before a rerun')
+    attempt.add_argument('--task-id', required=True)
     for action in ('run', 'check'):
         p = commands.add_parser(action)
         p.add_argument('--task-id', required=True)
@@ -159,13 +184,17 @@ def main(argv=None):
         if action == 'check':
             p.add_argument('--passed', type=int, required=True)
             p.add_argument('--skipped', type=int, required=True)
+            p.add_argument('--after-attempt', help='require a verified run immediately after this attempt')
         p.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
-    command = args.command[1:] if args.command[:1] == ['--'] else args.command
     if not args.task_id.strip():
         parser.error('empty task ID')
     path = args.data_dir.expanduser().resolve() / 'tests' / (fingerprint(args.task_id) + '.json')
     try:
+        if args.action == 'attempt':
+            print(receipt_attempt(path))
+            return 0
+        command = args.command[1:] if args.command[:1] == ['--'] else args.command
         return (run if args.action == 'run' else check)(path, args, command)
     except (OSError, KeyError, TypeError, RuntimeError, ValueError) as error:
         reason = str(error) if type(error) is ValueError else 'unavailable or invalid test evidence'

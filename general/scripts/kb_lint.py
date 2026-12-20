@@ -388,11 +388,11 @@ def main():
         # leaks: general layer only
         if rel.parts[0] == "general" and (f.name == "README.md" or f.name not in SKIP_NAMES):
             # code blocks count too: recipes must be publishable as is
-            for r in leak_res:
-                m = r.search(text)
-                if m and not any(a.search(m.group(0)) for a in LEAK_ALLOW_RES):
-                    err(f, "leak", f"company identifier '{m.group(0)}'")
-                    break
+            matches = (m.group(0) for r in leak_res for m in r.finditer(text))
+            leak = next((value for value in matches
+                         if not any(a.fullmatch(value) for a in LEAK_ALLOW_RES)), None)
+            if leak is not None:
+                err(f, "leak", f"company identifier '{leak}'")
 
         if f == AI_ROOT / "TODO.md":
             from todo_lint import findings

@@ -43,9 +43,65 @@ class PreflightTests(unittest.TestCase):
                                    '--source', str(self.note), '--evidence', 'test fixture', *args])
         self.assertEqual(result, 0)
 
-    def run_case(self, change, key='private-case', launch=None):
+    def run_case(self, change, key='private-case', launch=None, **options):
         return gate.run_pair(self.left, self.right, task_id='experiment', pair_id=key, change=change,
-                             root=self.root, launch=launch or self.calls.append)
+                             root=self.root, launch=launch or self.calls.append, **options)
+
+    def test_evaluation_replays_real_paths_and_blocks_both_faults(self):
+        cases = {
+            'valid': [('check', 0)],
+            'missing_required_tool': [('unrelated', 0)],
+            'tool_error': [('check', 1)],
+        }
+        order = []
+
+        def wrap(trace, *, drop_failures):
+            return {name: code for name, code in trace if not drop_failures or code == 0}
+
+        def score(outcomes, *, accept_missing):
+            if 'check' not in outcomes:
+                return 'valid' if accept_missing else 'missing_required_tool'
+            return 'tool_error' if outcomes['check'] else 'valid'
+
+        def evaluator(*, drop_failures=False, accept_missing=False):
+            def evaluate(trace):
+                order.append('evaluate')
+                return score(wrap(trace, drop_failures=drop_failures), accept_missing=accept_missing)
+            return gate.EvaluationCheck(evaluate, cases)
+
+        for label, check, mismatch in (
+            ('wrapper', evaluator(drop_failures=True), 'tool_error'),
+            ('scorer', evaluator(accept_missing=True), 'missing_required_tool'),
+        ):
+            with self.subTest(label=label), self.assertRaisesRegex(gate.Blocked, mismatch):
+                self.run_case('repeat', key=label, evaluation_check=check)
+            self.assertFalse(self.calls)
+
+        order.clear()
+        gate.check_evaluation(evaluator())
+        self.assertEqual(order, ['evaluate'] * 3)
+        order.clear()
+        self.run_case('repeat', launch=lambda _: order.append('launch'), evaluation_check=evaluator())
+        self.assertEqual(order, ['evaluate'] * 3 + ['launch'] * 2)
+
+    def test_explicit_missing_cases_callback_or_evaluator_error_block_dispatch(self):
+        cases = {outcome: None for outcome in gate.EVALUATION_OUTCOMES}
+
+        def broken(_):
+            raise RuntimeError('private callback error')
+
+        checks = (
+            (None, 'requires a callback'),
+            (gate.EvaluationCheck(broken, {'valid': None}), 'requires a callback'),
+            (gate.EvaluationCheck(None, cases), 'requires a callback'),
+            (gate.EvaluationCheck(broken, cases), 'callback failed on valid case'),
+            (gate.EvaluationCheck(lambda _: True, cases), 'verdict mismatch on valid case'),
+        )
+        for number, (check, message) in enumerate(checks):
+            with self.subTest(number=number), self.assertRaisesRegex(gate.Blocked, message) as error:
+                self.run_case('repeat', key=f'incomplete-{number}', evaluation_check=check)
+            self.assertNotIn('private', str(error.exception))
+            self.assertFalse(self.calls)
 
     def update(self, **fields):
         self.right.write_text(json.dumps(dict(self.spec, **fields)))

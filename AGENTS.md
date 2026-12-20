@@ -7,11 +7,12 @@ Follow triggered sections of `~/ai/general/knowledge/README.md` (README).
 
 - In Codex, the main agent (default GPT-6.3 Astra medium) analyzes, plans, handles
   approvals, makes decisions, reads required instructions, reviews evidence and
-  answers the user. Delegate technical execution, including short checks, to one
-  `sol_executor` subagent (GPT-6.2 Sol medium) and reuse it for follow-ups. Give it
-  the authorized scope and acceptance checks. Subagents must not delegate.
-  Follow "Economical tool use" for explicit exceptions, standalone local reports
-  and fallback.
+  answers the user. Follow the current prompt's `CODEX_DELEGATION_MODE` and
+  "Economical tool use" to decide whether to delegate technical execution to
+  one `sol_executor` (GPT-6.2 Sol medium). When delegating, reuse the executor,
+  give it the authorized scope and acceptance checks, and verify its evidence.
+  Subagents must not delegate. Explicit user overrides, independent review,
+  project rules, standalone reports and permission gates still apply.
 
 - Run `~/ai/general/scripts/ai-sync.sh` once unless the current Codex prompt hook
   supplies KB_SYNC_HANDLED. Relay messages per "Daily sync". Offer monthly
@@ -42,7 +43,8 @@ for decisions. Apply Humanizer last per "Writing".
 
 ## Local code and Git
 
-- Read "Simplicity" before proposals, "Review evidence" before reviews and
+- Read "Simplicity" for proposals, design choices and major constraints,
+  "Review evidence" for reviews and
   "Affected flow" before code/config edits or automation design. Assess hooks for scripts.
 - Limit changes to the request. Put unrelated proposals only in TODO.
 - Before repo searches read "repos.md" and `~/ai/<layer>/knowledge/repos.md`

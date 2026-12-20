@@ -27,14 +27,18 @@ class EvidenceTests(unittest.TestCase):
         self.command = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', str(self.src)]
         self.state = self.root / 'data'
 
-    def invoke(self, action, counts=(1, 1), cmd=None, expected=0, context=''):
-        args = ['--data-dir', str(self.state), action, '--task-id', 'experiment',
-                '--input', str(self.src), '--context', context]
+    def invoke(self, action, counts=(1, 1), cmd=None, expected=0, context='',
+               task='experiment', after_attempt=None):
+        args = ['--data-dir', str(self.state), action, '--task-id', task]
+        if action != 'attempt':
+            args += ['--input', str(self.src), '--context', context]
         if action == 'check':
             args += ['--passed', str(counts[0]), '--skipped', str(counts[1])]
+            if after_attempt is not None:
+                args += ['--after-attempt', after_attempt]
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            code = evidence.main(args + ['--'] + (cmd or self.command))
+            code = evidence.main(args if action == 'attempt' else args + ['--'] + (cmd or self.command))
         self.assertEqual(code, expected, output.getvalue())
         return output.getvalue()
 
@@ -48,6 +52,31 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn('different suite', self.invoke('check', expected=2))
         self.invoke('check', cmd=narrower, context='different', expected=2)
         self.invoke('check', cmd=narrower)
+
+    def test_explicit_rerun_checks_the_immediate_attempt_under_the_same_task(self):
+        self.invoke('attempt', expected=2)
+        self.assertFalse(self.state.exists())
+        self.invoke('run')
+        previous = self.invoke('attempt').strip()
+        self.invoke('run', task='other')
+        foreign = self.invoke('attempt', task='other').strip()
+        self.assertIn('invalid test attempt ID',
+                      self.invoke('check', expected=2, after_attempt='not-an-id'))
+        self.assertIn('directly after',
+                      self.invoke('check', expected=2, after_attempt=previous))
+        self.invoke('check')
+        self.assertEqual(self.invoke('attempt').strip(), previous)
+
+        self.invoke('run')
+        current = self.invoke('attempt').strip()
+        self.assertNotEqual(current, previous)
+        self.invoke('check', after_attempt=previous)
+        self.assertEqual(self.invoke('attempt').strip(), current)
+        for wrong in (current, foreign, '1' * 32):
+            self.assertIn('directly after', self.invoke('check', expected=2, after_attempt=wrong))
+        self.invoke('run')
+        self.invoke('check', expected=2, after_attempt=previous)
+        self.invoke('check', after_attempt=current)
 
     def test_changed_sources_membership_and_unrelated_bookkeeping(self):
         self.invoke('run')
@@ -82,6 +111,20 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(json.loads(path.read_text())['status'], 'unfinished')
         path.write_text('{')
         self.invoke('check', expected=2)
+        self.invoke('attempt', expected=2)
+        self.invoke('run')
+        self.invoke('check')
+
+    def test_legacy_receipt_checks_and_can_start_rerun_tracking(self):
+        self.invoke('run')
+        path, = self.state.rglob('*.json')
+        receipt = json.loads(path.read_text())
+        receipt.pop('previous_attempt', None)
+        path.write_text(json.dumps(receipt))
+        self.invoke('check')
+        previous = self.invoke('attempt').strip()
+        self.invoke('run')
+        self.invoke('check', after_attempt=previous)
 
     def test_changes_during_run_invalidate_result(self):
         self.test.write_text("from pathlib import Path\nPath(__file__).write_text('')\n" + self.test.read_text())

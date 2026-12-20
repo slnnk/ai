@@ -18,6 +18,11 @@ HOME = ROOT.parent
 DATA = HOME / "ai-data"
 STATE = DATA / "codex-maintenance"
 SCRIPTS = ROOT / "general/scripts"
+# The registered hook runs Python with -I, which omits the script directory.
+sys.path.insert(0, str(SCRIPTS))
+import codex_delegation
+import session_pilot
+
 GIT_SYNC = SCRIPTS / "ai_git_sync.sh"
 PATCH = re.compile(r"^\*\*\* (?:Add File|Update File|Move to|Delete File): (.+)$", re.M)
 INSTRUCTIONS = {"AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"}
@@ -196,7 +201,12 @@ def session_start(event, state):
 def submit(event, path, state):
     turn = event["turn_id"]
     if state.get("turn") == turn and state.get("start"):
-        return output("UserPromptSubmit", "KB_SYNC_HANDLED for this prompt. No repeat sync.")
+        mode = state.get("delegation_mode")
+        if mode not in codex_delegation.MODES:
+            mode = "soft"
+        return output("UserPromptSubmit", "KB_SYNC_HANDLED for this prompt. No repeat sync.\n"
+                      + codex_delegation.context(mode))
+    codex_delegation.schedule_refresh()
     lines = ["KB_SYNC_HANDLED for this prompt only. Do not run ai-sync.sh again."]
     with (STATE / "sync.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -213,6 +223,8 @@ def submit(event, path, state):
         if not stamp.is_file() or stamp.read_text().strip() != dt.date.today().isoformat():
             lines.append("Daily sync receipt missing or stale. Check --status.")
     due = pending()
+    if pilot := session_pilot.reminder():
+        lines.append(pilot)
     # Extra status, reminders, failures and action requests are never repeat candidates.
     protected = any(not line.startswith(("agent-metrics: daily analysis pending:",
                                          "agent-metrics: usage reference:",
@@ -220,9 +232,14 @@ def submit(event, path, state):
                     for line in lines[1:])
     if due:
         lines.append("Review pending in order: " + ", ".join(due) + ". Follow Daily sync.")
-    save(path, dict(turn=turn, start=fingerprint(), tasks=state.get("tasks", {})))
+    mode = codex_delegation.current_mode()
+    save(path, dict(turn=turn, start=fingerprint(), tasks=state.get("tasks", {}), delegation_mode=mode))
     observe_pending(event, "submit", due, protected)
-    return output("UserPromptSubmit", "\n".join(lines))
+    lines.append(codex_delegation.context(mode))
+    result = output("UserPromptSubmit", "\n".join(lines))
+    if notice := codex_delegation.transition(state.get("delegation_mode"), mode):
+        result["systemMessage"] = notice
+    return result
 
 
 def post_edit(event, path, state):

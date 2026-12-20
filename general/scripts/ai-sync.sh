@@ -10,8 +10,8 @@
 #
 # Commit message: subject lists the touched areas (company, general/<tech>, ...);
 # body groups distinct final work summaries by system, followed by file counts
-# and up to eight reference notes. .sync-notes is emptied after the
-# commit. Agents append with:  echo "- <system>: <what changed and why>" >> ~/ai/.sync-notes
+# and up to eight reference notes. After commit, sync removes the recorded
+# notes and preserves newer entries.
 #
 # Usage:
 #   ai-sync.sh            run if not yet run today
@@ -35,7 +35,6 @@ set -u
 SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)" || exit 1
 AI_ROOT="${AI_ROOT:-$HOME/ai}"
 STATE="$AI_ROOT/.last-sync"
-NOTES="$AI_ROOT/.sync-notes"   # one final result/reason/check/risk line per task, cleared after commit
 TODAY="$(date +%F)"
 FORCE=0; DRY=0
 

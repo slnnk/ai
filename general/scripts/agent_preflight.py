@@ -3,19 +3,47 @@
 
 The CLI checks and records only. Use run_pair in a trusted experiment driver
 to dispatch the exact snapshots that passed. No commands come from the files.
+Use check_evaluation to check a changed evaluator on saved cases before a batch.
 """
 import argparse
+from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from typing import Callable
 
 import agent_metrics as metrics
 
 
 class Blocked(ValueError):
     """No launch has been authorized by this check."""
+
+
+EVALUATION_OUTCOMES = ('valid', 'missing_required_tool', 'tool_error')
+_NO_EVALUATION_CHECK = object()
+
+
+@dataclass(frozen=True, repr=False)
+class EvaluationCheck:
+    evaluate: Callable
+    cases: Mapping
+
+
+def check_evaluation(check):
+    """Run the actual evaluator on replay data, failing closed before dispatch."""
+    if (not isinstance(check, EvaluationCheck) or not callable(check.evaluate)
+            or not isinstance(check.cases, Mapping)
+            or set(check.cases) != set(EVALUATION_OUTCOMES)):
+        raise Blocked('evaluation check requires a callback and valid, missing_required_tool and tool_error cases')
+    for expected in EVALUATION_OUTCOMES:
+        try:
+            actual = check.evaluate(check.cases[expected])
+        except Exception:
+            raise Blocked(f'evaluation callback failed on {expected} case') from None
+        if type(actual) is not str or actual != expected:
+            raise Blocked(f'evaluation verdict mismatch on {expected} case')
 
 
 @dataclass(frozen=True, repr=False)
@@ -124,9 +152,11 @@ def checked_pair(left, right, *, task_id, pair_id, change, root=Path.home() / 'a
     return a, b
 
 
-def run_pair(left, right, *, launch, **options):
+def run_pair(left, right, *, launch, evaluation_check=_NO_EVALUATION_CHECK, **options):
     """Dispatch only after both inputs and the metrics write have passed."""
     a, b = checked_pair(left, right, **options)
+    if evaluation_check is not _NO_EVALUATION_CHECK:
+        check_evaluation(evaluation_check)
     return launch(a), launch(b)
 
 
