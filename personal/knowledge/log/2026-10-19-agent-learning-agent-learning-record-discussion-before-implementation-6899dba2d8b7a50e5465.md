@@ -1,7 +1,7 @@
 ---
 system: agent-learning
 status: verified
-checked: 2026-12-15
+checked: 2026-12-21
 tags: [agents, learning]
 ---
 # Agent learning: discussion-before-implementation
@@ -12,8 +12,21 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
+  "counterexample": "Display the agreed review date immediately. Do not move the review or extend the pilot on that basis.",
   "created": "2026-10-19T17:58:36.430614+00:00",
-  "decisions": [],
+  "decisions": [
+    {
+      "at": "2026-12-20T21:46:10.710081+00:00",
+      "counterexample": "Display the agreed review date immediately. Do not move the review or extend the pilot on that basis.",
+      "decision": "adopted",
+      "exception": "Clarify ambiguity and retain separate approvals for changes in scope, deadlines, decisions or external state.",
+      "expected": "Apply and verify obvious reversible corrections within authorized work without waiting for another request. Discussion alone grants no new implementation or external permissions.",
+      "revision": 2,
+      "source": "Codex 2026-12-21, session review TODO. The agent proposed showing the known date but left the misleading title unchanged. The user explicitly said a separate request was unnecessary and agents should act more independently.",
+      "target": "/home/slnnk/ai/AGENTS.md",
+      "when": "Feedback identifies a clear problem in existing authorized work, including a misleading TODO title."
+    }
+  ],
   "evaluations": [
     {
       "at": "2026-11-12T08:12:04.091143+00:00",
@@ -527,9 +540,24 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "personal/knowledge/log/2026-12-15-agents-instruction-scope.md: read-only triage followed by explicit selection of item 5. Only that proposal was implemented.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-20T21:47:47.363143+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261221-todo-51fd6a5c8ad1-feedback",
+      "expected": "Apply and verify obvious reversible corrections within authorized work without waiting for another request. Discussion alone grants no new implementation or external permissions.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "Codex 2026-12-21. Checked the December 16 decision for 51fd6a5c8ad1 and immediately corrected the rendered TODO title to show the trigger and absence of a date. Verified via todo.py without changing the decision.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
-  "expected": "Investigate and prepare the requested plan; start implementation after the user requests it.",
+  "exception": "Clarify ambiguity and retain separate approvals for changes in scope, deadlines, decisions or external state.",
+  "expected": "Apply and verify obvious reversible corrections within authorized work without waiting for another request. Discussion alone grants no new implementation or external permissions.",
   "key": "discussion-before-implementation",
   "kind": "explicit",
   "layer": "personal",
@@ -545,13 +573,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 1,
+  "revision": 2,
   "scope": "global",
-  "summary": "Discussion and planning do not authorize implementation.",
+  "summary": "Act on clear feedback within authorized work while preserving implementation approvals.",
   "system": "agent-learning",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-15T02:12:34.861622+00:00",
-  "version": 1
+  "updated": "2026-12-20T21:47:47.363143+00:00",
+  "version": 1,
+  "when": "Feedback identifies a clear problem in existing authorized work, including a misleading TODO title."
 }
 ```

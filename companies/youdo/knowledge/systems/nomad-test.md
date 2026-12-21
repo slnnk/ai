@@ -551,6 +551,10 @@ User reopened Cerberus2 and explicitly selected empty databases for all stands. 
 
 Cerberus follow-up: approved patch published as13a23b1/[MR114](https://gitlab.youdo.sg/sysadmins/automation-test-yandex/-/merge_requests/114), explicitly approved merge completed master248bf03e. Remote master matches reviewed file; all16unrelated MSSQL paths preserved. Build/deploy not yet triggered.
 
+### C2C pgvector (2026-12-21)
+
+[DevOps-947](../log/2026-12-21-nomad-test-devops-947-pgvector.md) installed pgvector 0.6.0 on test PostgreSQL 16.16 without restart. Extension creation verified as postgres in a scratch database.
+
 ### C2C connection capacity1000 effective (2026-10-15)
 
 User-requested PostgreSQL max_connections500->1000 applied on10.18.26.39, postgresql@16-main restart4.362s, SQL confirms1000/no pending restart. PgBouncer max_client_conn500->1000 effective via reload/PID unchanged; softnofile2048 runtime+persistent, hard524288 retained. Auth/pool mode/backend limits unchanged. Cerberus rollout capacity failures led to change; five jobs needed recovery after PG restart. [Evidence](../log/2026-10-15-postgresql-c2c-connection-limits-1000.md).

@@ -1,0 +1,27 @@
+Token usage, last 7 days (since 2026-12-14)
+agent   project                            model                sess   fresh  c.read c.write     out
+codex   ~                                  gpt-6.2-sol            38    7.0M  860.6M       0    1.3M
+codex   ~                                  gpt-6.3-astra          60    5.3M  705.6M       0    1.1M
+total                                                             98   12.3M 1566.2M       0    2.4M
+
+Top 5 sessions by input (fresh + cache read + cache write):
+  2026-12-15 14:49  codex   388.4M in   475k out  ~  01a27a2e
+  2026-12-15 14:49  codex   218.8M in   136k out  ~  01a27bf4
+  2026-12-14 22:00  codex   187.4M in   238k out  ~  01a27692
+  2026-12-15 14:49  codex   186.6M in    99k out  ~  01a27a2d
+  2026-12-14 22:28  codex   115.3M in   180k out  ~  01a276ab
+
+Knowledge-base access (heuristic, see --help):
+agent   sess  kb_find   search    index     full  partial full KiB
+claude     0        0        0        0        0        0        0
+codex      0        0        0        0        0        0        0
+Codex parser coverage: 5527 wrappers, 0 shell sites, 0 static calls, 0 direct calls; 0 dynamic sites, 0 JS parse failures, 5527 wrappers unavailable, 0 invalid calls, 0 shell parse failures.
+Codex coverage is incomplete; excluded calls are not treated as zero KB access.
+KB counts describe static requested reads; full KiB is a current-file-size estimate, not token usage.
+Shell parsing is heuristic: dynamic paths, custom readers and runtime control flow may be missed.
+Advisory results (3+ identical full KB reads, command output over 40000 characters):
+  claude repeated KB read groups: 0 (matched full reads: 0)
+  claude large command results: 0 (observed: 0, max chars: 0)
+  codex repeated KB read groups: 0 (matched full reads: 0)
+  codex large command results: 0 (observed: 0, max chars: 0)
+Review intent before treating any signal as waste. Character counts do not measure token savings.

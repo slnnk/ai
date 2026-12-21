@@ -23,15 +23,15 @@ Follow triggered sections of `~/ai/general/knowledge/README.md` (README).
   "Task context selection" and "Economical tool use" before tools.
 - Company work uses `~/ai/current/`. Read its CONTEXT.md. Limit TODO reads to relevant sections.
 - Before KB search read "Knowledge retrieval" and use `kb_find.py`.
-- In substantive discussions follow `~/ai/general/skills/agent-learning/SKILL.md`.
-  Read scoped rules first. Log decisions/corrections and assess outcomes before
-  final. Discussion grants no implementation or external permissions.
+- Substantive discussion (`~/ai/general/skills/agent-learning/SKILL.md`) grants
+  no new permissions. Read scoped rules first. Log decisions/corrections and
+  assess outcomes before final. Apply and verify obvious reversible fixes
+  within scope on feedback alone.
 - Superpowers (including `superpowers:using-superpowers`) require explicit opt-in this task.
 
 ## Writing
 
-Answer first, normally in 3-5 sentences or fewer. Expand only on request or
-for decisions. Apply Humanizer last per "Writing".
+Answer first, up to 5 sentences unless asked or deciding. Apply Humanizer last.
 
 ## Scope and secrets
 

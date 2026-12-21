@@ -142,8 +142,8 @@ For weekly or monthly practice reminders from normal sync, follow
 [Practice reviews](references/practice-reviews.md). Process daily
 evidence first. Reading the queue does not complete a review. Keep adoption,
 experiments and external changes subject to separate approvals.
-When the user decides on a weekly recommendation or its implementation
-changes, [record the decision and result](references/practice-reviews.md#record-decisions-and-results)
+Decide rejections and deferrals without asking the user. For these decisions,
+implementation approvals and results, [update the record](references/practice-reviews.md#record-decisions-and-results)
 in the monitor and reconcile the central TODO.
 
 ## Verification and review

@@ -103,8 +103,10 @@ backlog and study decisions. Example with synthetic IDs:
 - rejected `333333333333` Replay recorder. The local check already locates the first difference.
 ~~~
 
-`proposed` needs the user's decision, `deferred` returns at monthly review, and
-`rejected` records why the agent recommends no change. All investigated queue
+Ask the user only about implementation proposals (`proposed`), including pilots.
+In weekly, additional and monthly reviews, decide and record `rejected` and
+`deferred` yourself without requesting confirmation. Give a reason for rejection
+or a concrete condition for reconsideration at monthly review. All investigated queue
 entries remain `reviewed`. These recommendations grant no permission.
 
 Weekly completion adds one dated task to `TODO.md` under `Knowledge base` with
@@ -126,12 +128,15 @@ report stays unchanged.
 
 ### Record decisions and results
 
-Weekly completion registers each recommendation with a pending user decision.
-On an explicit decision, record the affected items together in the local
-monitor. Update the same entries after a pilot or implementation. Use the
+Weekly completion initially registers all items as pending. In the same turn,
+record rejections and deferrals together in the local monitor. Cite the agent's
+assessment in the decision note and preserve any explicit user overrides.
+For a mixed report, leave only implementation proposals awaiting user approval.
+If all items are rejected or deferred, verify weekly closure and any monthly
+transfer without waiting for a reply. Update the same entries after a pilot or implementation. Use the
 report's due date or additional review ID, the exact study ID, the actual
 decision date and a local task log link with the evidence. Keep that decision date when only the
-implementation changes. If the user changes their decision, preserve the
+implementation changes. When a decision changes, preserve the
 earlier evidence in the task log and supply the new date.
 
 ```bash
@@ -143,7 +148,7 @@ Repeat `--item` for a batch. For `accepted` or `merged` (combined with
 another effort) use `not_started`, `pilot`, `partial` or `implemented`.
 Use `deferred` with `not_started` or `pilot`, and `rejected` with
 `not_applicable`. For deferrals and rejections link the decision note.
-Do not infer a decision from the original recommendation or from silence.
+Never infer implementation approval from a recommendation or silence.
 This command records evidence only and cannot authorize implementation.
 
 Read back with `decisions --due YYYY-MM-DD` without items. For additional

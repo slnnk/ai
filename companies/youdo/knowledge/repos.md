@@ -77,6 +77,7 @@ Current branch is not a property of the repository; do not record it.
 | `/home/slnnk/git/youdo-call-masking` | `git@gitlab.youdo.sg:youdo/microservices/youdo-call-masking.git` | Call masking service, test endpoints and Nomad deployment | automation-services | 2026-12-04 |
 | `/home/slnnk/git/vkcloud-tf` | `git@gitlab.youdo.sg:sysadmins/vkcloud-tf.git` | VK Cloud infrastructure. `test` manages test Nomad client VMs in `terraform/vkcloud-test`. `test-k8s` manages `vk-ms1-k8s-test` in `terraform/vk-ms1-k8s-test`. GitLab project 625 uses `TF_VAR_username`, `TF_VAR_password` and `TF_VAR_project_id`. | nomad-test | 2026-12-09 |
 | `/home/slnnk/git/youdo.webautotests` | `git@gitlab.youdo.sg:youdo/Test/youdo.webautotests.git` | C2C Web autotests and their environment profiles | dev-deployment | 2026-12-15 |
+| `/home/slnnk/git/youdo-matchmaking` | `git@gitlab.youdo.sg:youdo/microservices/youdo-matchmaking.git` | Matchmaking EF Core migrations and deployment configuration for DevOps-947 | postgresql | 2026-12-21 |
 
 ## Relationships
 

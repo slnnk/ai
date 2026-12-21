@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-18
+checked: 2026-12-21
 tags: [agents, learning]
 ---
 # Agent learning: practice-discovery-weekly-report-todo
@@ -12,7 +12,7 @@ Correction evidence and scoped application history. Canonical instructions remai
 
 ```agent-learning-json
 {
-  "counterexample": "When a new weekly report still needs decisions, keep its dated task open and start the next independent review on schedule.",
+  "counterexample": "For 41 rejections and nine deferrals, record all and close the weekly task without asking. If one item warrants a pilot, ask only about that pilot.",
   "created": "2026-12-15T02:01:44.465909+00:00",
   "decisions": [
     {
@@ -47,6 +47,17 @@ Correction evidence and scoped application history. Canonical instructions remai
       "source": "personal/knowledge/log/2026-12-18-agents-monthly-deferred-practices.md#task",
       "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
       "when": "Saving or following up on a weekly agent practice report."
+    },
+    {
+      "at": "2026-12-20T21:40:37.812464+00:00",
+      "counterexample": "For 41 rejections and nine deferrals, record all and close the weekly task without asking. If one item warrants a pilot, ask only about that pilot.",
+      "decision": "adopted",
+      "exception": "Respect explicit user overrides. Implementation and pilots still require approval.",
+      "expected": "Decide and record practice rejections and deferrals without confirmation. Ask only for implementation approval, including pilots. Reconcile each dated weekly TODO and consolidate deferred studies in the monthly task with report IDs, evidence, conditions and dates. Keep pending proposals and unfinished accepted work open.",
+      "revision": 5,
+      "source": "User direction after the 2026-12-21 weekly report decisions. Future rejections and deferrals need no user consent. Involve the user only for implementation.",
+      "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
+      "when": "Completing or following up on weekly, additional or monthly agent practice reviews."
     }
   ],
   "evaluations": [
@@ -93,8 +104,8 @@ Correction evidence and scoped application history. Canonical instructions remai
       "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions"
     }
   ],
-  "exception": "Keep existing separate follow-ups outside a scoped migration. A report remains open while any study needs a decision or accepted work is unfinished.",
-  "expected": "Create one dated TODO for each new weekly report. Keep it open while decisions or accepted work are pending. Once only deferred studies remain, move them into the monthly task and retain the report ID, source, study IDs, conditions and decision links. Update the count and next monthly date through the practice monitor. Require explicit implementation approval.",
+  "exception": "Respect explicit user overrides. Implementation and pilots still require approval.",
+  "expected": "Decide and record practice rejections and deferrals without confirmation. Ask only for implementation approval, including pilots. Reconcile each dated weekly TODO and consolidate deferred studies in the monthly task with report IDs, evidence, conditions and dates. Keep pending proposals and unfinished accepted work open.",
   "key": "practice-discovery-weekly-report-todo",
   "kind": "explicit",
   "layer": "personal",
@@ -114,14 +125,14 @@ Correction evidence and scoped application history. Canonical instructions remai
     }
   ],
   "repo": "",
-  "revision": 4,
+  "revision": 5,
   "scope": "global",
   "summary": "Keep weekly decisions by report and consolidate eligible deferred studies into one monthly backlog task.",
   "system": "agents",
   "target": "/home/slnnk/ai/general/skills/agent-learning/references/practice-reviews.md#weekly-recommendations-and-user-decisions",
   "task_id": "",
-  "updated": "2026-12-17T21:13:23.440933+00:00",
+  "updated": "2026-12-20T21:40:37.812464+00:00",
   "version": 1,
-  "when": "Saving or following up on a weekly agent practice report."
+  "when": "Completing or following up on weekly, additional or monthly agent practice reviews."
 }
 ```

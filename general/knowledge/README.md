@@ -217,6 +217,11 @@ choices depend on. Offer concrete options and their consequences when useful.
 Revisit dependent questions after the answer and stop asking once the remaining
 choices are covered by known requirements or can be made reversibly.
 
+When feedback reveals an obvious, reversible correction within authorized work,
+apply and verify it without a separate request. For example, if a TODO title
+hides an agreed review date, show it in the list and check the rendered title.
+Keep the date, scope, decisions and approval requirements unchanged.
+
 Before nontrivial changes, also read "Verifiable results" below.
 
 ## Task context selection

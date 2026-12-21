@@ -20,6 +20,10 @@ Paths below are relative to `~/ai/`.
 
 ## YouDo (`current`)
 
+### PostgreSQL C2C
+
+- [x] DevOps-947 closed by user, developers own Matchmaking connection and migration checks after rollout (2026-12-21) — [src](current/knowledge/log/2026-12-21-nomad-test-devops-947-pgvector.md)
+
 ### content / production S3
 
 - [x] Prepare Selectel correlation for slow youdo-photos PUT: sampled trace148ae312ae4a95 shows24.246sS3/24.559saction, trace127cc1a1ed5770 thumbnail10.918s; reference currentofficialincident406434published13:57Moscow (slowuploads/500andfastretry409mechanism) and earlier406285resolved05:47; correlate earlier11:09/11:29symptoms and actualonset (2026-10-19) — [src](current/knowledge/log/2026-10-19-content-selectel-s3-put-latency-comparison.md) — Closed by user 2026-10-19: cause attributed to the Selectel incident; further incident diagnostics cancelled, not implemented.
@@ -711,7 +715,59 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
-- [ ] Evaluate four weekly Codex session reviews and decide whether to continue (2027-01-18) — [src](personal/knowledge/log/2026-12-20-agents-session-review-pilot.md)
+- [x] Review weekly practice report (2026-12-21) — [src](personal/knowledge/log/2026-12-21-agents-practice-review-weekly.md)
+  - rejected `dd93e8bc0133` Workspace pinning. No shipped feature demonstrated. Keep the measured allowance selector.
+  - rejected `87fc96421e4a` Browser references. The December 18 study already covers this loop. No new browser failure.
+  - deferred `2a426bfd50b5` Desktop targeting. Revisit if a desktop task requires reliable window targeting.
+  - rejected `c5e89754a41d` Focus recovery. Already reviewed December 20. No local UI component needs it.
+  - deferred `0fb34e63c8d8` Leftspin. Revisit for a retryable mobile job. A key alone cannot prove an external write succeeded.
+  - rejected `238c16312562` Xibe. The Sol socket failure involved the outer sandbox. A new client would not establish access.
+  - deferred `257ec4d58175` Template smoke test. Revisit when a maintained local scaffold has a runnable consumer.
+  - rejected `a64013457360` Supreme Lead. A full application template adds services unrelated to the KB scripts.
+  - deferred `2f1568f74a0c` Managed A2A. Revisit only for a managed remote agent. The existing worker is local to the client.
+  - rejected `411eaf6d403f` Promotion checks. Existing baseline and transfer controls already cover the applicable idea.
+  - rejected `1834578b2c4d` Recursive delegation. Conflicts with the one-executor limit and the observed overhead for short jobs.
+  - rejected `2dd0922528eb` Import boundary. There is no matching publisher path here. Receipt checks already guard the observed failure.
+  - rejected `8704b012a083` Stop hook. Unconditional reruns would also run on research requests. The current checks are task specific.
+  - rejected `2ed0b4894de1` SpannerCG. A hosted graph adds maintenance without evidence of a local lookup failure.
+  - deferred `83f08c33ea5b` Package lookup. Revisit for repeated missing packages. The observed socket error has a different cause.
+  - rejected `49edc154eea7` Guise. No demonstrated account mix-up warrants automatic profile switching.
+  - rejected `2a06b6f97641` Context tiers. No measurable trigger or local loss case supports another instruction.
+  - rejected `9f8916d8afb4` Google CLI grades. Current replay uses named outcomes. A new grading CLI would duplicate that check.
+  - rejected `9191046f6b03` Outcome rubric. The existing checks already focus on required actions. Skip a second rubric.
+  - rejected `ff4f5f317c24` Outfitter handoff. Existing task notes and resumption hooks already preserve these fields.
+  - rejected `50238b30ce90` Amplihack. The client already has a compaction hook. Fixed thresholds have no measured advantage here.
+  - rejected `2ea59110af4b` Verifier controls. December 20 replay already distinguishes valid, missing and failed calls. Verifier outages remain a separate condition.
+  - rejected `991f9b500e87` Context archive. The KB already does this. The design supplies no working storage adapter.
+  - rejected `13edbe0b33f6` Preset outputs. Local replay covers saved cases without sending traces to a service.
+  - rejected `38eede19cc4d` CLI skill loader. A CLI dependency would obstruct offline access to our instructions.
+  - rejected `996afa91f125` Headless policy. Existing GUI approval applies. No desktop automation requested.
+  - deferred `da2c61085a77` Linux readback. Revisit when Linux GUI verification is needed. A successful command alone can miss unchanged content.
+  - rejected `external-1` Tool trajectory. This cannot validate a failed result. Keep the three recorded outcomes.
+  - deferred `external-2` Call pairing. Revisit if local traces interleave same-name calls. A missing reply differs from an absent call.
+  - rejected `external-3` Event grouping. Final text can omit earlier failures. Keep the original receipts.
+  - rejected `external-4` Request correlation. Full request retention costs privacy. Existing comparisons use input digests.
+  - rejected `external-5` Text overlap. Similar text can report the wrong test count. Keep numeric checks.
+  - rejected `external-6` Judge aggregation. Model votes add cost to deterministic receipt checks.
+  - deferred `external-7` Rubric breakdown. Revisit for free-form quality comparisons with independently scored criteria.
+  - rejected `external-8` Separate scoring. Local replay already separates recorded outputs from scoring.
+  - rejected `external-9` Result history. Saved history alone cannot verify the latest attempt. Keep the successor check.
+  - rejected `external-10` Metric registry. A registry adds complexity for three fixed expected outcomes.
+  - rejected `external-11` Call confirmation. Keep client authorization. The course never switches this on for preference writes.
+  - rejected `external-12` Loop termination. Neither condition proves success. Keep separate acceptance checks.
+  - rejected `external-13` Transfer resolution. The tutorial has a mismatched budget name. Local routing uses the explicit executor identifier.
+  - rejected `external-14` Named outputs. A named result alone cannot authenticate a test run.
+  - rejected `external-15` Nested state. Keep the existing evidence handoff. No need for writable shared state.
+  - rejected `external-16` Ordered stages. Existing scripts can pass a typed value without another model.
+  - rejected `external-17` Branch events. This adds workers outside the current execution policy.
+  - rejected `external-18` State scope. A resumed session cannot replace scoped knowledge.
+  - rejected `external-19` Memory search. The course does not invoke this service. Existing KB search survives a restart.
+  - rejected `external-20` Call ceiling. A call count cannot substitute for measured weekly allowance.
+  - rejected `external-21` Manual routing. Avoid Markdown as a transport format for verified results.
+  - rejected `external-22` Estimated costs. Invented defaults would invalidate an evidence check.
+  - deferred `external-23` Query catalog. Revisit for a repeated fixed database lookup. The course supplies no database permission proof.
+  - Deferred studies moved to the monthly practice task.
+- [ ] due 2027-01-18: Once all four weekly Codex session reviews are available, evaluate them and decide whether to continue — [src](personal/knowledge/log/2026-12-20-agents-session-review-pilot.md)
 - [x] Review weekly practice report (2026-12-20-2) — [src](personal/knowledge/log/2026-12-20-agents-practice-review-weekly-early-2.md)
   - deferred `c18479265109` Protect the specification while checking generated code. Revisit a fixed-oracle check for a code-generation pilot only when it has a stable executable specification.
   - rejected `7779f16b10b8` Evaluate code infilling in a fixed prefix and suffix. Keep whole-task tests for agent evaluation.
@@ -974,7 +1030,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - rejected `bedf97b0bfdf` Separate propensity checks from capability checks. Keep authorization, behavior and completion as separate checks.
   - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-1.md#findings). One diagnostic accepted and implemented, 21 studies deferred and 28 rejected.
   - Deferred studies moved to the monthly practice task.
-- [ ] due 2027-01-15: Review deferred agent practices (140 studies from 8 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
+- [ ] due 2027-01-15: Review deferred agent practices (149 studies from 9 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
   - Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
     - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
     - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
@@ -1131,6 +1187,17 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
     - deferred `756f4b455c06` Use a disposable native Android sandbox for replay. Revisit a non-sensitive Android test requiring a disposable image. Compare the same synthetic APK flow to the existing test route before proposing use of the service.
     - deferred `external-44` Set retention per CI evidence artifact. Revisit where short-lived screenshots and long-lived acceptance receipts currently share a retention window.
     - [Decisions](personal/knowledge/log/2026-12-20-agents-practice-decisions-1220-2.md#findings)
+  - Review weekly practice report (2026-12-21) — [src](personal/knowledge/log/2026-12-21-agents-practice-review-weekly.md)
+    - deferred `2a426bfd50b5` Desktop targeting. Revisit if a desktop task requires reliable window targeting.
+    - deferred `0fb34e63c8d8` Leftspin. Revisit for a retryable mobile job. A key alone cannot prove an external write succeeded.
+    - deferred `257ec4d58175` Template smoke test. Revisit when a maintained local scaffold has a runnable consumer.
+    - deferred `2f1568f74a0c` Managed A2A. Revisit only for a managed remote agent. The existing worker is local to the client.
+    - deferred `83f08c33ea5b` Package lookup. Revisit for repeated missing packages. The observed socket error has a different cause.
+    - deferred `da2c61085a77` Linux readback. Revisit when Linux GUI verification is needed. A successful command alone can miss unchanged content.
+    - deferred `external-2` Call pairing. Revisit if local traces interleave same-name calls. A missing reply differs from an absent call.
+    - deferred `external-7` Rubric breakdown. Revisit for free-form quality comparisons with independently scored criteria.
+    - deferred `external-23` Query catalog. Revisit for a repeated fixed database lookup. The course supplies no database permission proof.
+    - [Decisions](personal/knowledge/log/2026-12-21-agents-practice-decisions-1221.md#findings)
 - [x] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
   - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
   - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
@@ -1160,7 +1227,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - deferred `aa71383faa45` Sandbox Credential Binding. Revisit when an approved hosted guest has a concrete need for scoped egress authentication.
   - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216-2.md#findings). Items 2, 5 and 9 completed within their approved local scope. Items 4, 7, 8, 10 and 12 rejected.
   - Deferred studies moved to the monthly practice task.
-- [ ] Review weekly practice report (2026-12-16) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early.md)
+- [ ] Deferred until the next separately approved context experiment (no date set). Assess which facts survive context compression separately from answer quality (2026-12-16) — [src](personal/knowledge/log/2026-12-16-agents-practice-review-weekly-early.md)
   - deferred `51fd6a5c8ad1` Separate evidence-retention scoring. Revisit during the next separately approved context experiment. No experiment or implementation is approved.
   - [Decisions](personal/knowledge/log/2026-12-16-agents-weekly-decisions-1216.md#findings). Item 1 implemented. Items 2, 4 and 5 rejected.
 - [x] Quarterly agent architecture review 2026-Q4: assessed all 13 areas and their integration, compared architectural alternatives, and preserved a fresh Codex critical second opinion (2026-12-15) — [src](personal/knowledge/log/2026-12-15-knowledge-base-quarterly-agent-rules-review-2026-q4.md#architecture-audit-completed)
