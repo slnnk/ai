@@ -147,7 +147,7 @@ Published work and superseded proposals are recorded in the source note. The fol
 - [x] Verify stand pause/stop and temporary environment cleanup never scale down/delete the permanent ai-qa controller/namespace. (2026-11-12) — [src](current/knowledge/log/2026-11-12-ai-qa-devops-918-vk-helm-deployment-plan.md) Closed by user on2026-11-13: developer-owned lifecycle verification, duplicating the previously closed developer QA follow-up; not verified by DevOps.
 ### dev-deployment (B2B ephemeral dev, DevOps-832, DevOps-A-50)
 
-- [ ] DevOps-885: agree C2C scope, prepare dev.yml and enable combined B2B and C2C deployment in Jenkins and GitLab (2026-11-26) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md)
+- [ ] DevOps-885: resume after C2C Replay 2, check dev-devops-885 TTL, Fns and DocValidation logging and MSSQL persistence, then complete Jenkins and GitLab rollout and regression (2026-12-22) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md#status)
 
 - [x] DevOps-931: disable CI/CD redeployment of legacy VK Nomad jobs. Shared singleton route and both custom staging jobs disabled after merge. Moderation BERT staging was already disabled on the active CI branch (2026-12-18) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#legacy-nomad-staging-ci-closed-locally-2026-12-18)
 
@@ -354,7 +354,9 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [ ] Deferred: review rabbitmq-test01 load and nomad-agent-test-01 memory alerts during the move to Kubernetes (2026-12-04) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md) Review 2026-12-15. RabbitMQ load trigger disabled December 4. Nomad memory hysteresis deployed December 11. The underlying resource investigation remains deferred. [audit](current/knowledge/log/2026-12-15-knowledge-base-todo-relevance.md)
 - [x] DevOps-897: reconcile stale Zabbix agent interfaces for the recreated SQL stands, confirm monitoring scope for disabled sql-test6, and verify fresh passive data (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#sql-passive-monitoring-after-recreation-2026-12-07) — Addresses updated, sql-test6 enabled, fresh passive values verified on all three 2026-12-07.
 - [ ] Deferred: revisit W32Time in the MSSQL base VM Ansible role after the stand rollout (2026-12-07) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#windows-time-on-sql-test6-and-sql-test1-2026-12-07)
-- [ ] Proposed: replay disk warning recovery and reduce root filesystem flapping on nomad-agent-test-05 (2026-12-11) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11)
+- [x] Replay and apply root disk hysteresis on nomad-agent-test-01 through 09 (2026-12-22) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#root-disk-rollout-2026-12-22)
+- [x] Identify root disk growth on nomad-agent-test-05 (2026-12-22) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#agent-05-disk-investigation-2026-12-22)
+- [x] Cancelled after VM removal and monitoring disablement: check Zabbix connectivity to nomad-agent-test-07 (2026-12-22) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#root-disk-rollout-2026-12-22)
 - [x] Apply 30-minute memory trigger hysteresis on nomad-agent-test-01 through 09 (2026-12-11) — [src](current/knowledge/log/2026-12-03-zabbix-alert-infra-test-noise.md#nomad-test-memory-hysteresis-rollout-2026-12-11) — Verified same day, supersedes the five-minute pilot.
 - [x] Purge test11 exception history and shrink the MDF to 256 MiB (2026-12-11) — [src](current/knowledge/log/2026-12-06-nomad-test-agent05-exceptions-cleanup.md#december-11-mssql-test11-cleanup) — Verified zero rows after truncate and a 256 MiB MDF.
 
@@ -395,6 +397,10 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 - [x] Proposal: review store-job environment protection and image-digest pinning for Android release CI; separated from completed DevOps-833, no settings change, release or publication authorized (2026-11-12) — [audit](current/knowledge/log/2026-11-12-android-farm-backlog-relevance-audit.md) — Cancelled by user2026-11-12 as unnecessary. No store-job protection/settings or image-digest pinning changes implemented; completed DevOps-833 remains complete — [src](current/knowledge/log/2026-11-12-android-farm-backlog-relevance-audit.md#store-ci-improvement-proposal-cancelled--2026-11-12)
 - [x] CI suites: `InfoMessagesTestSuite` option is broken (XML and class absent); `MindBoxTestSuite` has zero enabled tests — [src](companies/youdo/knowledge/systems/android-farm/ci-suites.md) — Reviewed2026-11-12 against fresh origin/master: InfoMessages XML/class absent;20uncommented MindBox tests all disabled. QA decision required; do not automatically enable or repair product tests. [audit](current/knowledge/log/2026-11-12-android-farm-backlog-relevance-audit.md) — Closed2026-11-12: user confirmed the InfoMessages/MindBox findings were handed over to QA. Handoff complete; no test enablement or code repair by the agent claimed.
 - [ ] M-K0056: monitor Selenium Grid on `4444` in Zabbix; check active-checks timeout to `172.24.0.107:10051` (2026-08-13) — [src](companies/youdo/knowledge/log/2026-08-13-android-farm-selenium-hub-zabbix.md) — Reviewed2026-11-12: fresh Zabbix has84OSitems/noGrid4444check/0active-checkitems. Remaining gap is application-level Grid monitoring; standalone old active-check timeout diagnosis is superseded as unproven current need. [audit](current/knowledge/log/2026-11-12-android-farm-backlog-relevance-audit.md)
+
+### Lenochka
+
+- [ ] Proposal: validate release MR and pipeline SHA during Lenochka freeze and detect stale builds (2026-12-22) — [src](current/knowledge/log/2026-12-22-lenochka-stale-release-pipeline.md)
 
 ### Jenkins recovery (DevOps-892)
 

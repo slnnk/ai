@@ -1,7 +1,7 @@
 ---
 system: gitlab
 status: verified
-checked: 2026-12-18
+checked: 2026-12-22
 tags: [agents, learning]
 ---
 # Agent learning: mr-description-humanizer
@@ -15,7 +15,22 @@ Correction evidence and scoped application history. Canonical instructions remai
   "counterexample": "A routine MR with a single-sentence description still gets the final Humanizer pass before saving its body. A title-only edit does not touch the MR description.",
   "created": "2026-12-18T17:21:37.919020+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-12-21T22:25:37.019914+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-22-devops-885-logreader-mr-description-humanizer",
+      "expected": "Read and apply Humanizer in embedded mode as the final pass before saving each new or revised MR description, including one-sentence descriptions. Preserve the facts, required format and task link.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-885 work log LogReader CI and MR. MR !42 d79b14b verified against the prepared Russian description and 37-line approved patch. Branch created after announcement, unstaged deletion of devops/autotest.hcl preserved.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#writing"
+    }
+  ],
   "exception": "This rule applies to MR description prose and does not change general writing rules for other fields or grant approval to publish.",
   "expected": "Read and apply Humanizer in embedded mode as the final pass before saving each new or revised MR description, including one-sentence descriptions. Preserve the facts, required format and task link.",
   "key": "mr-description-humanizer",
@@ -43,7 +58,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab",
   "target": "/home/slnnk/ai/general/knowledge/README.md#writing",
   "task_id": "",
-  "updated": "2026-12-18T17:21:37.919020+00:00",
+  "updated": "2026-12-21T22:25:37.019914+00:00",
   "version": 1,
   "when": "The agent prepares or revises a merge request description."
 }

@@ -50,6 +50,8 @@ Moderation BERT2026-11-16: VK deployment blocked before application startup by m
 
 ## Summary
 
+[December 22 test0 MVC check](../log/2026-12-22-lenochka-stale-release-pipeline.md#follow-up-on-test0-and-site-26214). Release image 146699 ran without Sber ID sandbox configuration.
+
 [December 15 check](../log/2026-12-15-knowledge-base-todo-relevance.md). The seven visible VK clients report Nomad 1.5.3. The main moderation-bert task has run since November 19 without restarts. AWX exposes the three ES templates with no enabled weekly ES schedule visible.
 
 Houston replacement confirmed2026-11-17: all12running monolith stands route both HoustonClassifierV2BaseUrl and HoustonHubV2Baseurl to stand-specific HoustonV2Mock URLs. Real Hub/classifier absence is not a demonstrated missing dependency for these test consumers. Current DevOps-884 inventory retains mock and excludes real Hub/classifier; historical deployment remains recorded. [Evidence](../log/2026-11-17-nomad-test-devops-884-shared-service-inventory.md#houston-replacement-clarification-november17).
@@ -635,6 +637,10 @@ Read-only checks on vk-ms1-nomad-agent-test-01 found 16.66 GiB available on root
 Agent 05 generated 74% of test Zabbix deliveries to Loop in the seven-day sample. The root filesystem reached 94.16% used. Disk warnings followed the one-hour space forecast and the 10 GiB free-space boundary. Memory replay merged 32 events into four episodes with a five-minute recovery below 88%. [Channel and trigger evidence](../log/2026-12-03-zabbix-alert-infra-test-noise.md#current-flapping-2026-12-11).
 
 The same day, the operator approved and verified a one-time test11 exception-history cleanup (6.50 GiB MDF reduction) and host-specific 30-minute memory hysteresis on Nomad agents 01–09 in test Zabbix. [Rollout and read-back](../log/2026-12-03-zabbix-alert-infra-test-noise.md#nomad-test-memory-hysteresis-rollout-2026-12-11).
+
+December 21 disk alerts accounted for 38 of 39 Loop posts across agents 05, 06 and 01. Agent 05 reached 100% in one minute sample. [Zabbix event comparison](../log/2026-12-03-zabbix-alert-infra-test-noise.md#disk-alerts-on-december-21-checked-december-22).
+On December 22, local root disk rules replaced discovered alerts on 01–09. The forecast was removed. The user confirmed that VM 07 was removed and they disabled monitoring for it. Hosts 08–09 were already disabled. [Thresholds and IDs](../log/2026-12-03-zabbix-alert-infra-test-noise.md#root-disk-rollout-2026-12-22).
+December 21 deployment exhausted root storage on 05 during image extraction. All 125 images were active at inspection. [Disk evidence](../log/2026-12-03-zabbix-alert-infra-test-noise.md#agent-05-disk-investigation-2026-12-22).
 
 ## VK test client pool, 2026-12-09
 

@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-18
+checked: 2026-12-22
 tags: [agents, learning]
 ---
 # Agent learning: repository-change-scope-review
@@ -136,6 +136,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "DevOps-944 preparation: compared clean 605f044f base and actual diff. Only six added lines in the approved Ruby setup. Snapshot matched and publication kept separate.",
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
+    },
+    {
+      "at": "2026-12-21T21:58:12.829435+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-22-devops-885-jenkins-copy-repository-change-scope-review",
+      "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain the actual publication approval for the reviewed diff and record applicable first-attempt outcomes with source evidence.",
+      "outcome": "pass",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "DevOps-885 2026-12-22 separate Jenkins job section, current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md. User approved exact copy, branch and job only. 4285d17 verified 100% copy, no MR.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md"
     }
   ],
   "expected": "Compare original and final task diffs with the requested scope, preserve unrelated work, retain the actual publication approval for the reviewed diff and record applicable first-attempt outcomes with source evidence.",
@@ -160,7 +174,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/publication.md",
   "task_id": "",
-  "updated": "2026-12-18T17:16:59.286165+00:00",
+  "updated": "2026-12-21T21:58:12.829435+00:00",
   "version": 1
 }
 ```

@@ -10,6 +10,8 @@ On December 7 the public sign-in page returned HTTP 200 and the public `/-/healt
 
 ## Summary
 
+[December 22 release incident](../log/2026-12-22-lenochka-stale-release-pipeline.md). Pipeline 146641 used the previous MR version while GitLab refreshed the release diff.
+
 [December 15 check](../log/2026-12-15-knowledge-base-todo-relevance.md). A strict domain SSH read passed on this workstation. The last three December 14 deliveries per hook returned HTTP 404 for 56, 401 for 72 and 204 for 109. Migration 332 reports active.
 
 - GitLab CE 17.9.8 at `https://gitlab.youdo.sg`, recovered on `138.16.203.174`; root SSH available. Core services, health endpoints, API, repository HTTP reads and main checks pass on 2026-10-11.

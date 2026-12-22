@@ -1,7 +1,7 @@
 ---
 system: android-farm
 status: verified
-checked: 2026-12-01
+checked: 2026-12-22
 tags: [android, gitlab-ci, gradle, fastlane, google-play, huawei, rustore, nexus, runner]
 ---
 # YouDo Android: infrastructure and CI/CD map
@@ -25,9 +25,10 @@ Fresh default develop3461102079 contains DevOps-833patch227f7518c3; YouTrack con
 ## Summary
 
 - Map of YouDo Android delivery: product build, store publication, and autotests on a device farm.
-- Product pipeline: GitLab `team-youdo-android/android-youdo4` (project 79, `.gitlab-ci.yml`) builds on runner tag `gitlab-runner-android-dind01-runner` in image `registry.youdo.sg/sysadmins/devops-tools/gradle:18`.
+- Product pipeline: GitLab `team-youdo-android/android-youdo4` (project 79, `.gitlab-ci.yml`) builds on runner tag `gitlab-runner-android-dind01-runner` in image `registry.youdo.sg/sysadmins/devops-tools/gradle:19`.
 - Flows: `feature` (MR to `develop`, `assembleBeta`), `regress` (`staging`, beta/release APK and AAB), `hotfix` (branch `hot-fix`). Manual jobs `regress_publish_google`/`_huawei`/`_rustore` publish through `fastlane-docker` (`0.0.9`, Google Play 30% staged rollout).
 - Build-to-autotest: manual `publish_for_tests` jobs put the APK and version marker in Nexus `raw-private/android`; `youdo-android-testing` (project 69) runs on `gradle:12` via Selenium Grid `192.168.30.30:4444` and Appium hosts `.147`/`.148` in Kazan.
+- [Staging regress timing and Java heap failure](../../log/2026-12-22-gitlab-ci-android-regress-3405780.md) on 2026-12-22. Runner 116 had 6 vCPUs and 32 GiB RAM. Successful regress jobs took about 93 minutes. With Gradle `-Xmx20g`, [job 3406931](https://gitlab.youdo.sg/team-youdo-android/android-youdo4/-/jobs/3406931) succeeded in 96 minutes, including 20m14s for `assembleReleaseRustore`.
 - Runner host: `gitlab-runner-android-dind01.youdo.corp` (`172.28.0.175`, prod_selectel), privileged Docker executor, managed by `automation-services` (`gitlab-runners.yml`, role `roles/gitlab-runner`).
 - State: DevOps-833 is Fixed/resolved; its patch is merged into develop (verified2026-11-12). A new real hotfix/store run was not performed.
 - Risks: manual store jobs have no `environment` or protected-environment controls; mutable image tags; `latest` of `fastlane-docker` moves on any Git tag; plaintext access material in runner host vars; an untracked Firebase JSON in the `fastlane-docker` worktree; credentials exposed in Nexus and report artifacts.
@@ -73,7 +74,7 @@ android-youdo4 feature/regression/hotfix build
 - Local clone: `/home/slnnk/git/android-youdo4`.
 - CI definition: `.gitlab-ci.yml` in that repository.
 - Build runner tag: `gitlab-runner-android-dind01-runner`.
-- Build image: `registry.youdo.sg/sysadmins/devops-tools/gradle:18`.
+- Build image: `registry.youdo.sg/sysadmins/devops-tools/gradle:19`.
 - Build outputs use application module `youdoapp`; current compile/target SDK is 36 and minimum SDK is 23.
 
 ### Feature flow

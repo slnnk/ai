@@ -208,3 +208,73 @@ This supersedes the earlier channel-routing attribution. The legacy Sentry proje
   "updated": "2026-12-11T17:20:23.046473+03:00"
 }
 ```
+
+## Disk alerts on December 21, checked December 22
+
+Read Loop posts and test Zabbix trigger.get, event.get and history.get. December 15–21 MSK included 119 posts, 77 for root disk on nomad-agent-test-05 and two for its memory. On December 21, 38 of 39 posts match disk transitions on agents 05 (22), 06 (12) and 01 (4). The [last recovery](https://youdo.loop.ru/youdo/pl/u1kwtzs8jjggikq5ictyd7hzwr) followed event 15702. Warning 39819 opened and closed two seconds apart at 23:27:33–35. Critical 39818 opened at 23:26:33 with 91.94% used and about 7.18 GiB free, requiring the forecast condition. It cleared a minute later at 87.19%. One of 1440 minute samples reached 100% at 10:30:33. Current usage was 87.22% shortly after midnight. No attribution to a particular workload. The December 11 memory change remains active. Existing disk review in TODO remains proposed. No external changes.
+
+## Task metrics: 20261222-loop-disk
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "20261222-loop-disk",
+  "created": "2026-12-22T00:06:11.261307+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "investigation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Verified 18 local triggers and disabled discovered pairs on nine hosts. Live delivery not exercised.",
+  "updated": "2026-12-22T00:19:56.605313+03:00"
+}
+```
+
+## Disk threshold replay, December 22
+
+For the existing disk proposal, replayed December 19–21 MSK with 4320 used-space samples per host and current root capacity (89.04 GiB) on agents 01, 05 and 06. Start with both alerts clear. Without the hourly forecast, warning below 10 GiB for five samples and recovery above 12 for ten samples gave one episode on 05 from December 19 19:36 to December 21 17:07. Immediate critical below 5 GiB with recovery above 7 for ten samples gave one from December 20 17:09 to December 21 12:52. No transitions on 01 or 06. This gives two recoveries on December 21 versus 38 observed transitions. Ten samples for warning delayed detection five minutes without reducing transitions. Forecast removal sacrifices early notice of rapid growth. Simulation only, no action or delivery replay. No approval or external change.
+
+## Root disk rollout 2026-12-22
+
+The user approved the replayed settings for all nine test Nomad agents without changing shared templates. This supersedes the pending disk proposal. Created disabled local critical triggers 41189–41197 and warning triggers 41198–41206 in host order. Retained existing priorities, manual close and each warning's dependency on its critical trigger. Used total minus used as in the original checks. Warning requires the last five minute samples below 10 GiB free, critical fires immediately below 5 GiB. Recovery requires ten samples above 12 or 7 GiB respectively. Count guards require five samples within six minutes and ten within eleven to tolerate collection jitter. No timeleft forecast. Rapid growth can now reach a threshold before any forecast notice.
+
+At 00:19 MSK one trigger.update switched all 36 statuses. Read-back confirmed expressions, dependencies and states. Previous discovered pairs in host order (critical/warning) were 39728/39729, 39607/39608, 39724/39725, 39867/39868, 39818/39819, 39888/39889, 39813/39814, 39877/39878 and 39900/39901. They remain disabled. No discovery prototypes or host statuses changed. Recheck local overrides if discovery recreates the filesystem.
+
+Host 07 has an existing agent outage since December 16 at 13:02 MSK (event 13365, `No route to host`). Hosts 08–09 remain disabled. Host 05's disk growth cause remains unknown. The user subsequently confirmed on December 22 that VM 07 had been removed and they disabled its monitoring. This cancels the connectivity check. Only the disk growth proposal for 05 remains open in this investigation.
+
+## Agent 05 disk investigation 2026-12-22
+
+Read-only SSH, Nomad API and Zabbix history confirmed deployment pressure on top of a high baseline. On December 21 at 10:29:35 MSK only 2.76 GiB remained. Nomad GC had no terminal allocations. Docker pulled finance and escrow for build 146173 at 10:30:04–08. At 10:30:11 logging failed with `No space left on device`. At 10:30:12 six service images failed extraction (users, youdo, tasks, messaging, seo, moderation). Zabbix sampled 100% at 10:30:33 and 1.91 GiB free two seconds later.
+
+Nomad stopped MSSQL allocation 89d010d5 at 12:42:49 and free space rose from 3.80 to 11.93 GiB. The new mssql-test11 allocation on 04 was created in the same second. The old allocation is gone from the API, so the stand mapping is likely and historical file sizes are unknown. Later pulls for 146263 and 146366 coincided with dips to 6.55–6.89 GiB and recovery to about 11.4 GiB.
+
+At inspection 11.31 GiB remained out of 89.04 GiB. Containerd occupied 69 GiB (53 GiB overlay snapshots and 16 GiB content). Docker reported all 125 images and 164 containers active, zero reclaimable bytes. Remaining MSSQL jobs were test3, test5 and test12. The largest exception MDF occupied about 0.5 GiB. This resolves the disk investigation. Capacity expansion or load redistribution would provide deployment headroom. No cleanup or infrastructure changes.
+
+## Task metrics: 20261222-nomad05-disk
+
+```agent-task-metrics-json
+{
+  "version": 1,
+  "task_id": "20261222-nomad05-disk",
+  "created": "2026-12-22T00:23:35.450674+03:00",
+  "first_result": "pass",
+  "final_result": "pass",
+  "state": "closed",
+  "kind": "investigation",
+  "model": "unknown",
+  "session_id": "unknown",
+  "corrections": null,
+  "unnecessary_actions": null,
+  "critical_events": null,
+  "tokens": null,
+  "active_seconds": null,
+  "evidence": "Matched Zabbix samples to Docker extraction failures and Nomad allocation cleanup. Verified active image counts.",
+  "updated": "2026-12-22T00:23:35.450736+03:00"
+}
+```

@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-18
+checked: 2026-12-22
 tags: [agents, learning]
 ---
 # Agent learning: git-publication-diff-only-review
@@ -15,7 +15,22 @@ Correction evidence and scoped application history. Canonical instructions remai
   "counterexample": "For a one-line fix that triggers only normal checks, show the diff and checks and publish after approval without asking for the MR title. If opening the MR would release artifacts or deploy, explain that effect and obtain explicit permission covering it before publication.",
   "created": "2026-12-18T17:16:50.236195+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-12-21T21:58:13.151416+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-22-devops-885-jenkins-copy-git-publication-diff-only-review",
+      "expected": "Show the actual diff and check results for explicit approval to publish. That approval covers reviewed task-only staging, commit, source-branch push and MR creation/update. Prepare conventional metadata independently, inspect CI effects, verify the MR and report its link and pipeline status.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-885 2026-12-22 separate Jenkins job section, current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md. User approved exact copy, branch and job only. 4285d17 verified 100% copy, no MR.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    }
+  ],
   "exception": "Review-only, local-only and discussion requests grant no publication permission. Changed diffs require fresh review and approval. Material ambiguity must be resolved. Risky CI effects and restricted Git operations retain separate explicit authorization.",
   "expected": "Show the actual diff and check results for explicit approval to publish. That approval covers reviewed task-only staging, commit, source-branch push and MR creation/update. Prepare conventional metadata independently, inspect CI effects, verify the MR and report its link and pipeline status.",
   "key": "git-publication-diff-only-review",
@@ -43,7 +58,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-18T17:16:50.236195+00:00",
+  "updated": "2026-12-21T21:58:13.151416+00:00",
   "version": 1,
   "when": "Requesting approval for ordinary Git publication of completed local work."
 }

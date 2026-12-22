@@ -1,7 +1,7 @@
 ---
 system: gitlab-ci
 status: verified
-checked: 2026-12-17
+checked: 2026-12-22
 tags: [agents, learning]
 ---
 # Agent learning: repository-artifact-names-review
@@ -64,6 +64,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "/home/slnnk/ai/current/knowledge/log/2026-12-17-automation-services-devops-946-nginx-aasa.md#publication-proposal",
       "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
+    },
+    {
+      "at": "2026-12-21T21:58:12.982769+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-22-devops-885-jenkins-copy-repository-artifact-names-review",
+      "expected": "Apply canonical project/company naming and MR-text conventions, retain original/final proposals and user corrections, and evaluate subsequent applicable first attempts without treating approval alone as success.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-885 2026-12-22 separate Jenkins job section, current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md. User approved exact copy, branch and job only. 4285d17 verified 100% copy, no MR.",
+      "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md"
     }
   ],
   "expected": "Apply canonical project/company naming and MR-text conventions, retain original/final proposals and user corrections, and evaluate subsequent applicable first attempts without treating approval alone as success.",
@@ -88,7 +102,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab-ci",
   "target": "/home/slnnk/ai/companies/youdo/skills/gitlab-workflow/references/conventions.md",
   "task_id": "",
-  "updated": "2026-12-17T12:52:28.637081+00:00",
+  "updated": "2026-12-21T21:58:12.982769+00:00",
   "version": 1
 }
 ```

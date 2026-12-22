@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-18
+checked: 2026-12-22
 tags: [agents, learning]
 ---
 # Agent learning: git-local-implementation-without-routine-confirmation
@@ -15,7 +15,22 @@ Correction evidence and scoped application history. Canonical instructions remai
   "counterexample": "When a requested fix could target either of two maintained branches and choosing changes what will be delivered, confirm the base before creating or switching branches. A clear one-file fix on the established base needs only the announcement.",
   "created": "2026-12-18T17:11:59.184623+00:00",
   "decisions": [],
-  "evaluations": [],
+  "evaluations": [
+    {
+      "at": "2026-12-21T22:25:37.155453+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-22-devops-885-logreader-git-local-implementation-without-routine-confirmation",
+      "expected": "Announce the repository, new or reused branch and base, then perform necessary local branch setup and the requested edits. Preserve unrelated work and keep explicit publication approval and all other authorization boundaries.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "DevOps-885 work log LogReader CI and MR. MR !42 d79b14b verified against the prepared Russian description and 37-line approved patch. Branch created after announcement, unstaged deletion of devops/autotest.hcl preserved.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    }
+  ],
   "exception": "Clarify a material ambiguity or actual checkout conflict before proceeding. Discussion grants no edit permission. The ai instruction repository and KB bookkeeping need no routine branch announcement.",
   "expected": "Announce the repository, new or reused branch and base, then perform necessary local branch setup and the requested edits. Preserve unrelated work and keep explicit publication approval and all other authorization boundaries.",
   "key": "git-local-implementation-without-routine-confirmation",
@@ -43,7 +58,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-18T17:11:59.184623+00:00",
+  "updated": "2026-12-21T22:25:37.155453+00:00",
   "version": 1,
   "when": "The user explicitly requests implementation and the scope, repository, branch or reuse, and base are clear."
 }
