@@ -1,7 +1,7 @@
 ---
 system: agents
 status: verified
-checked: 2026-12-15
+checked: 2026-12-23
 tags: [agents, learning]
 ---
 # Agent learning: humanizer-final-prose-pass
@@ -81,6 +81,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "Codex 2026-12-15, public AgentMessage 2044, response_item 2045 and task_complete 2048. User flagged an unrelated trailing word after a status answer.",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-23T19:51:40.748126+00:00",
+      "cause": "The first About draft repeated the headline and used generic statements. Revised around specific engineering work.",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-23-linkedin-about",
+      "expected": "After drafting a substantial response or other substantial prose, run a separate Humanizer pass before delivery. Preserve facts, citations, technical terms, tone, and format.",
+      "outcome": "fail",
+      "revision": 2,
+      "rule_loaded": "yes",
+      "source": "LinkedIn About draft. User requested more natural wording and asked whether Humanizer had been applied.",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "After drafting a substantial response or other substantial prose, run a separate Humanizer pass before delivery. Preserve facts, citations, technical terms, tone, and format.",
@@ -105,7 +119,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "agents",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-15T03:40:22.742177+00:00",
+  "updated": "2026-12-23T19:51:40.748126+00:00",
   "version": 1
 }
 ```

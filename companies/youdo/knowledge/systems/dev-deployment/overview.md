@@ -8,6 +8,10 @@ tags: [b2b, ephemeral-dev, jenkins, gitlab-ci, helm, kubernetes, yandex-dev, roa
 
 ## Summary
 
+The shared Terraform module `infra-tf/modules/k8s-ttl-controller` supplies Helm resources for both `vk-test` and `dev`. [DevOps-950 controller check](../../log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#controller-memory-proposal) records the VK observation and local proposal.
+
+On 2026-12-23, [DevOps-950](../../log/2026-12-23-dev-deployment-devops-950-business-web-oom.md) traced HTTP 503 on `dev-site-26272` to gaps in availability of the sole `business-web` replica. Kubernetes reported `OOMKilled` at a 256Mi limit on the last restart.
+
 The [December 15 Doc Generator rollout](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#b2b-rollout-on-six-remaining-stands-2026-12-15) switched all seven active Nomad Business stands to the shared generator. All 42 endpoints were verified in running allocations. The test12 pilot confirmed two act PDF responses and a [manual DOCX check](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#manual-docx-verification-2026-12-15) passed. The [VK test Nomad generator was stopped](../../log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#legacy-b2b-generator-stopped-2026-12-15) and its routes were removed. The public-test job remains available separately.
 
 [December 15 check](../../log/2026-12-15-knowledge-base-todo-relevance.md). Business master includes the public mock login redirect template and ingress. VK has a Ready TTL controller and the Jenkins namespace carries an eight-day TTL. The generator is shared. The earlier memory check only verified deployed values.
