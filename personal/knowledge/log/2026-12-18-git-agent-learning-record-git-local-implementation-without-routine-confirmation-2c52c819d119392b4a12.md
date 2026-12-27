@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-22
+checked: 2026-12-25
 tags: [agents, learning]
 ---
 # Agent learning: git-local-implementation-without-routine-confirmation
@@ -28,6 +28,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 1,
       "rule_loaded": "yes",
       "source": "DevOps-885 work log LogReader CI and MR. MR !42 d79b14b verified against the prepared Russian description and 37-line approved patch. Branch created after announcement, unstaged deletion of devops/autotest.hcl preserved.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-24T21:05:17.045305+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-25-devops-950-infra-tf-git-local-implementation-without-routine-confirmation",
+      "expected": "Announce the repository, new or reused branch and base, then perform necessary local branch setup and the requested edits. Preserve unrelated work and keep explicit publication approval and all other authorization boundaries.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-only-revision",
       "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
@@ -58,7 +72,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-21T22:25:37.155453+00:00",
+  "updated": "2026-12-24T21:05:17.045305+00:00",
   "version": 1,
   "when": "The user explicitly requests implementation and the scope, repository, branch or reuse, and base are clear."
 }

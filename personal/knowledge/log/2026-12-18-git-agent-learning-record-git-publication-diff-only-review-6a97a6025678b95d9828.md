@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-22
+checked: 2026-12-25
 tags: [agents, learning]
 ---
 # Agent learning: git-publication-diff-only-review
@@ -28,6 +28,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 1,
       "rule_loaded": "yes",
       "source": "DevOps-885 2026-12-22 separate Jenkins job section, current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md. User approved exact copy, branch and job only. 4285d17 verified 100% copy, no MR.",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-24T21:06:40.314537+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-25-devops-950-infra-tf-publication",
+      "expected": "Show the actual diff and check results for explicit approval to publish. That approval covers reviewed task-only staging, commit, source-branch push and MR creation/update. Prepare conventional metadata independently, inspect CI effects, verify the MR and report its link and pipeline status.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-publication-on-2026-12-25",
       "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
@@ -58,7 +72,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-21T21:58:13.151416+00:00",
+  "updated": "2026-12-24T21:06:40.314537+00:00",
   "version": 1,
   "when": "Requesting approval for ordinary Git publication of completed local work."
 }

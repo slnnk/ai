@@ -147,6 +147,8 @@ Published work and superseded proposals are recorded in the source note. The fol
 - [x] Verify stand pause/stop and temporary environment cleanup never scale down/delete the permanent ai-qa controller/namespace. (2026-11-12) — [src](current/knowledge/log/2026-11-12-ai-qa-devops-918-vk-helm-deployment-plan.md) Closed by user on2026-11-13: developer-owned lifecycle verification, duplicating the previously closed developer QA follow-up; not verified by DevOps.
 ### dev-deployment (B2B ephemeral dev, DevOps-832, DevOps-A-50)
 
+- [x] DevOps-950: published approved vk-test-only controller memory change in infra-tf MR 240 (2026-12-25) — [src](current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-only-revision)
+- [x] DevOps-950: published separate infra-tf MR 241 removing the legacy dev directory, Consul state preserved (2026-12-25) — [src](current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#separate-dev-removal)
 - [ ] DevOps-885: resume after C2C Replay 2, check dev-devops-885 TTL, Fns and DocValidation logging and MSSQL persistence, then complete Jenkins and GitLab rollout and regression (2026-12-22) — [src](current/knowledge/log/2026-11-26-dev-deployment-devops-885-c2c-service-catalog.md#status)
 
 - [x] DevOps-931: disable CI/CD redeployment of legacy VK Nomad jobs. Shared singleton route and both custom staging jobs disabled after merge. Moderation BERT staging was already disabled on the active CI branch (2026-12-18) — [src](current/knowledge/log/2026-12-03-dev-deployment-devops-931-consumer-cutover.md#legacy-nomad-staging-ci-closed-locally-2026-12-18)

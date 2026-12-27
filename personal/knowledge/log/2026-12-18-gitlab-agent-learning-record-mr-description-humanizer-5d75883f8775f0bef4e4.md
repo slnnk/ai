@@ -1,7 +1,7 @@
 ---
 system: gitlab
 status: verified
-checked: 2026-12-22
+checked: 2026-12-25
 tags: [agents, learning]
 ---
 # Agent learning: mr-description-humanizer
@@ -28,6 +28,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "revision": 1,
       "rule_loaded": "yes",
       "source": "DevOps-885 work log LogReader CI and MR. MR !42 d79b14b verified against the prepared Russian description and 37-line approved patch. Branch created after announcement, unstaged deletion of devops/autotest.hcl preserved.",
+      "target": "/home/slnnk/ai/general/knowledge/README.md#writing"
+    },
+    {
+      "at": "2026-12-24T21:05:17.361034+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "2026-12-25-devops-950-infra-tf-mr-description-humanizer",
+      "expected": "Read and apply Humanizer in embedded mode as the final pass before saving each new or revised MR description, including one-sentence descriptions. Preserve the facts, required format and task link.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-only-revision",
       "target": "/home/slnnk/ai/general/knowledge/README.md#writing"
     }
   ],
@@ -58,7 +72,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "gitlab",
   "target": "/home/slnnk/ai/general/knowledge/README.md#writing",
   "task_id": "",
-  "updated": "2026-12-21T22:25:37.019914+00:00",
+  "updated": "2026-12-24T21:05:17.361034+00:00",
   "version": 1,
   "when": "The agent prepares or revises a merge request description."
 }

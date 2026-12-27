@@ -1,7 +1,7 @@
 ---
 system: dev-deployment
 status: verified
-checked: 2026-12-22
+checked: 2026-12-25
 tags: [c2c, nomad, jenkins]
 ---
 
@@ -112,16 +112,61 @@ The user approved one test deployment to dev-devops-885. [Deploy dev 2](https://
 
 Replay 2 SUCCESS in 234 seconds. 15 pods Ready, six migration pods Succeeded, zero container restarts. Fns /health, DocValidation /hc and SMS /_/heartbeat HTTP 200. Published ingress and environment artifacts. Stand left running. Fns and DocValidation still read dev/logreader for Exceptional, unlike LogReader which reads dev/mssql. This test does not establish local exception delivery. No restart or persistence test. Ordinary Jenkins checkout still uses helm-charts master.
 
+## Exceptional service MRs (2026-12-25)
+
+The user chose direct devops/dev.yml edits in Fns and DocValidation instead of a Jenkins override and approved both reviewed diffs with `Да, опубликовать оба MR`. Original and final scope identical. Each staged diff replaced only dev/logreader with dev/mssql, preserving Exceptional: LogreaderConnectionString. Both commits matched the staged patches. Branch DevOps-885-mssql-logging from origin/master (Fns 7e819e8, DocValidation 0c48a6c). Subject `use dev mssql for exceptional logging`, title prefixed with DevOps-885. Original and final bodies and approval snapshots retained under ~/ai-data/gitlab-workflow/DevOps-885/{Fns,docvalidation} (32 KiB total, publication evidence). No corrections.
+
+- [Fns !112](https://gitlab.youdo.sg/youdo/microservices/Fns/-/merge_requests/112) 150f815feea4e9f8c110799acd4b2745270ca1e3, pipeline 147064 running at verification.
+- [DocValidation !155](https://gitlab.youdo.sg/youdo/microservices/docvalidation/-/merge_requests/155) dcd5e2a8bc7de77c793621e53c0d7af75018952c, pipeline 147065 running at verification.
+
+Both Ready MRs verified against master including body and SHA. Clean checkouts. git diff --check, helm lint and template passed for both, including all six deployments. MR deploy jobs manual. Production automated on master. No merge or deployment. On December 25 the user accepted missing Fns and DocValidation Exceptional logs on B2B-only stands. No local MSSQL, logging fallback or MR revision is required for this purpose. Live settings unchanged.
+
+### User merges verified on 2026-12-25
+
+The user merged both MRs. GitLab and fetched master agree on Fns !112 a2b75ca and DocValidation !155 e6e7a33. Both MR pipelines passed. Both master files now map Exceptional to LogreaderConnectionString at dev/mssql. Fns master pipeline 147066 and downstream production pipeline succeeded. DocValidation master pipeline 147068 was running at first check, production trigger created. No dev deployment authorized by the merge report. Verify both services on C2C after an approved redeployment, including existing releases. B2B-only missing logs remain accepted.
+
+## Candidates before monolith deployment (2026-12-25)
+
+Read-only source assessment, no rollout decision or runtime test. None of the twelve main applications had devops/dev.yml on master. Nomad deployment metadata alone does not establish a runtime dependency.
+
+- FeatureToggle 2d8d141 FeatureController and BadgeKeeper 86cba42 UserBadgeService can exercise independent database operations. Prepare PostgreSQL migrations and service configuration. BadgeKeeper remains required.
+- Cerberus2 b87d826 requires Orleans, PostgreSQL and RabbitMQ. Independent API checks are possible but ban.execution.command needs the Users.Service handler for completion. Attribution 023cf90 ChannelController can exercise channel CRUD. UserActionService/Program.cs consumes user.created, task.created and taskoffer.created from youdo.events. End-to-end processing needs events.
+- Content 9ad6036 Startup.cs registers SQL data repositories and storage. Check YouDo schema and S3 before including it. Static ce1bc99d32 SsrApi.ts uses ssr. Asset delivery can be tested separately.
+- Socket ServerApi.ts requires chat authentication. Broadcast ChatService, BruteForcingDetector UserDeviceService, AntiFraud BannedObjectHandler, UserInsurance IYouDoApi and Escrow CallbackService use the monolith for specific features. This does not prove a startup failure.
+
+## PostgreSQL initialization for four C2C services (2026-12-25)
+
+Read-only source review. Standard Nomad test deployment in automation-test-yandex 668f79b playbooks/deploy/docker/deploy_microservices.yml:155–198 creates missing PostgreSQL databases. Cloning a named application template requires both recreate_db=true and db_template_name. None of the four uses such a clone by default.
+
+| Service | Nomad test | Migration content |
+| --- | --- | --- |
+| featuretoggle 2d8d141 | featuretoggle-<stand> preserved, recreate_db=false disables the named featuretoggle template | Pre creates feature tables. No default feature set found in migrations. |
+| badgekeeper 86cba42 | badgekeeper-<stand> recreated empty | Pre creates badge tables and inserts badge and assignment data. |
+| cerberus2 b87d826 | Dedicated cerberus2.yml:29–41 recreates Cerberus_<stand> empty | Nomad invokes Pre and Post. Initial Pre includes Orleans main, clustering and reminders. Only Pre tags found. |
+| attribution 023cf90 | attribution-<stand> recreated empty | Pre creates tables and seeds reference data. Post removes renamed columns. |
+
+Helm microservice chart aa956e8 uses PostgreSQL 16, POSTGRES_DB and a PVC, with migration jobs receiving M_TAG and CON_STR. Empty initialization is a candidate for all four. An upgrade reuses data by default, unlike normal Nomad resets for three services. No reset policy change approved. Migration execution on a fresh PostgreSQL 16 database and required test data remain unverified under the existing rollout item.
+
+## FeatureToggle initial data (2026-12-25)
+
+The user requires populated flags for new C2C stands. A read-only test5 GET /api/v1/features returned 216 distinct keys. The scope=youdo filter returned 207 flags, 118 enabled. Other scopes were mindbox (7) and escrow.walletone (2). FeatureStateDto exposes key, enabled, scope and description. FeatureController.Add returns 409 on an existing key. FeatureRepository.AddAsync creates local history in the same transaction. Proposed baseline and loading method are pending, with no data exported or written. Include verification of initial flags in the existing DevOps-885 rollout.
+
+## PostgreSQL template usage (2026-12-25)
+
+Among 38 locally registered service configurations inspected, three declare db_template_name. GitLab master confirmed DocValidation e6e7a33 uses DocValidation on ordinary Nomad tests. GitLab jobs 3412709, 3411720 and 3411706 on December 24 executed the template SQL with changed=true and rc=0. Kubernetes dev values instead use PostgreSQL and migrations. Legacy youdo.form 2da1cf9 declares Forms and is excluded from rollout. FeatureToggle 2d8d141 disables recreation. Separately, current Jenkins dynamic_deploy config references automation-test-yandex playbooks/deploy/db/recreate_db_postgres_monolith.yml in Restore. It clones YouDoSoul, YouDoMessages, Seo and Kraghag, and creates PremoderationMachine empty. No external writes or live data comparison.
+
 ## Status
 
-Paused by the user on 2026-12-22. [Central backlog](../../../../TODO.md) retains DevOps-885. No active build or local monitoring. The test namespace was left running with an 8-day TTL refreshed on 2026-12-21 at 23:02:45 UTC. Check namespace lifetime and MR heads again before resuming. No standing approval for further deployments, merges, restarts or deletion.
+On 2026-12-25 the user resumed diagnostics and approved one LogReader login. VK namespace dev-devops-885 was Active, refreshed 2026-12-21T23:02:45Z with 8d TTL (expiry 2026-12-30 02:02:45 MSK). All 15 pods Ready with zero restarts. data-mssql-0 Bound 20Gi. Fns, DocValidation, SMS probes and LogReader login page HTTP 200. All three reviews below remain open at 569aeeda, baf793c7 and b4ed3a71 respectively. No deployment, TTL change, restart or test write. Local forwards stopped. [Central backlog](../../../../TODO.md) retains DevOps-885.
+
+Live pod envFrom and synced VaultStaticSecret mappings confirmed that Fns and DocValidation API, scheduler and service use dev/logreader. In-memory comparison confirmed both Exceptional targets share a server distinct from the LogReader dev/mssql target mssql,1433. Database names match. Authenticated LogReader index returned HTTP 200 and Empty. SELECT COUNT_BIG(*) from local YouDoLogsExceptions.dbo.Exceptions returned zero. No test exception generated. A local Helm render with Fns 7e819e85 and DocValidation 0c48a6cf confirmed that overriding only the matching secrets index path to dev/mssql preserves the Exceptional mapping and the Fns project secret. B2B without the override retains dev/logreader. This is a simulation only. Existing releases may be skipped on mode changes, so verify that both services are upgraded when switching to local logging. No approval for external changes remains.
 
 [Replay 2](https://build.youdo.sg/job/Deploy%20dev/2/) verified only the four-service C2C pilot, including SQL read access and HTTP checks. The regular job still reads Helm master. Preserve the existing test job. Jenkins branch DevOps-885-deploy-dev is published without an MR by request. The last observed open reviews were [Helm !9](https://gitlab.youdo.sg/sysadmins/helm-charts/-/merge_requests/9), [LogReader !42](https://gitlab.youdo.sg/youdo/microservices/YouDo.Web.LogReader/-/merge_requests/42) and [CI templates !121](https://gitlab.youdo.sg/sysadmins/devops-tools/gitlab-ci-templates/-/merge_requests/121). No merge or tracker update performed.
 
 ### Resumption order
 
-1. Check the live dev-devops-885 namespace, TTL, PVC data-mssql-0 and MR state. If expired, obtain approval for a new stand before runtime checks.
-2. Resolve Fns and DocValidation Exceptional routing to the local C2C SQL database without breaking B2B-only stands. Verify delivery through the authenticated LogReader UI.
+1. Checked the namespace, TTL, PVC and MR state on December 25. Recheck before deployment. If expired, obtain approval for a new stand before runtime checks.
+2. Diagnostics complete on December 25. After approved deployment of the service changes, check Fns and DocValidation Exceptional routing to the local C2C SQL database. Missing logs from these services are acceptable on B2B-only stands. Verify delivery through the authenticated LogReader UI.
 3. With approval, verify that a known test record survives replacement of mssql-0 on the same PVC. The first run verified initialization only.
 4. After the corresponding reviews and separate merge approvals, verify normal Jenkins and GitLab deployment without Replay, including combined mode, repeat deployment and B2B regression.
 5. Continue Elasticsearch 6.8.23 with prepared indexes, S3, DNS and TLS, remaining application values and catalog entries, then web and Android regression. Verify Kafka and Consul needs before provisioning. Working set beyond the four pilot entries: youdo, youdo-static, youdo-content, cerberus2, featuretoggle, bruteforcingdetector, antifraud2, socketChat, broadcast, badgekeeper, userinsurance, escrow-tinkoff and attribution. Full regression dependencies remain unverified.
