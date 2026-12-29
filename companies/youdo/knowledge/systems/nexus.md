@@ -8,6 +8,8 @@ tags: [nexus, recovery, ansible]
 
 ## Summary
 
+[NeuroVision KYC SDK 0.25.0](../log/2026-12-27-nexus-neurovision-025.md) was published on 2026-12-27. All five vendor files matched through both maven-releases and maven-public.
+
 [December 23 usage check](../log/2026-12-23-nexus-runner-traffic.md). NuGet accounted for 94% of the daily increase through noon. Business Docker builds on GitLab runner #126 repeatedly fetched packages during restore despite BuildKit cache mounts.
 
 [DevOps-949](../log/2026-12-23-nexus-devops-949-neurovision.md) on 2026-12-23 published `ru.neurovision.kyc:kyc-sdk:0.21.0` with vendor metadata to `maven-releases`. Anonymous reads from both hosted and `maven-public` matched all five SHA-256 digests.
