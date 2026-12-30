@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-25
+checked: 2026-12-29
 tags: [agents, learning]
 ---
 # Agent learning: preserve-unrelated-checkout-changes
@@ -194,6 +194,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-only-revision",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-29T13:57:25.707780+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "DevOps-951-test-preserve-unrelated-checkout-changes",
+      "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "expected": "Work in the existing repository; create a worktree only on explicit request and never discard unrelated changes.",
@@ -218,7 +232,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-24T21:05:17.202331+00:00",
+  "updated": "2026-12-29T13:57:25.707780+00:00",
   "version": 1
 }
 ```

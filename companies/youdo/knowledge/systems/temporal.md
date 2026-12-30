@@ -1,12 +1,14 @@
 ---
 system: temporal
 status: verified
-checked: 2026-12-20
+checked: 2026-12-29
 tags: [temporal, terraform, infra-tf, yandex-dev, kubernetes, postgresql, helm]
 ---
 # Temporal in VK dev Kubernetes
 
 ## Summary
+
+[December 29 Nomad connectivity check](../log/2026-12-29-temporal-nomad-grpc.md) found the UI reachable from a notifications worker but no usable gRPC address. The new request concerns email and push workflows. Active use remains unverified.
 
 On 2026-12-20 the user confirmed that Temporal was deployed only in test and nobody uses it. The user cancelled the PVC backup and restore checks and the PostgreSQL 16 image selection. No infrastructure work was performed.
 

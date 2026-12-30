@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-25
+checked: 2026-12-29
 tags: [agents, learning]
 ---
 # Agent learning: git-publication-diff-only-review
@@ -43,6 +43,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-publication-on-2026-12-25",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-29T13:57:26.005973+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "DevOps-951-test-git-publication-diff-only-review",
+      "expected": "Show the actual diff and check results for explicit approval to publish. That approval covers reviewed task-only staging, commit, source-branch push and MR creation/update. Prepare conventional metadata independently, inspect CI effects, verify the MR and report its link and pipeline status.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "exception": "Review-only, local-only and discussion requests grant no publication permission. Changed diffs require fresh review and approval. Material ambiguity must be resolved. Risky CI effects and restricted Git operations retain separate explicit authorization.",
@@ -72,7 +86,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-24T21:06:40.314537+00:00",
+  "updated": "2026-12-29T13:57:26.005973+00:00",
   "version": 1,
   "when": "Requesting approval for ordinary Git publication of completed local work."
 }

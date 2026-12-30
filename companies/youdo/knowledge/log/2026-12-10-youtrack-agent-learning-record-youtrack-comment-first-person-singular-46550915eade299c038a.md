@@ -1,7 +1,7 @@
 ---
 system: youtrack
 status: verified
-checked: 2026-12-23
+checked: 2026-12-29
 tags: [agents, learning]
 ---
 # Agent learning: youtrack-comment-first-person-singular
@@ -53,6 +53,20 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-23-nexus-devops-949-neurovision.md#first-youtrack-draft",
       "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
+    },
+    {
+      "at": "2026-12-29T14:19:29.003878+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "DevOps-951-youtrack-comment-first-person-singular",
+      "expected": "Use first-person singular for the user’s actions and masculine forms in the Russian past tense.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md#youtrack-draft",
+      "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md"
     }
   ],
   "expected": "Use first-person singular for the user’s actions and masculine forms in the Russian past tense.",
@@ -77,7 +91,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "youtrack",
   "target": "/home/slnnk/ai/companies/youdo/CONTEXT.md",
   "task_id": "",
-  "updated": "2026-12-23T08:27:10.759156+00:00",
+  "updated": "2026-12-29T14:19:29.003878+00:00",
   "version": 1
 }
 ```

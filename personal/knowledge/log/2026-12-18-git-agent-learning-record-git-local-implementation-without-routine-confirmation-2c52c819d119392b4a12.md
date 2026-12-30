@@ -1,7 +1,7 @@
 ---
 system: git
 status: verified
-checked: 2026-12-25
+checked: 2026-12-29
 tags: [agents, learning]
 ---
 # Agent learning: git-local-implementation-without-routine-confirmation
@@ -43,6 +43,34 @@ Correction evidence and scoped application history. Canonical instructions remai
       "rule_loaded": "yes",
       "source": "current/knowledge/log/2026-12-23-dev-deployment-devops-950-business-web-oom.md#vk-test-only-revision",
       "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-29T13:12:16.280148+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "20261229-temporal-grpc-local",
+      "expected": "Announce the repository, new or reused branch and base, then perform necessary local branch setup and the requested edits. Preserve unrelated work and keep explicit publication approval and all other authorization boundaries.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-29-temporal-nomad-grpc.md#local-mr-preparation",
+      "target": "/home/slnnk/ai/AGENTS.md"
+    },
+    {
+      "at": "2026-12-29T13:57:25.548822+00:00",
+      "cause": "",
+      "contrast": "",
+      "decision_point": "",
+      "effect": "unknown",
+      "event_id": "DevOps-951-test-git-local-implementation-without-routine-confirmation",
+      "expected": "Announce the repository, new or reused branch and base, then perform necessary local branch setup and the requested edits. Preserve unrelated work and keep explicit publication approval and all other authorization boundaries.",
+      "outcome": "pass",
+      "revision": 1,
+      "rule_loaded": "yes",
+      "source": "current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md",
+      "target": "/home/slnnk/ai/AGENTS.md"
     }
   ],
   "exception": "Clarify a material ambiguity or actual checkout conflict before proceeding. Discussion grants no edit permission. The ai instruction repository and KB bookkeeping need no routine branch announcement.",
@@ -72,7 +100,7 @@ Correction evidence and scoped application history. Canonical instructions remai
   "system": "git",
   "target": "/home/slnnk/ai/AGENTS.md",
   "task_id": "",
-  "updated": "2026-12-24T21:05:17.045305+00:00",
+  "updated": "2026-12-29T13:57:25.548822+00:00",
   "version": 1,
   "when": "The user explicitly requests implementation and the scope, repository, branch or reuse, and base are clear."
 }

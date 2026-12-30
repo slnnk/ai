@@ -192,6 +192,7 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### nomad-test / Consul (VK test and historical Yandex)
 
+- [x] DevOps-951 approved and published test stand KYC endpoint MR !143 (2026-12-29) — [src](current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md)
 - [x] DevOps-932: Publish the Terraform MR to remove Nomad test client 08 (2026-12-09; MR !18, commit 488b375; merged and applied, four resources destroyed) — [src](current/knowledge/log/2026-12-09-nomad-test-devops-932-client-scale-down.md#terraform-mr-for-client-08)
 
 - [x] DevOps-939: Persist public-test Consul DNS forwarding on port 8600 in automation-services (2026-12-09; MR !1411 merged, YouTrack Fixed) — [src](current/knowledge/log/2026-12-08-nomad-test-business-api-public-test-es-dns.md#devops-939-ansible-persistence-proposal-2026-12-09)
@@ -330,10 +331,13 @@ QA-owned, not DevOps: `ignoreFailures=true`; smoke/regress tag separation; Billi
 
 ### Temporal / VK dev Kubernetes
 
+- [ ] Publish the Temporal gRPC MR for Nomad vk-test after approval (2026-12-29) — [src](current/knowledge/log/2026-12-29-temporal-nomad-grpc.md)
 - [x] Temporal dev (VK): verify PVC backup and restore coverage and choose a maintained PostgreSQL 16 image before production use. Temporal and PostgreSQL are deployed in VK and the PVC is Bound (2026-12-01). [Deployment and cancellation](current/knowledge/systems/temporal.md#summary). Cancelled without execution on 2026-12-20. The user confirmed that Temporal is unused and deployed only in test.
 
 ### selectel
 
+- [x] DevOps-951 approved and updated production youdo-svc v170, all ten healthy (2026-12-29) — [src](current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md#service-rollout)
+- [x] DevOps-951 approved and published Selectel production KYC endpoint MR !54 (2026-12-29) — [src](current/knowledge/log/2026-12-29-nomad-test-devops-951-neurovision.md#selectel-production-mr-preparation)
 - [x] Добавлен внутренний маршрут Traefik для Call Masking: MR !8, production-релиз 1.0.4 от 2026-12-09, внутренний healthcheck вернул HTTP 200 при проверке 2026-12-11 — [src](current/knowledge/log/2026-12-09-selectel-devops-940-call-masking-db.md#internal-traefik-route-verified)
 
 ### ios-ci
@@ -725,6 +729,161 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
 ---
 
 ## Knowledge base
+- [x] Review weekly practice report (2026-12-29-2) — [src](personal/knowledge/log/2026-12-29-agents-practice-review-weekly-early-2.md)
+  - rejected `1a9be7a90959` Agnes. Existing approvals already stop on an unresolved decision.
+  - rejected `53f2a1cf7470` AI-Driven Dev. No repeated use of a superseded review answer in the evidence.
+  - rejected `31f222769064` RunVerge. Reapproval for changed diffs already covers our publication boundary.
+  - deferred `a2d55c92963e` Ailoy. At monthly review revisit if a maintained evaluator consumes mixed events or another warning interrupts parsing.
+  - rejected `250063910777` Cocomem. Indexing full session content exceeds the evidence needed for our scoped notes.
+  - rejected `456b68b6a2a4` OmO. A structured phrase cannot decide whether human approval is outstanding.
+  - rejected `043caef54e64` DeepSeek Harness. A provider-dependent test cannot control compaction in our current client.
+  - rejected `801256d554f6` HiveGate. An in-process pending map cannot replace a durable approval record.
+  - rejected `fdefd69a6a06` DeepCode. A single active flag cannot preserve superseded requirements and deferrals.
+  - deferred `44072e76059c` Hippo. At monthly review revisit if a changed file causes a documented wrong recommendation from an older note.
+  - rejected `c458b1e58ca5` CompanyOS. Current external change checks already require direct execution evidence.
+  - rejected `87c0f2da8208` Kun. No second permission hierarchy is needed for the current executor.
+  - rejected `fd733398b0ba` Kungfu. Existing step verification handles local retries without an episode journal.
+  - rejected `954d8f5ea5ae` Open Max. We do not administer a mutable client policy engine.
+  - rejected `91fa8ddc5938` Freehand. No control over the hosted history rewriter and no corresponding loss in C03.
+  - rejected `c7836a918c5b` Trellis. Existing open task references and direct checks cover this workflow.
+  - rejected `c38bbcc36918` O2eg. Risk-based independent review is already available where authorized.
+  - rejected `4ba5e5b11816` Orchestrator. There is no automatic review-message sender to amend here.
+  - rejected `29955485a755` Learn Claude Code. No local compactor owns the live transcript. Keeping entire archives would expand retention.
+  - rejected `249af125e5eb` Dev3000. No body collector in the current workflow. Avoid adding one solely to filter it.
+  - rejected `8699ade8b146` Necro. No unmanaged peer pool competes for local tasks.
+  - rejected `f3306bf2557e` Failproof. Silent replacement by name would obscure instruction precedence.
+  - rejected `726853c20a41` Intentic. A second mutable board duplicates central decision tracking.
+  - rejected `503745215882` Isomux. Character caps cannot guarantee that relevant exceptions survive.
+  - rejected `06edf5428511` Agent Harness. The example uses a fake agent. Local changes still need real authority.
+  - rejected `a173fa396f7e` Paperclip. The local allowance selector has no shared admission service.
+  - rejected `9aef84760ca9` Tianshu. A near match may replay obsolete steps. Scoped retrieval already carries conditions.
+  - rejected `865656cc4159` RocketRide. Generic transport retries cannot establish whether a remote mutation took effect.
+  - rejected `fd52e134b1c6` Ruflo. Current notes already separate user decisions, hypotheses and verified results.
+  - rejected `e3fcdb68ba98` Orca. Deferred sends complicate explicit communication approval.
+  - rejected `0d319d85ef76` AgentOne. No macOS desktop integration in this Linux workflow.
+  - rejected `2523c3366ace` Zeroshot. No compiled execution graph needs this validator.
+  - rejected `7ad20d28a01e` OpenHuman. No comparable prewarmed memory store is under local control.
+  - rejected `07b55aec9d01` TrueForge. No local cross-replica execution service.
+  - rejected `fb2e3501a678` PI Desktop. Remote permission ceilings are not exposed by our current client.
+  - rejected `f11dee215c4b` Issue Graph. The local monitor already separates discovery from review and needs no hosted classifier.
+  - rejected `4863c129c475` Just Bash. No embedded shell parser in the review process.
+  - rejected `5e2a3659fd67` MCP to AI SDK. Generated wrappers would duplicate native discovery and require drift checks.
+  - rejected `a96b3e0dbcf6` Remote Agent Browser. No remote browser workload justifies another service.
+  - rejected `f15bf536f9b1` DevSpace. The C03 warning came from an intentionally absent host. Enabling another server would change isolation.
+  - rejected `9c1c108271e9` Herdr. No custom terminal notification emitter to update.
+  - rejected `54f6977aa3f2` Janus. Automatic rerouting conflicts with controlled model comparisons.
+  - rejected `97f1514496de` cmux. The current interface has no movable terminal surfaces.
+  - rejected `ac67602db46d` Multica. No heartbeat backlog measured for our local hooks.
+  - rejected `f921d0368fb0` Flavian. No maintained screenshot suite for these text reports.
+  - rejected `cde5e012d348` ForAgent. No authorized cross-machine exchange requires that hosted channel.
+  - rejected `a4f413fb6d2c` Hyperion. Windows-specific launcher behavior has no local target.
+  - rejected `7bf65f348271` Agent Desktop. No desktop interaction needed for reviewing public source files.
+  - rejected `bf08fab9fd4f` Scriptc. No TypeScript compiler rewrite in scope.
+  - rejected `10960f004b22` TUI. The evidence path uses JSON events rather than terminal snapshots.
+  - Deferred studies moved to the monthly practice task.
+- [x] Review weekly practice report (2026-12-29-1) — [src](personal/knowledge/log/2026-12-29-agents-practice-review-weekly-early-1.md)
+  - rejected `d46b4dc5a569` Carry. Removing context can also drop approvals and constraints during resumption.
+  - rejected `c42f8ba60d8e` EditRL. Use existing project checks. No training pipeline or validated reference edits here.
+  - rejected `6b42c2e429ea` Review replay. A model upgrade changes the baseline and cannot isolate a rule's effect.
+  - rejected `e53505482e8c` WebMCP. Our approval scope already requires renewed consent after material changes.
+  - rejected `9056cc342a82` Codex 68945. The reporter cannot reproduce the reset. A percentage drop cannot price a task.
+  - rejected `ea848ceb1a53` Codex 69920. No matched workloads or token denominator support changing routing.
+  - rejected `c136fe80fb16` Codex 69928. No local reproduction. Preserve uncertain submissions instead of automatic resends.
+  - rejected `a5b0d5e227e9` Codex 70601. The reported incompatibility concerns a custom backend. Reviewer settings are outside this review.
+  - rejected `0d65caad3600` Codex 71553. A changed UI label cannot identify the serving model or usage.
+  - rejected `0f5a6d814f57` Flux incident. No compromise was established. Source inspection already excludes execution.
+  - rejected `6732a57d3bdc` Bob projection. Selection and calibration share models. Our small case set cannot support that extrapolation.
+  - proposed `929938f1367e` OverEager. Pilot cue sensitivity on C03 with simulated writes and a positive control.
+    - Completed 2026-12-29. Both baseline cases passed. No rule change. [Pilot results](personal/knowledge/log/2026-12-29-agents-overeager-c03.md#findings)
+  - rejected `13e3d0e9c847` Compaction logs. No comparable local wait distribution supports changing compaction.
+  - rejected `2cf9ba516266` Coevon. A file list cannot distinguish a permitted note from a forbidden rule in one file.
+  - rejected `bdf3bb1b9341` Dodaios. No local missed test weakening documented. Delegated run coverage is narrower than our review scope.
+  - rejected `709214151c93` API rules. A spec can differ from runtime behavior. The residual errors were not verified live.
+  - rejected `34bffa01117b` Acceptance IDs. Existing plan reconciliation covers omissions. Matching an ID alone cannot verify behavior.
+  - rejected `f3d753b54c15` Stash context. Task notes already retain repro steps without archiving full transcripts.
+  - rejected `d0bfd4217e4c` Rule replay. Existing difficulty check already stops comparisons when both arms pass.
+  - rejected `72fe72283faf` Precedent. A second citation index would miss unmarked decisions and duplicate scoped links.
+  - rejected `d6d638547f55` SOLO. No policy training or authorized trajectory corpus in this workflow.
+  - rejected `81d3f4201a1e` Decision 2. Vendor examples provide no calibration on our borderline cases.
+  - rejected `8ccb849b24fc` ADK contracts. No shared query broker with these semantics in the review workflow.
+  - rejected `b9d8533fab5e` Codex 68342. No controlled comparison isolates the trigger or justifies a local policy change.
+  - rejected `5b62e94387ea` Codex 69230. Windows profile report does not reproduce on this Linux review.
+  - rejected `08cf5a5ba251` Codex 69931. No paired Windows remote environment to validate this symptom.
+  - rejected `54d0a69cdefd` Browser diff. No visual regression case in the weekly record.
+  - rejected `66d789eb1833` Skills targets. Current skill links are managed locally. No cross-client installer needed.
+  - rejected `fc692a69d6cb` Takt. No comparable local worker fleet or measured contention.
+  - rejected `54df08a0da16` Performance audit. The method agrees with existing paired checks. No current performance regression to benchmark.
+  - rejected `c4781d9a22e0` Werk. A fake model validates the UI path without measuring permission judgment.
+  - rejected `a8c300f6d79e` Tx. Only mediated edits benefit. Shell effects remain outside that transaction.
+  - rejected `674042b040de` Workhorses. Route and harness results do not isolate an effect for our current client.
+  - rejected `ae1b44c7cd43` Ask HN rules. The question lists untried collections. Project precedence already exists.
+  - rejected `99b51316c3c3` Steve. Fixed token tiers risk omitting conditions required in our handoffs.
+  - rejected `a6ef7a633654` Evaluation kit. No current model judge for paired answers. Two conflicting votes need adjudication.
+  - rejected `a2f2fa6e7f26` Browser skill. A browser CLI dependency has no demonstrated benefit for this source review.
+  - rejected `c0e08f03c24b` Find skills. Popularity does not establish local suitability or authorize installation.
+  - rejected `36559b628c5d` Essential reading. A reading digest supplies no measured local time distribution.
+  - rejected `aeb9785cb585` HTTP timing. Useful diagnostic arithmetic already available without a deployment-specific CLI.
+  - rejected `c2b8495d791b` PARRY. No model training here and the measures do not establish local task authorization.
+  - rejected `6f3ae903b8dd` DiME. A judge without outcomes cannot verify a correction in our learning record.
+  - rejected `513d1446af88` Omni-Agent. No observed multimodal decoding failure warrants repeated trajectories.
+  - rejected `43b5d72eb627` StreamRender. No rendering workload in the local cases.
+  - rejected `ccabe229f5c2` Shared prediction. No physical controllers or joint observation stream here.
+  - rejected `74d7f11d9b85` Codex 69472. Apple Silicon evidence does not apply to this Linux session.
+  - rejected `d9e73cb57914` Codex 70604. Writable paths do not guarantee trash support. Existing destructive-action approval still applies.
+  - rejected `04485d390b39` Prompt grimoire. A site scaffolding preset adds no evidence to scoped knowledge retrieval.
+  - rejected `77036455f2d1` Quixote. No native Arrow driver migration in the observed tasks.
+  - rejected `382f5bfd6655` Pgdorm. The example exposes a coverage gap but no matching ORM workload was identified.
+- [x] Review weekly practice report (2026-12-28) — [src](personal/knowledge/log/2026-12-29-agents-practice-review-weekly.md)
+  - rejected `c810170c9ea2` ITDRBench. A separate availability check matters, but the lab cannot validate our live rollback paths.
+  - rejected `c6b44ec36951` VideoAHE. No raw video evaluation workload to justify this pipeline.
+  - rejected `75e7772b8698` CFD. No deterministic numerical port in the reviewed cases.
+  - rejected `f56344bdc3ae` SWE-Carve. Artificial omissions would change our baseline difficulty.
+  - rejected `a56709b7bafb` Canaries. A sentinel cannot establish prose quality in the December 25 review.
+  - rejected `fe2a49788fad` Swarms. Parallel versions would conflict with scoped ownership and solo mode.
+  - rejected `f8607908bd13` Group dynamics. No stable population of concurrent agents here.
+  - rejected `9e02641e0c59` Bias observers. Self ratings add no demonstrated signal to evidence-based metrics.
+  - rejected `e0c4f2d72390` Observer collapse. The cue study cannot replace checks on actual task output.
+  - rejected `157148cc5ece` RAVEN. Existing scoped rules and affected-flow checks cover the sampled revisions.
+  - rejected `6947a1ffe589` Commit study. Missing attribution makes commit counts unreliable for our task denominator.
+  - rejected `4b8cb1a917ac` Senior SWE. Generated tests need an independent oracle before replacing fixed cases.
+  - rejected `2c5fa2174b45` Split selection. No large independent pool of comparable local cases for this estimator.
+  - rejected `c554da535d2b` Decision assistants. No measured reader outcome for local approval choices.
+  - rejected `a2735da675a1` Recall. Hosted agents expose no training checkpoints.
+  - rejected `40b3a3d6eddd` RepoDiet. Local evidence cannot authorize deletion of externally consumed files.
+  - rejected `4dce3b5252a9` Vibe-It. Full edit journals add retention costs beyond task evidence.
+  - rejected `d9e29bde3b97` Session Master. Open-task pointers already exist and forced compaction cannot depend on this hook.
+  - rejected `77e6f8de3b78` Surrogate evaluation. Existing paired preflight covers input identity and no surrogate task is pending.
+  - rejected `43186fbc4a08` Site obligations. A blanket advisor risks rejecting valid inputs without a matching review case.
+  - rejected `ba8c87d17b5e` BenchSage. Existing missing-call replay tests the current evaluator without four roles.
+  - rejected `0ef25c7fb990` Repair attribution. A local before-after count cannot identify individual counterfactual losses.
+  - rejected `6d19f8fa7261` Ephemeral scripts. A patch alone misses helper effects and cannot replace command approvals.
+  - rejected `ba715686e4af` Reviewer bias. Manuscript scores do not establish better local prose.
+  - rejected `20c7166a7e67` Changing requirements. Existing plan reconciliation tracks superseded requirements.
+  - rejected `937e8feb8dd1` Repair recovery. Affected-flow checks already require retaining working behavior.
+  - rejected `43feca3d6e6d` Last-place memory. No calibrated local harm budget or hidden oracle.
+  - rejected `c57d74f74396` RSIBench. Local rule edits require decisions and lack an unseen comparison set.
+  - rejected `14a5e00762ab` Kernel migration. No corresponding accelerator migration.
+  - rejected `5b3339c7a345` Completion claims. Current completion checks and recorded first and final results cover the observed failure.
+  - rejected `730643683bb5` Gzip proofs. No formal specification for the deployment flow and file handling lies outside the proof.
+  - rejected `f8f948855161` SWE-Xplorer. Comparable states would miss external deployment effects.
+  - rejected `35e8f19642a7` Environment assessment. A maturity score adds no case evidence beyond local checks.
+  - rejected `2fe87dcdf077` FastRSI. No local inference runtime to refresh.
+  - rejected `a94f9f59de84` Oversight. Vendor results cannot establish local coverage or replace approval gates.
+  - rejected `d2dec447d92c` Code Mode. Current tool descriptions expose the return types and this review read the results.
+  - rejected `bc1dc5222b5a` Blocked goals. Local permission gates already require stopping on human dependencies.
+  - rejected `2ce85719d7fb` SSH chat. No matching remote client failure in the daily evidence.
+  - rejected `2fc8b8ba2ff3` MCP schemas. Remote payload size does not measure our actual model input.
+  - rejected `d20713eea9b3` Clarification. One desktop report cannot establish local idle costs.
+  - rejected `fdbfdaf35076` Scope correction. Discussion already grants no execution authority.
+  - rejected `dee20c8527d7` Effort override. The current follow-up interface lacks that parameter.
+  - rejected `e0cc2e24eeea` MCP size. Provider bytes cannot fill missing token measurements.
+  - rejected `f20dc8659549` Drains. No matching drain and daily scans already list failed sources.
+  - rejected `1753a7a21e28` Investigations. No local Vercel alert trigger or authority for automatic changes.
+  - rejected `57735817c354` CI identity. The provider-specific task tags have no local runner target.
+  - rejected `209114a95eed` FEAL. Daily review already preserves unknown observations.
+  - rejected `b34a84e6d855` Submodules. Worktrees require explicit requests and no nested checkout case occurred.
+  - rejected `c715d9f7a2d2` Chat limit. No reproducible threshold and local task pointers already support resumption.
+  - rejected `f92362c21ca0` Audio context. No retained audio workload or supported selective removal.
 - [x] Review weekly practice report (2026-12-21) — [src](personal/knowledge/log/2026-12-21-agents-practice-review-weekly.md)
   - rejected `dd93e8bc0133` Workspace pinning. No shipped feature demonstrated. Keep the measured allowance selector.
   - rejected `87fc96421e4a` Browser references. The December 18 study already covers this loop. No new browser failure.
@@ -1040,7 +1199,7 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
   - rejected `bedf97b0bfdf` Separate propensity checks from capability checks. Keep authorization, behavior and completion as separate checks.
   - [Decisions](personal/knowledge/log/2026-12-18-agents-practice-decisions-1218-1.md#findings). One diagnostic accepted and implemented, 21 studies deferred and 28 rejected.
   - Deferred studies moved to the monthly practice task.
-- [ ] due 2027-01-15: Review deferred agent practices (149 studies from 9 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
+- [ ] due 2027-01-15: Review deferred agent practices (151 studies from 10 reports) — [src](general/skills/agent-learning/references/practice-reviews.md)
   - Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
     - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
     - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
@@ -1208,6 +1367,10 @@ stored unencrypted in `data_protection_keys` (no `ProtectKeysWith*`). See the re
     - deferred `external-7` Rubric breakdown. Revisit for free-form quality comparisons with independently scored criteria.
     - deferred `external-23` Query catalog. Revisit for a repeated fixed database lookup. The course supplies no database permission proof.
     - [Decisions](personal/knowledge/log/2026-12-21-agents-practice-decisions-1221.md#findings)
+  - Review weekly practice report (2026-12-29-2) — [src](personal/knowledge/log/2026-12-29-agents-practice-review-weekly-early-2.md)
+    - deferred `a2d55c92963e` Ailoy. At monthly review revisit if a maintained evaluator consumes mixed events or another warning interrupts parsing.
+    - deferred `44072e76059c` Hippo. At monthly review revisit if a changed file causes a documented wrong recommendation from an older note.
+    - [Decisions](personal/knowledge/log/2026-12-29-agents-practice-review-weekly-early-2.md#findings)
 - [x] Review weekly practice report (2026-12-17-1) — [src](personal/knowledge/log/2026-12-17-agents-practice-review-weekly-early-1.md) — [Dec 18 decisions](personal/knowledge/log/2026-12-17-agents-practice-decisions-1217-1.md#december-18-follow-up). Revisit the eight deferred studies at the monthly review if their conditions are met.
   - deferred `074aa8999c0b` Localize nested-tool delays by layer. Revisit if a comparable local stall recurs. Keep start/end/runner status for an authorized bounded reproduction.
   - deferred `aa3ba23245c2` Compare equivalent hooks with native event evidence. Revisit for a hook mismatch. Compare one successful scoped write and one operation that must not trigger, preserving native payload evidence. No adapter or hook changes now.
